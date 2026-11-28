@@ -1,18 +1,17 @@
 import { PRESETS } from '../../state/presets';
-import type { AstrolabeState, StateKey, SunPosition, View } from '../../state/types';
+import type { AstrolabeState, StateKey, SunPosition } from '../../state/types';
 
 /**
  * Declarative description of the control panel.
  *
- * The panel is split into groups. The observing group follows how the instrument
- * is actually used, one section per step, each with a short narrative that says
- * why its settings matter. The parts group collects the remaining scales by the
- * part of the instrument they sit on, with as little explanation as possible.
+ * The first sections hold what you move: the place and time, and the moving
+ * parts (alidade, rete, rule), each introduced by a one-line role. The rest
+ * collect the lines and scales by the part of the instrument they sit on.
  *
- * Labels come from the locale files: `controls.<key>.label`, `controls.<key>.hint`
- * and `controls.<key>.options.<value>`; group headings from `groups.<id>.title`
- * and `groups.<id>.lead`; section texts from `sections.<id>.title`,
- * `sections.<id>.parts` and `sections.<id>.story`.
+ * Labels come from the locale files: `controls.<key>.label`, `controls.<key>.hint`,
+ * `controls.<key>.note` and `controls.<key>.options.<value>`; group headings from
+ * `groups.<id>`; section titles from `sections.<id>.title` and `sections.<id>.sub`;
+ * sub-headings from `subheads.<id>.title` and `subheads.<id>.role`.
  */
 
 export type UnitKey = 'deg' | 'hours' | 'mag' | 'times' | 'mm' | 'year';
@@ -21,6 +20,8 @@ type DisabledFn = (st: AstrolabeState, sun: SunPosition | null) => boolean;
 interface FieldBase {
   key: StateKey;
   hint?: boolean;
+  /** A few words after the label saying what the line or scale shows. */
+  note?: boolean;
   disabled?: DisabledFn;
 }
 
@@ -71,37 +72,39 @@ export interface NoteItem {
   textKey: string;
 }
 
+/** A heading inside a section naming a part and its role. */
+export interface SubheadItem {
+  type: 'subhead';
+  id: string;
+}
+
 export type Field = RangeField | NumberField | SelectField | CheckField | DateTimeField;
-export type PanelItem = Field | ActionsItem | NoteItem;
+export type PanelItem = Field | ActionsItem | NoteItem | SubheadItem;
 
 export interface PanelSection {
   id: string;
   open?: boolean;
-  /** Step number in the observing sequence. */
-  step?: number;
-  /** The section has a narrative (`sections.<id>.story`) and a list of the parts it uses (`sections.<id>.parts`). */
-  story?: boolean;
-  /** Face of the instrument the step is carried out on; a button switches the drawing to it. */
-  view?: View;
+  /** Show a one-line subtitle (`sections.<id>.sub`) under the title. */
+  sub?: boolean;
   items: readonly PanelItem[];
 }
 
 export interface PanelGroup {
   id: string;
-  /** `story`: observing steps with narratives. `parts`: compact scales grouped by part. `plain`: no heading. */
-  kind: 'story' | 'parts' | 'plain';
+  /** Show a heading (`groups.<id>`) above the group. */
+  heading?: boolean;
+  /** Compact layout for long lists of scales. */
+  compact?: boolean;
   sections: readonly PanelSection[];
 }
 
 export const PANEL: readonly PanelGroup[] = [
   {
-    id: 'observe',
-    kind: 'story',
+    id: 'move',
     sections: [
       {
-        id: 'scene',
+        id: 'location',
         open: true,
-        story: true,
         items: [
           {
             type: 'select',
@@ -116,39 +119,19 @@ export const PANEL: readonly PanelGroup[] = [
         ],
       },
       {
-        id: 'altitude',
-        step: 1,
+        id: 'moving',
         open: true,
-        story: true,
-        view: 'back',
+        sub: true,
         items: [
-          { type: 'check', key: 'throne' },
+          { type: 'subhead', id: 'alidade' },
           { type: 'check', key: 'alidade' },
           { type: 'range', key: 'alidadeAngle', min: -90, max: 90, step: 0.1, unit: 'deg' },
-          { type: 'check', key: 'altScale' },
-        ],
-      },
-      {
-        id: 'sun',
-        step: 2,
-        story: true,
-        view: 'back',
-        items: [
-          { type: 'check', key: 'calendar' },
-          { type: 'check', key: 'zodiacRing' },
-          { type: 'select', key: 'eclTick', numeric: true, options: [1, 2, 5] },
-          { type: 'check', key: 'showSun' },
-        ],
-      },
-      {
-        id: 'time',
-        step: 3,
-        story: true,
-        view: 'front',
-        items: [
-          { type: 'select', key: 'almStep', numeric: true, degreeOptions: true, options: [1, 2, 3, 5, 6, 10, 15] },
+          { type: 'subhead', id: 'rete' },
+          { type: 'check', key: 'rete' },
           { type: 'check', key: 'linkTime' },
           { type: 'range', key: 'lst', min: 0, max: 24, step: 0.01, unit: 'hours', hint: true, disabled: (s) => s.linkTime },
+          { type: 'check', key: 'showSun' },
+          { type: 'subhead', id: 'rule' },
           { type: 'check', key: 'rule' },
           { type: 'check', key: 'ruleSun' },
           {
@@ -160,79 +143,67 @@ export const PANEL: readonly PanelGroup[] = [
             unit: 'deg',
             disabled: (s, sun) => s.ruleSun && sun !== null,
           },
-          { type: 'select', key: 'hourStyle', options: ['roman', '0-23', '24', 'none'] },
-          { type: 'select', key: 'hourDiv', numeric: true, options: [1, 2, 4, 6, 12] },
-        ],
-      },
-      {
-        id: 'stars',
-        step: 4,
-        story: true,
-        view: 'front',
-        items: [
-          { type: 'range', key: 'magLimit', min: 0, max: 4, step: 0.1, unit: 'mag' },
-          { type: 'check', key: 'starNames' },
-          { type: 'check', key: 'limitAuto' },
-          { type: 'range', key: 'limitDec', min: -70, max: -5, step: 0.5, unit: 'deg', hint: true, disabled: (s) => s.limitAuto },
-        ],
-      },
-      {
-        id: 'horizon',
-        step: 5,
-        story: true,
-        view: 'front',
-        items: [
-          { type: 'select', key: 'aziStep', numeric: true, degreeOptions: true, options: [0, 5, 10, 15, 30, 45] },
-          { type: 'select', key: 'twilight', options: ['none', '6', '12', '18', 'all'] },
-        ],
-      },
-      {
-        id: 'unequal',
-        step: 6,
-        story: true,
-        view: 'front',
-        items: [
-          { type: 'check', key: 'unequal' },
-          { type: 'check', key: 'hourArcs' },
-        ],
-      },
-      {
-        id: 'survey',
-        step: 7,
-        story: true,
-        view: 'back',
-        items: [
-          { type: 'check', key: 'shadow' },
-          { type: 'check', key: 'sineQ' },
         ],
       },
     ],
   },
   {
     id: 'parts',
-    kind: 'parts',
+    heading: true,
+    compact: true,
     sections: [
       {
         id: 'plate',
+        sub: true,
         items: [
-          { type: 'check', key: 'tropics', hint: true },
+          { type: 'select', key: 'almStep', numeric: true, degreeOptions: true, options: [1, 2, 3, 5, 6, 10, 15], note: true },
+          { type: 'select', key: 'aziStep', numeric: true, degreeOptions: true, options: [0, 5, 10, 15, 30, 45], note: true },
+          { type: 'select', key: 'twilight', options: ['none', '6', '12', '18', 'all'], note: true },
+          { type: 'check', key: 'unequal', note: true },
+          { type: 'check', key: 'tropics', note: true },
           { type: 'check', key: 'plateLabels' },
-          { type: 'select', key: 'degStyle', options: ['360', 'quad', 'none'], hint: true },
+          { type: 'check', key: 'limitAuto' },
+          { type: 'range', key: 'limitDec', min: -70, max: -5, step: 0.5, unit: 'deg', note: true, disabled: (s) => s.limitAuto },
         ],
       },
       {
         id: 'rete',
+        sub: true,
         items: [
-          { type: 'check', key: 'rete' },
+          { type: 'range', key: 'magLimit', min: 0, max: 4, step: 0.1, unit: 'mag' },
+          { type: 'check', key: 'starNames' },
+          { type: 'check', key: 'starUpright', note: true, disabled: (s) => !s.starNames },
+          { type: 'select', key: 'eclTick', numeric: true, options: [1, 2, 5], note: true },
           { type: 'select', key: 'reteStyle', options: ['cut', 'line'] },
-          { type: 'check', key: 'starUpright', hint: true, disabled: (s) => !s.starNames },
           { type: 'check', key: 'bars' },
+        ],
+      },
+      {
+        id: 'limb',
+        sub: true,
+        items: [
+          { type: 'select', key: 'hourStyle', options: ['roman', '0-23', '24', 'none'], note: true },
+          { type: 'select', key: 'hourDiv', numeric: true, options: [1, 2, 4, 6, 12] },
+          { type: 'select', key: 'degStyle', options: ['360', 'quad', 'none'], note: true },
+          { type: 'check', key: 'throne', note: true },
+        ],
+      },
+      {
+        id: 'back',
+        sub: true,
+        items: [
+          { type: 'check', key: 'altScale', note: true },
+          { type: 'check', key: 'calendar', note: true },
+          { type: 'check', key: 'zodiacRing' },
+          { type: 'check', key: 'hourArcs', note: true },
+          { type: 'check', key: 'shadow', note: true },
+          { type: 'check', key: 'sineQ', note: true },
         ],
       },
       {
         id: 'constants',
         items: [
-          { type: 'number', key: 'epoch', min: -3000, max: 5000, step: 1, unit: 'year', hint: true },
+          { type: 'number', key: 'epoch', min: -3000, max: 5000, step: 1, unit: 'year', note: true },
           { type: 'check', key: 'precess' },
           { type: 'check', key: 'autoEps' },
           { type: 'range', key: 'eps', min: 21, max: 25, step: 0.01, unit: 'deg', disabled: (s) => s.autoEps },
@@ -242,7 +213,6 @@ export const PANEL: readonly PanelGroup[] = [
   },
   {
     id: 'output',
-    kind: 'plain',
     sections: [
       {
         id: 'output',

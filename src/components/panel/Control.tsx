@@ -18,7 +18,15 @@ export function Control({ field, state, sun, onChange }: Props) {
   const id = `c-${key}`;
   const value = state[key];
   const disabled = field.disabled?.(state, sun) ?? false;
-  const label = t(`controls.${key}.label`);
+  const labelText = t(`controls.${key}.label`);
+  const label = field.note ? (
+    <>
+      {labelText}
+      <small className="note-inline">{t(`controls.${key}.note`)}</small>
+    </>
+  ) : (
+    labelText
+  );
   const hint = field.hint ? <span className="hint">{t(`controls.${key}.hint`)}</span> : null;
   const set = (v: AstrolabeState[StateKey]) => onChange(key, v);
 
@@ -49,7 +57,7 @@ export function Control({ field, state, sun, onChange }: Props) {
             step={field.step}
             value={num}
             disabled={disabled}
-            aria-label={label}
+            aria-label={labelText}
             onChange={(e) => {
               const v = parseFloat(e.target.value);
               if (Number.isFinite(v)) set(clamp(v, field.min, field.max));
