@@ -12,9 +12,14 @@ Requires Node.js 22 or later.
 
 ```sh
 npm install
-npm run dev      # start the dev server
-npm run build    # type-check and build into dist/
+npm run dev        # start the dev server
+npm run build      # type-check and build into dist/
+npm test           # run the tests (Vitest)
+npm run check      # check formatting and lint (Biome)
+npm run check:fix  # apply formatting and safe lint fixes
 ```
+
+CI (`.github/workflows/ci.yml`) runs the Biome check, type check, tests and build on every pull request and on pushes to `main`.
 
 ## Deployment
 
