@@ -1,0 +1,74 @@
+export type View = 'front' | 'plate' | 'rete' | 'back';
+export type ChartLang = 'auto' | 'en' | 'ja' | 'la';
+export type ResolvedChartLang = Exclude<ChartLang, 'auto'>;
+
+export interface AstrolabeState {
+  view: View;
+  // Location
+  preset: string;
+  lat: number;
+  lon: number;
+  // Date, time and rete rotation
+  dt: string;
+  linkTime: boolean;
+  /** Local sidereal time in hours. */
+  lst: number;
+  showSun: boolean;
+  ruleSun: boolean;
+  // Plate
+  almStep: number;
+  aziStep: number;
+  twilight: 'none' | '6' | '12' | '18' | 'all';
+  unequal: boolean;
+  tropics: boolean;
+  plateLabels: boolean;
+  // Rete
+  rete: boolean;
+  reteStyle: 'cut' | 'line';
+  magLimit: number;
+  starNames: boolean;
+  starUpright: boolean;
+  zodiacStyle: 'name' | 'symbol';
+  eclTick: number;
+  bars: boolean;
+  // Rule
+  rule: boolean;
+  ruleAngle: number;
+  // Limb and throne
+  hourStyle: 'roman' | '0-23' | '24' | 'none';
+  hourDiv: number;
+  degStyle: '360' | 'quad' | 'none';
+  throne: boolean;
+  // Back
+  altScale: boolean;
+  zodiacRing: boolean;
+  calendar: boolean;
+  sineQ: boolean;
+  hourArcs: boolean;
+  shadow: boolean;
+  alidade: boolean;
+  alidadeAngle: number;
+  // Astronomical constants
+  epoch: number;
+  precess: boolean;
+  autoEps: boolean;
+  eps: number;
+  limitAuto: boolean;
+  limitDec: number;
+  // Text and output
+  chartLang: ChartLang;
+  font: 'serif' | 'sans';
+  lw: number;
+  drag: 'rete' | 'rule' | 'none';
+  diameter: number;
+}
+
+export type StateKey = keyof AstrolabeState;
+
+/** Position of the Sun derived from the date. */
+export interface SunPosition {
+  /** Ecliptic longitude. */
+  lam: number;
+  ra: number;
+  dec: number;
+}

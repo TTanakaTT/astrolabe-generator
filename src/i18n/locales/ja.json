@@ -1,0 +1,152 @@
+{
+  "app": {
+    "title": "アストロラーベ作図",
+    "description": "緯度・恒星時・目盛などを指定して、アストロラーベの図盤・レテ・裏面をSVGで作図します。",
+    "lead": "緯度を決めると図盤が描き変わり、恒星時を動かすとレテが回ります。図をドラッグしてもレテを回せます。",
+    "colophon": "恒星位置はJ2000.0の値に歳差を加えたもので、固有運動は含みません。太陽位置と恒星時は簡易式で、誤差は1分程度です。",
+    "svgLabel": "アストロラーベ",
+    "drawing": "作図",
+    "language": "言語"
+  },
+  "languages": {
+    "en": "English",
+    "ja": "日本語"
+  },
+  "views": {
+    "label": "表示する面",
+    "front": "表面",
+    "plate": "図盤と縁",
+    "rete": "レテ",
+    "back": "裏面"
+  },
+  "readout": {
+    "lst": "恒星時",
+    "eps": "黄道傾斜角",
+    "sunLon": "太陽の黄経",
+    "solarTime": "視太陽時"
+  },
+  "format": {
+    "hm": "{{h}}時{{m}}分"
+  },
+  "sections": {
+    "location": "観測地",
+    "time": "日時とレテの回転",
+    "plate": "図盤",
+    "rete": "レテ（星図板）",
+    "rule": "ルール",
+    "limb": "縁と吊り環",
+    "back": "裏面",
+    "constants": "天文定数",
+    "output": "文字と出力"
+  },
+  "units": {
+    "deg": "°",
+    "hours": "時",
+    "mag": "等まで",
+    "times": "倍",
+    "mm": "mm",
+    "year": "年"
+  },
+  "presets": {
+    "none": "選んでください",
+    "tokyo": "東京",
+    "sapporo": "札幌",
+    "osaka": "大阪",
+    "fukuoka": "福岡",
+    "naha": "那覇",
+    "london": "ロンドン",
+    "paris": "パリ",
+    "newyork": "ニューヨーク",
+    "cairo": "カイロ",
+    "baghdad": "バグダッド",
+    "samarkand": "サマルカンド",
+    "sydney": "シドニー",
+    "equator": "赤道上"
+  },
+  "controls": {
+    "preset": { "label": "都市から選ぶ" },
+    "lat": { "label": "緯度", "hint": "北緯は正、南緯は負。南半球では図が左右反転します。" },
+    "lon": { "label": "経度", "hint": "東経は正。日時から恒星時を出すときだけ使います。" },
+    "dt": { "label": "日時", "hint": "お使いの端末のタイムゾーンで入力します。" },
+    "linkTime": { "label": "恒星時を日時と経度から計算する" },
+    "lst": { "label": "恒星時" },
+    "showSun": { "label": "太陽を黄道上に表示する" },
+    "ruleSun": { "label": "ルールを太陽に合わせる" },
+    "almStep": { "label": "高度線の間隔" },
+    "aziStep": { "label": "方位線の間隔", "options": { "0": "描かない" } },
+    "twilight": {
+      "label": "薄明線",
+      "options": { "none": "描かない", "6": "市民薄明 −6°", "12": "航海薄明 −12°", "18": "天文薄明 −18°", "all": "3種類すべて" }
+    },
+    "unequal": { "label": "不定時法の時刻線（地平線の下）" },
+    "tropics": { "label": "回帰線と赤道" },
+    "plateLabels": { "label": "図盤の文字（高度・方位・緯度）" },
+    "rete": { "label": "表面にレテを重ねる" },
+    "reteStyle": { "label": "描き方", "options": { "cut": "切り抜き（下の線を隠す）", "line": "輪郭線だけ" } },
+    "magLimit": { "label": "載せる恒星" },
+    "starNames": { "label": "恒星名を書く" },
+    "starUpright": {
+      "label": "恒星名を常に水平に保つ",
+      "hint": "外すと実物のように名前もレテと一緒に回ります。重なる名前は省きます。"
+    },
+    "zodiacStyle": { "label": "黄道十二宮", "options": { "name": "名前で書く", "symbol": "記号で書く" } },
+    "eclTick": { "label": "黄道の目盛", "options": { "1": "1°ごと", "2": "2°ごと", "5": "5°ごと" } },
+    "bars": { "label": "十字の補強バー" },
+    "rule": { "label": "表面にルールを重ねる" },
+    "ruleAngle": { "label": "ルールの角度" },
+    "hourStyle": {
+      "label": "時刻目盛",
+      "options": { "roman": "ローマ数字 I–XII を2周", "0-23": "0–23時", "24": "1–24時", "none": "描かない" }
+    },
+    "hourDiv": {
+      "label": "1時間の分割",
+      "options": { "1": "分割しない", "2": "30分", "4": "15分", "6": "10分", "12": "5分" }
+    },
+    "degStyle": {
+      "label": "角度目盛",
+      "options": { "360": "0–360°（上が0°）", "quad": "90°×4（水平が0°）", "none": "描かない" }
+    },
+    "throne": { "label": "吊り環（クルシ）" },
+    "altScale": { "label": "高度目盛（外周）" },
+    "zodiacRing": { "label": "黄道十二宮の目盛" },
+    "calendar": { "label": "暦の目盛（元期の年で計算）" },
+    "sineQ": { "label": "正弦四分儀（左上）" },
+    "hourArcs": { "label": "不定時法の時刻弧（右上）" },
+    "shadow": { "label": "影の方形（下半分）" },
+    "alidade": { "label": "アリダード（照準器）" },
+    "alidadeAngle": { "label": "アリダードの高度角" },
+    "epoch": { "label": "元期（西暦年）" },
+    "precess": { "label": "恒星の位置に歳差を反映する" },
+    "autoEps": { "label": "黄道傾斜角を元期から計算する" },
+    "eps": { "label": "黄道傾斜角" },
+    "limitAuto": { "label": "図盤の外周を南回帰線にする" },
+    "limitDec": { "label": "外周の赤緯", "hint": "外周を南へ広げると、南天の星まで載せられます。" },
+    "chartLang": {
+      "label": "図の文字",
+      "options": { "auto": "画面の言語に合わせる", "en": "英語", "ja": "日本語", "la": "ラテン語" }
+    },
+    "font": { "label": "書体", "options": { "serif": "明朝・セリフ", "sans": "ゴシック・サンセリフ" } },
+    "lw": { "label": "線の太さ" },
+    "drag": {
+      "label": "図をドラッグすると",
+      "options": { "rete": "レテが回る", "rule": "ルールが回る", "none": "何もしない" }
+    },
+    "diameter": { "label": "出力する外径", "hint": "外側の円の直径です。A4に印刷するなら180mmまで。" }
+  },
+  "actions": {
+    "now": "現在時刻にする",
+    "svg": "SVGを保存",
+    "png": "PNGを保存",
+    "print": "印刷する",
+    "link": "リンクをコピー",
+    "reset": "初期値に戻す"
+  },
+  "messages": {
+    "printNote": "印刷するときは倍率を100%にしてください。どの面も同じ縮尺で出力されるので、表面・レテ・裏面を別々に印刷して重ねられます。",
+    "copied": "コピーしました",
+    "copyFailed": "コピーできませんでした",
+    "copyManual": "アドレス欄からコピーしてください",
+    "pngWorking": "作成中…",
+    "pngFailed": "PNGを作れませんでした。SVGで保存してください。"
+  }
+}

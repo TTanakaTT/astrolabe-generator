@@ -1,0 +1,152 @@
+{
+  "app": {
+    "title": "Astrolabe Generator",
+    "description": "Draw the plate, rete and back of an astrolabe as SVG from latitude, sidereal time and scale settings.",
+    "lead": "Change the latitude to redraw the plate, and the sidereal time to turn the rete. You can also drag the drawing to turn the rete.",
+    "colophon": "Star positions are J2000.0 values with precession applied; proper motion is not included. The Sun's position and sidereal time use simplified formulas accurate to about one minute.",
+    "svgLabel": "Astrolabe",
+    "drawing": "Drawing",
+    "language": "Language"
+  },
+  "languages": {
+    "en": "English",
+    "ja": "日本語"
+  },
+  "views": {
+    "label": "Face to show",
+    "front": "Front",
+    "plate": "Plate & limb",
+    "rete": "Rete",
+    "back": "Back"
+  },
+  "readout": {
+    "lst": "Sidereal time",
+    "eps": "Obliquity",
+    "sunLon": "Solar longitude",
+    "solarTime": "Apparent solar time"
+  },
+  "format": {
+    "hm": "{{h}}h {{m}}m"
+  },
+  "sections": {
+    "location": "Location",
+    "time": "Date, time & rete rotation",
+    "plate": "Plate",
+    "rete": "Rete (star map)",
+    "rule": "Rule",
+    "limb": "Limb & throne",
+    "back": "Back",
+    "constants": "Astronomical constants",
+    "output": "Text & output"
+  },
+  "units": {
+    "deg": "°",
+    "hours": "h",
+    "mag": "mag",
+    "times": "×",
+    "mm": "mm",
+    "year": ""
+  },
+  "presets": {
+    "none": "Choose a city",
+    "tokyo": "Tokyo",
+    "sapporo": "Sapporo",
+    "osaka": "Osaka",
+    "fukuoka": "Fukuoka",
+    "naha": "Naha",
+    "london": "London",
+    "paris": "Paris",
+    "newyork": "New York",
+    "cairo": "Cairo",
+    "baghdad": "Baghdad",
+    "samarkand": "Samarkand",
+    "sydney": "Sydney",
+    "equator": "On the equator"
+  },
+  "controls": {
+    "preset": { "label": "City" },
+    "lat": { "label": "Latitude", "hint": "North is positive, south negative. The drawing is mirrored for the southern hemisphere." },
+    "lon": { "label": "Longitude", "hint": "East is positive. Only used to compute sidereal time from the date." },
+    "dt": { "label": "Date & time", "hint": "Entered in your device's time zone." },
+    "linkTime": { "label": "Compute sidereal time from date and longitude" },
+    "lst": { "label": "Sidereal time" },
+    "showSun": { "label": "Show the Sun on the ecliptic" },
+    "ruleSun": { "label": "Align the rule with the Sun" },
+    "almStep": { "label": "Altitude line interval" },
+    "aziStep": { "label": "Azimuth line interval", "options": { "0": "None" } },
+    "twilight": {
+      "label": "Twilight line",
+      "options": { "none": "None", "6": "Civil −6°", "12": "Nautical −12°", "18": "Astronomical −18°", "all": "All three" }
+    },
+    "unequal": { "label": "Unequal hour lines (below the horizon)" },
+    "tropics": { "label": "Tropics and equator" },
+    "plateLabels": { "label": "Plate labels (altitude, azimuth, latitude)" },
+    "rete": { "label": "Overlay the rete on the front" },
+    "reteStyle": { "label": "Style", "options": { "cut": "Cut-out (hides lines below)", "line": "Outline only" } },
+    "magLimit": { "label": "Star magnitude limit" },
+    "starNames": { "label": "Show star names" },
+    "starUpright": {
+      "label": "Keep star names upright",
+      "hint": "When off, names turn with the rete as on a real instrument. Overlapping names are omitted."
+    },
+    "zodiacStyle": { "label": "Zodiac signs", "options": { "name": "Names", "symbol": "Symbols" } },
+    "eclTick": { "label": "Ecliptic ticks", "options": { "1": "Every 1°", "2": "Every 2°", "5": "Every 5°" } },
+    "bars": { "label": "Cross bars" },
+    "rule": { "label": "Overlay the rule on the front" },
+    "ruleAngle": { "label": "Rule angle" },
+    "hourStyle": {
+      "label": "Hour scale",
+      "options": { "roman": "Roman I–XII twice", "0-23": "0–23 h", "24": "1–24 h", "none": "None" }
+    },
+    "hourDiv": {
+      "label": "Hour subdivision",
+      "options": { "1": "None", "2": "30 min", "4": "15 min", "6": "10 min", "12": "5 min" }
+    },
+    "degStyle": {
+      "label": "Degree scale",
+      "options": { "360": "0–360° (0° at top)", "quad": "4 × 90° (0° horizontal)", "none": "None" }
+    },
+    "throne": { "label": "Throne and ring" },
+    "altScale": { "label": "Altitude scale (outer ring)" },
+    "zodiacRing": { "label": "Zodiac scale" },
+    "calendar": { "label": "Calendar scale (for the epoch year)" },
+    "sineQ": { "label": "Sine quadrant (upper left)" },
+    "hourArcs": { "label": "Unequal hour arcs (upper right)" },
+    "shadow": { "label": "Shadow square (lower half)" },
+    "alidade": { "label": "Alidade" },
+    "alidadeAngle": { "label": "Alidade altitude" },
+    "epoch": { "label": "Epoch (year)" },
+    "precess": { "label": "Apply precession to star positions" },
+    "autoEps": { "label": "Compute obliquity from the epoch" },
+    "eps": { "label": "Obliquity of the ecliptic" },
+    "limitAuto": { "label": "Plate edge at the Tropic of Capricorn" },
+    "limitDec": { "label": "Plate edge declination", "hint": "Extend the edge further south to include southern stars." },
+    "chartLang": {
+      "label": "Chart text",
+      "options": { "auto": "Same as interface", "en": "English", "ja": "Japanese", "la": "Latin" }
+    },
+    "font": { "label": "Typeface", "options": { "serif": "Serif", "sans": "Sans-serif" } },
+    "lw": { "label": "Line weight" },
+    "drag": {
+      "label": "Dragging the drawing",
+      "options": { "rete": "Turns the rete", "rule": "Turns the rule", "none": "Does nothing" }
+    },
+    "diameter": { "label": "Output diameter", "hint": "Diameter of the outer circle. Up to 180 mm fits on A4." }
+  },
+  "actions": {
+    "now": "Use current time",
+    "svg": "Save SVG",
+    "png": "Save PNG",
+    "print": "Print",
+    "link": "Copy link",
+    "reset": "Reset"
+  },
+  "messages": {
+    "printNote": "Print at 100% scale. All faces share the same scale, so you can print the front, rete and back separately and stack them.",
+    "copied": "Copied",
+    "copyFailed": "Could not copy",
+    "copyManual": "Copy from the address bar",
+    "pngWorking": "Working…",
+    "pngFailed": "Could not create the PNG. Please save as SVG instead."
+  }
+}
