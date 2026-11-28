@@ -12,9 +12,15 @@ Requires Node.js 22 or later.
 
 ```sh
 npm install
-npm run dev      # start the dev server
-npm run build    # type-check and build into dist/
+npm run dev        # start the dev server
+npm run build      # type-check and build into dist/
+npm test           # run the tests (Vitest)
+npm run check      # check formatting and lint (Biome)
+npm run check:fix  # apply formatting and safe lint fixes
+npm run verify     # format, lint, type check and tests in one go
 ```
+
+`npm run verify` must pass before changes are pushed. CI (`.github/workflows/ci.yml`) runs it, plus the build, on every pull request and on pushes to `main`. For Claude Code, a hook in `.claude/settings.json` runs it before every commit, push or pull request and blocks the action if it fails.
 
 ## Deployment
 
