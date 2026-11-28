@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AstrolabeState, StateKey, SunPosition } from '../../state/types';
 import { ActionButtons, type ActionHandlers } from './ActionButtons';
@@ -37,9 +37,27 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
   const [tabId, setTabId] = useState<TabId>(loadTab);
   const tab = PANEL.find((x) => x.id === tabId) ?? PANEL[0];
 
+  const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
+
   const selectTab = (id: TabId) => {
     setTabId(id);
     saveTab(id);
+  };
+
+  // Arrow keys, Home and End move between tabs, as in the WAI-ARIA tabs pattern.
+  const onTabKeyDown = (e: KeyboardEvent) => {
+    const i = PANEL.findIndex((x) => x.id === tab.id);
+    const next =
+      e.key === 'ArrowRight' ? (i + 1) % PANEL.length
+      : e.key === 'ArrowLeft' ? (i - 1 + PANEL.length) % PANEL.length
+      : e.key === 'Home' ? 0
+      : e.key === 'End' ? PANEL.length - 1
+      : -1;
+    if (next < 0) return;
+    e.preventDefault();
+    const id = PANEL[next].id;
+    selectTab(id);
+    tabRefs.current[id]?.focus();
   };
 
   const renderItem = (item: PanelItem, index: number) => {
@@ -71,14 +89,18 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
   };
 
   return (
-    <div className="controls">
-      <div className="ptabs" role="tablist" aria-label={t('tabs.label')}>
+    <div>
+      <div className="ptabs" role="tablist" aria-label={t('tabs.label')} onKeyDown={onTabKeyDown}>
         {PANEL.map((x) => (
           <button
             key={x.id}
+            ref={(el) => {
+              tabRefs.current[x.id] = el;
+            }}
             type="button"
             role="tab"
             id={`ptab-${x.id}`}
+            tabIndex={x.id === tab.id ? 0 : -1}
             aria-selected={x.id === tab.id}
             aria-controls="ptabpanel"
             onClick={() => selectTab(x.id)}
@@ -91,7 +113,7 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
         id="ptabpanel"
         role="tabpanel"
         aria-labelledby={`ptab-${tab.id}`}
-        className={tab.compact ? 'ptabpanel compact' : 'ptabpanel'}
+        className={tab.compact ? 'compact' : undefined}
       >
         {tab.intro && <p className="ptab-intro">{t(`tabs.${tab.id}.intro`)}</p>}
         {tab.sections.map((section) => renderSection(tab, section))}

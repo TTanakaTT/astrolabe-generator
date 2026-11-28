@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { APP_NAME } from './appName';
 import { useTranslation } from 'react-i18next';
 import { AstrolabeCanvas } from './components/AstrolabeCanvas';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
@@ -61,7 +60,7 @@ export function App() {
   return (
     <div className="app">
       <header className="topbar">
-        <h1>{APP_NAME}</h1>
+        <h1>{t('app.title')}</h1>
         <LanguageSwitcher />
       </header>
       <section className="stage" aria-label={t('app.drawing')}>

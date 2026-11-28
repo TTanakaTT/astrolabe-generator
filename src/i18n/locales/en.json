@@ -1,5 +1,6 @@
 {
   "app": {
+    "title": "Astrolabe Generator",
     "description": "Draw the plate, rete and back of an astrolabe as SVG from latitude, sidereal time and scale settings.",
     "colophon": "Star positions are J2000.0 values with precession applied; proper motion is not included. The Sun's position and sidereal time use simplified formulas accurate to about one minute.",
     "svgLabel": "Astrolabe",
@@ -26,54 +27,30 @@
   "format": {
     "hm": "{{h}}h {{m}}m"
   },
+  "tabs": {
+    "label": "Settings",
+    "move": {
+      "label": "Move",
+      "intro": "Set the parts in the order they are stacked: plate, rete, rule, then the alidade on the back."
+    },
+    "scales": { "label": "Scales", "intro": "Choose the lines and scales drawn on each part." },
+    "output": { "label": "Output" }
+  },
   "sections": {
     "move": {
-      "plate": {
-        "title": "Plate",
-        "sub": "One per latitude, swapped to suit the place"
-      },
-      "rete": {
-        "title": "Rete",
-        "sub": "Turn it to lay the sky of a given moment over the plate"
-      },
-      "rule": {
-        "title": "Rule",
-        "sub": "Lay it across the Sun to read the time on the limb"
-      },
-      "alidade": {
-        "title": "Alidade (back)",
-        "sub": "Sight a body to measure its altitude"
-      }
+      "plate": { "title": "Plate", "sub": "One per latitude, swapped to suit the place" },
+      "rete": { "title": "Rete", "sub": "Turn it to lay the sky of a given moment over the plate" },
+      "rule": { "title": "Rule", "sub": "Lay it across the Sun to read the time on the limb" },
+      "alidade": { "title": "Alidade (back)", "sub": "Sight a body to measure its altitude" }
     },
     "scales": {
-      "plate": {
-        "title": "Plate",
-        "sub": "The sky's grid for your latitude"
-      },
-      "rete": {
-        "title": "Rete",
-        "sub": "The rotating star map"
-      },
-      "limb": {
-        "title": "Limb & throne",
-        "sub": "Hour and degree scales"
-      },
-      "back": {
-        "title": "Back",
-        "sub": "Altitude, calendar and surveying scales"
-      },
-      "constants": {
-        "title": "Astronomical constants"
-      }
+      "plate": { "title": "Plate", "sub": "The sky's grid for your latitude" },
+      "rete": { "title": "Rete", "sub": "The rotating star map" },
+      "limb": { "title": "Limb & throne", "sub": "Hour and degree scales" },
+      "back": { "title": "Back", "sub": "Altitude, calendar and surveying scales" },
+      "constants": { "title": "Astronomical constants" }
     },
-    "output": {
-      "text": {
-        "title": "Text & lines"
-      },
-      "export": {
-        "title": "Save & print"
-      }
-    }
+    "output": { "text": { "title": "Text & lines" }, "export": { "title": "Save & print" } }
   },
   "units": {
     "deg": "°",
@@ -100,226 +77,78 @@
     "equator": "On the equator"
   },
   "controls": {
-    "preset": {
-      "label": "City"
-    },
-    "lat": {
-      "label": "Latitude",
-      "hint": "North is positive, south negative. The drawing is mirrored for the southern hemisphere."
-    },
-    "lon": {
-      "label": "Longitude",
-      "hint": "At the same clock time, the sky's orientation shifts with longitude."
-    },
-    "dt": {
-      "label": "Date & time",
-      "hint": "Entered in your device's time zone."
-    },
-    "linkTime": {
-      "label": "Turn to the date and time"
-    },
-    "lst": {
-      "label": "Turn (sidereal time)",
-      "hint": "You can also drag the drawing."
-    },
-    "showSun": {
-      "label": "Show the Sun on the ecliptic",
-      "note": "its place on that date"
-    },
-    "ruleSun": {
-      "label": "Follow the Sun"
-    },
-    "almStep": {
-      "label": "Altitude lines",
-      "note": "height of a body"
-    },
-    "aziStep": {
-      "label": "Azimuth lines",
-      "options": {
-        "0": "None"
-      },
-      "note": "direction"
-    },
+    "preset": { "label": "City" },
+    "lat": { "label": "Latitude", "hint": "North is positive, south negative. The drawing is mirrored for the southern hemisphere." },
+    "lon": { "label": "Longitude", "hint": "At the same clock time, the sky's orientation shifts with longitude." },
+    "dt": { "label": "Date & time", "hint": "Entered in your device's time zone." },
+    "linkTime": { "label": "Turn to the date and time" },
+    "lst": { "label": "Turn (sidereal time)", "hint": "You can also drag the drawing." },
+    "showSun": { "label": "Show the Sun on the ecliptic", "note": "its place on that date" },
+    "ruleSun": { "label": "Follow the Sun" },
+    "almStep": { "label": "Altitude lines", "note": "height of a body" },
+    "aziStep": { "label": "Azimuth lines", "note": "direction", "options": { "0": "None" } },
     "twilight": {
       "label": "Twilight line",
-      "options": {
-        "none": "None",
-        "6": "Civil −6°",
-        "12": "Nautical −12°",
-        "18": "Astronomical −18°",
-        "all": "All three"
-      },
-      "note": "dawn and dusk"
+      "note": "dawn and dusk",
+      "options": { "none": "None", "6": "Civil −6°", "12": "Nautical −12°", "18": "Astronomical −18°", "all": "All three" }
     },
-    "unequal": {
-      "label": "Unequal hour lines",
-      "note": "daylight in twelve"
-    },
-    "tropics": {
-      "label": "Tropics and equator",
-      "note": "the Sun at solstices and equinoxes"
-    },
-    "plateLabels": {
-      "label": "Plate labels"
-    },
-    "rete": {
-      "label": "Overlay on the front"
-    },
-    "reteStyle": {
-      "label": "Style",
-      "options": {
-        "cut": "Cut-out (hides lines below)",
-        "line": "Outline only"
-      }
-    },
-    "magLimit": {
-      "label": "Stars down to"
-    },
-    "starNames": {
-      "label": "Star names"
-    },
-    "starUpright": {
-      "label": "Keep names upright",
-      "note": "off: they turn with the rete"
-    },
-    "zodiacStyle": {
-      "label": "Zodiac signs",
-      "options": {
-        "name": "Names",
-        "symbol": "Symbols"
-      }
-    },
+    "unequal": { "label": "Unequal hour lines", "note": "daylight in twelve" },
+    "tropics": { "label": "Tropics and equator", "note": "the Sun at solstices and equinoxes" },
+    "plateLabels": { "label": "Plate labels" },
+    "rete": { "label": "Overlay on the front" },
+    "reteStyle": { "label": "Style", "options": { "cut": "Cut-out (hides lines below)", "line": "Outline only" } },
+    "magLimit": { "label": "Stars down to" },
+    "starNames": { "label": "Star names" },
+    "starUpright": { "label": "Keep names upright", "note": "off: they turn with the rete" },
+    "zodiacStyle": { "label": "Zodiac signs", "options": { "name": "Names", "symbol": "Symbols" } },
     "eclTick": {
       "label": "Ecliptic ticks",
-      "options": {
-        "1": "Every 1°",
-        "2": "Every 2°",
-        "5": "Every 5°"
-      },
-      "note": "the Sun's place"
+      "note": "the Sun's place",
+      "options": { "1": "Every 1°", "2": "Every 2°", "5": "Every 5°" }
     },
-    "bars": {
-      "label": "Cross bars"
-    },
-    "rule": {
-      "label": "Overlay on the front"
-    },
-    "ruleAngle": {
-      "label": "Angle"
-    },
+    "bars": { "label": "Cross bars" },
+    "rule": { "label": "Overlay on the front" },
+    "ruleAngle": { "label": "Angle" },
     "hourStyle": {
       "label": "Hour scale",
-      "options": {
-        "roman": "Roman I–XII twice",
-        "0-23": "0–23 h",
-        "24": "1–24 h",
-        "none": "None"
-      },
-      "note": "time under the rule"
+      "note": "time under the rule",
+      "options": { "roman": "Roman I–XII twice", "0-23": "0–23 h", "24": "1–24 h", "none": "None" }
     },
     "hourDiv": {
       "label": "Hour subdivision",
-      "options": {
-        "1": "None",
-        "2": "30 min",
-        "4": "15 min",
-        "6": "10 min",
-        "12": "5 min"
-      }
+      "options": { "1": "None", "2": "30 min", "4": "15 min", "6": "10 min", "12": "5 min" }
     },
     "degStyle": {
       "label": "Degree scale",
-      "options": {
-        "360": "0–360° (0° at top)",
-        "quad": "4 × 90° (0° horizontal)",
-        "none": "None"
-      },
-      "note": "turn in degrees"
+      "note": "turn in degrees",
+      "options": { "360": "0–360° (0° at top)", "quad": "4 × 90° (0° horizontal)", "none": "None" }
     },
-    "throne": {
-      "label": "Throne and ring",
-      "note": "hangs the instrument plumb"
-    },
-    "altScale": {
-      "label": "Altitude scale",
-      "note": "altitude under the alidade"
-    },
-    "zodiacRing": {
-      "label": "Zodiac scale"
-    },
-    "calendar": {
-      "label": "Calendar scale",
-      "note": "the Sun's place from the date"
-    },
-    "sineQ": {
-      "label": "Sine quadrant",
-      "note": "trigonometric reckoning"
-    },
-    "hourArcs": {
-      "label": "Unequal hour arcs",
-      "note": "hour from the Sun's altitude"
-    },
-    "shadow": {
-      "label": "Shadow square",
-      "note": "heights of buildings"
-    },
-    "alidade": {
-      "label": "Draw on the back"
-    },
-    "alidadeAngle": {
-      "label": "Altitude"
-    },
-    "epoch": {
-      "label": "Epoch (year)",
-      "note": "for stars and calendar"
-    },
-    "precess": {
-      "label": "Apply precession to star positions"
-    },
-    "autoEps": {
-      "label": "Compute obliquity from the epoch"
-    },
-    "eps": {
-      "label": "Obliquity of the ecliptic"
-    },
-    "limitAuto": {
-      "label": "Edge at the Tropic of Capricorn"
-    },
-    "limitDec": {
-      "label": "Edge declination",
-      "note": "stars further south are left out"
-    },
+    "throne": { "label": "Throne and ring", "note": "hangs the instrument plumb" },
+    "altScale": { "label": "Altitude scale", "note": "altitude under the alidade" },
+    "zodiacRing": { "label": "Zodiac scale" },
+    "calendar": { "label": "Calendar scale", "note": "the Sun's place from the date" },
+    "sineQ": { "label": "Sine quadrant", "note": "trigonometric reckoning" },
+    "hourArcs": { "label": "Unequal hour arcs", "note": "hour from the Sun's altitude" },
+    "shadow": { "label": "Shadow square", "note": "heights of buildings" },
+    "alidade": { "label": "Draw on the back" },
+    "alidadeAngle": { "label": "Altitude" },
+    "epoch": { "label": "Epoch (year)", "note": "for stars and calendar" },
+    "precess": { "label": "Apply precession to star positions" },
+    "autoEps": { "label": "Compute obliquity from the epoch" },
+    "eps": { "label": "Obliquity of the ecliptic" },
+    "limitAuto": { "label": "Edge at the Tropic of Capricorn" },
+    "limitDec": { "label": "Edge declination", "note": "stars further south are left out" },
     "chartLang": {
       "label": "Chart text",
-      "options": {
-        "auto": "Same as interface",
-        "en": "English",
-        "ja": "Japanese",
-        "la": "Latin"
-      }
+      "options": { "auto": "Same as interface", "en": "English", "ja": "Japanese", "la": "Latin" }
     },
-    "font": {
-      "label": "Typeface",
-      "options": {
-        "serif": "Serif",
-        "sans": "Sans-serif"
-      }
-    },
-    "lw": {
-      "label": "Line weight"
-    },
+    "font": { "label": "Typeface", "options": { "serif": "Serif", "sans": "Sans-serif" } },
+    "lw": { "label": "Line weight" },
     "drag": {
       "label": "Dragging the drawing",
-      "options": {
-        "rete": "Turns the rete",
-        "rule": "Turns the rule",
-        "none": "Does nothing"
-      }
+      "options": { "rete": "Turns the rete", "rule": "Turns the rule", "none": "Does nothing" }
     },
-    "diameter": {
-      "label": "Output diameter",
-      "hint": "Diameter of the outer circle. Up to 180 mm fits on A4."
-    }
+    "diameter": { "label": "Output diameter", "hint": "Diameter of the outer circle. Up to 180 mm fits on A4." }
   },
   "actions": {
     "now": "Use current time",
@@ -336,19 +165,5 @@
     "copyManual": "Copy from the address bar",
     "pngWorking": "Working…",
     "pngFailed": "Could not create the PNG. Please save as SVG instead."
-  },
-  "tabs": {
-    "label": "Settings",
-    "move": {
-      "label": "Move",
-      "intro": "Set the parts in the order they are stacked: plate, rete, rule, then the alidade on the back."
-    },
-    "scales": {
-      "label": "Scales",
-      "intro": "Choose the lines and scales drawn on each part."
-    },
-    "output": {
-      "label": "Output"
-    }
   }
 }
