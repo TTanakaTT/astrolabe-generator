@@ -1,8 +1,6 @@
 {
   "app": {
-    "title": "Astrolabe Generator",
     "description": "Draw the plate, rete and back of an astrolabe as SVG from latitude, sidereal time and scale settings.",
-    "lead": "Turn the rete and rule to see what each part of an astrolabe does. You can also drag the drawing.",
     "colophon": "Star positions are J2000.0 values with precession applied; proper motion is not included. The Sun's position and sidereal time use simplified formulas accurate to about one minute.",
     "svgLabel": "Astrolabe",
     "drawing": "Drawing",

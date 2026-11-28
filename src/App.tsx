@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { APP_NAME } from './appName';
 import { useTranslation } from 'react-i18next';
 import { AstrolabeCanvas } from './components/AstrolabeCanvas';
 import { LanguageSwitcher } from './components/LanguageSwitcher';
@@ -59,6 +60,10 @@ export function App() {
 
   return (
     <div className="app">
+      <header className="topbar">
+        <h1>{APP_NAME}</h1>
+        <LanguageSwitcher />
+      </header>
       <section className="stage" aria-label={t('app.drawing')}>
         <ViewTabs view={state.view} onChange={(view) => dispatch({ type: 'set', key: 'view', value: view })} />
         <AstrolabeCanvas
@@ -71,11 +76,6 @@ export function App() {
         <Readout lst={state.lst} eps={effectiveObliquity(state)} sun={sun} />
       </section>
       <aside className="panel">
-        <header className="masthead">
-          <LanguageSwitcher />
-          <h1>{t('app.title')}</h1>
-          <p>{t('app.lead')}</p>
-        </header>
         <ControlPanel
           state={state}
           sun={sun}
