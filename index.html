@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アストロラーベ作図</title>
+<meta name="description" content="緯度・恒星時・目盛などを指定して、アストロラーベの図盤・レテ・裏面をSVGで作図します。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Ccircle r='8.5' fill='%23fff' stroke='%23000' stroke-width='1.5'/%3E%3Ccircle cy='-2.2' r='5' fill='none' stroke='%23000'/%3E%3Cpath d='M0-8.5V8.5M-8.5 0H8.5' stroke='%23000' stroke-width='.6'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#000;
+  --paper:#fff;
+  --graphite:#5a5a5a;
+  --rule:#cfcfcf;
+  --wash:#f2f2f2;
+  --ui:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Noto Sans JP","Noto Sans CJK JP",Meiryo,system-ui,sans-serif;
+  --serif:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP","Times New Roman",serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font:14px/1.6 var(--ui);-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+
+.app{display:grid;grid-template-columns:minmax(300px,372px) 1fr;min-height:100vh}
+.app>.panel{grid-column:1;grid-row:1}
+.app>.stage{grid-column:2;grid-row:1}
+
+/* ---------- panel ---------- */
+.panel{border-right:1px solid var(--ink);height:100vh;position:sticky;top:0;overflow-y:auto;padding:28px 22px 64px}
+.masthead h1{font:600 27px/1.25 var(--serif);letter-spacing:.06em;margin:0 0 10px}
+.masthead p{margin:0 0 22px;color:var(--graphite);font-size:13px;line-height:1.7;max-width:34em}
+
+details{border-top:1px solid var(--ink)}
+details:last-of-type{border-bottom:1px solid var(--ink)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:baseline;padding:13px 0 12px;font:600 15.5px/1.3 var(--serif);letter-spacing:.04em}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:400 18px/1 var(--ui);width:1em;text-align:center}
+details[open]>summary::after{content:"−"}
+summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sec{padding:0 0 18px;display:grid;gap:12px}
+
+.row{display:grid;grid-template-columns:1fr minmax(0,190px);gap:6px 10px;align-items:center}
+.row>label,.row>.lab{font-size:13px}
+.row.range{grid-template-columns:1fr 104px}
+.row.range input[type=range]{grid-column:1/-1}
+.row .hint{grid-column:1/-1;color:var(--graphite);font-size:12px;line-height:1.5;margin-top:-2px}
+.num{display:flex;align-items:center;gap:4px}
+.num input{width:100%;min-width:0}
+.num .unit{font-size:12px;color:var(--graphite);white-space:nowrap}
+
+input[type=number],input[type=datetime-local],select{height:32px;border:1px solid var(--ink);border-radius:0;background:var(--paper);padding:3px 7px;font-size:13px;width:100%;min-width:0}
+input[type=number]{font-variant-numeric:tabular-nums}
+select{appearance:none;-webkit-appearance:none;padding-right:24px;background-image:linear-gradient(45deg,transparent 50%,#000 50%),linear-gradient(135deg,#000 50%,transparent 50%);background-position:calc(100% - 13px) 13px,calc(100% - 8px) 13px;background-size:5px 5px;background-repeat:no-repeat}
+input[type=range]{width:100%;margin:2px 0;accent-color:#000;height:22px}
+input:disabled,select:disabled{opacity:.35}
+.row.check{display:flex;align-items:flex-start;gap:9px;font-size:13px;cursor:pointer}
+.row.check input{width:16px;height:16px;margin:2px 0 0;accent-color:#000;flex:none}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+.buttons{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--ink);background:var(--paper);padding:7px 13px;font-size:13px;cursor:pointer;border-radius:0}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:var(--paper);color:var(--ink)}
+.note{margin:0;font-size:12px;line-height:1.65;color:var(--graphite)}
+.colophon{margin-top:26px;font-size:12px;color:var(--graphite);line-height:1.7}
+
+/* ---------- stage ---------- */
+.stage{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;min-width:0}
+.views{display:flex;gap:2px;padding:14px 22px 0;border-bottom:1px solid var(--rule)}
+.views button{background:none;border:0;border-bottom:2px solid transparent;padding:6px 12px 9px;font-size:14px;cursor:pointer;color:var(--graphite);margin-bottom:-1px}
+.views button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.canvas{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:14px}
+.canvas svg{width:100%;height:100%;display:block}
+.canvas.draggable svg{touch-action:none;cursor:grab}
+.canvas.dragging svg{cursor:grabbing}
+.readout{margin:0;padding:0 22px 14px;font-size:12.5px;color:var(--graphite);font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:center;min-height:2.6em}
+.readout b{font-weight:600;color:var(--ink)}
+
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}
+  .app>.stage{grid-column:1;grid-row:1}
+  .app>.panel{grid-column:1;grid-row:2}
+  .stage{height:60vh;height:60svh;z-index:5;background:var(--paper);border-bottom:1px solid var(--ink)}
+  .views{padding:8px 12px 0}
+  .views button{padding:6px 10px 8px;font-size:13.5px}
+  .canvas{padding:6px}
+  .readout{padding:0 12px 8px;font-size:12px}
+  .panel{height:auto;position:static;border-right:0;overflow:visible;padding:22px 18px 56px}
+  .masthead h1{font-size:23px}
+}
+@media print{
+  @page{margin:10mm}
+  .panel,.views,.readout{display:none!important}
+  .app{display:block}
+  .stage{position:static;height:auto;display:block}
+  .canvas{padding:0;display:block}
+  .canvas svg{width:var(--print-w,180mm);height:auto}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <section class="stage" aria-label="作図">
+    <nav class="views" aria-label="表示する面">
+      <button type="button" data-view="front">表面</button>
+      <button type="button" data-view="plate">図盤と縁</button>
+      <button type="button" data-view="rete">レテ</button>
+      <button type="button" data-view="back">裏面</button>
+    </nav>
+    <div class="canvas" id="canvas"></div>
+    <p class="readout" id="readout" aria-live="polite"></p>
+  </section>
+  <aside class="panel">
+    <header class="masthead">
+      <h1>アストロラーベ作図</h1>
+      <p>緯度を決めると図盤が描き変わり、恒星時を動かすとレテが回ります。図をドラッグしてもレテを回せます。</p>
+    </header>
+    <div id="controls"></div>
+    <p class="colophon">恒星位置はJ2000.0の値に歳差を加えたもので、固有運動は含みません。太陽位置と恒星時は簡易式で、誤差は1分程度です。</p>
+  </aside>
+</div>
+
+<script>
+'use strict';
+(() => {
+
+/* ================================================================
+   数学ユーティリティ（角度はすべて度）
+   ================================================================ */
+const DEG = Math.PI / 180;
+const sin = a => Math.sin(a * DEG), cos = a => Math.cos(a * DEG), tan = a => Math.tan(a * DEG);
+const asin = x => Math.asin(Math.max(-1, Math.min(1, x))) / DEG;
+const acos = x => Math.acos(Math.max(-1, Math.min(1, x))) / DEG;
+const atan2 = (y, x) => Math.atan2(y, x) / DEG;
+const norm360 = a => ((a % 360) + 360) % 360;
+const norm180 = a => { a = norm360(a); return a > 180 ? a - 360 : a; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const n = v => Math.round(v * 100) / 100;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ================================================================
+   天文計算
+   ================================================================ */
+function obliquity(year) {
+  const T = (year - 2000) / 100;
+  return 23.439291 - 0.0130042 * T - 1.64e-7 * T * T + 5.04e-7 * T * T * T;
+}
+// J2000.0 → 指定年の赤道座標（IAU 1976 歳差）
+function precess(ra, dec, year) {
+  const T = (year - 2000) / 100;
+  if (Math.abs(T) < 1e-9) return [ra, dec];
+  const as = 1 / 3600;
+  const zeta = (2306.2181 * T + 0.30188 * T * T + 0.017998 * T ** 3) * as;
+  const z = (2306.2181 * T + 1.09468 * T * T + 0.018203 * T ** 3) * as;
+  const th = (2004.3109 * T - 0.42665 * T * T - 0.041833 * T ** 3) * as;
+  const A = cos(dec) * sin(ra + zeta);
+  const B = cos(th) * cos(dec) * cos(ra + zeta) - sin(th) * sin(dec);
+  const C = sin(th) * cos(dec) * cos(ra + zeta) + cos(th) * sin(dec);
+  return [norm360(atan2(A, B) + z), asin(C)];
+}
+const eclToEq = (lam, eps) => [norm360(atan2(sin(lam) * cos(eps), cos(lam))), asin(sin(eps) * sin(lam))];
+const jdFromDate = d => d.getTime() / 86400000 + 2440587.5;
+function jdCal(y, m, day) {
+  if (m <= 2) { y -= 1; m += 12; }
+  const A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4);
+  return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + day + B - 1524.5;
+}
+function sunLon(jd) {
+  const d = jd - 2451545, L = 280.460 + 0.9856474 * d, g = 357.528 + 0.9856003 * d;
+  return norm360(L + 1.915 * sin(g) + 0.020 * sin(2 * g));
+}
+function gmst(jd) {
+  const T = (jd - 2451545) / 36525;
+  return norm360(280.46061837 + 360.98564736629 * (jd - 2451545) + 0.000387933 * T * T);
+}
+// 高度・方位（北から東回り）→ 時角・赤緯
+function altAzToHD(alt, az, phi) {
+  const de = asin(sin(phi) * sin(alt) + cos(phi) * cos(alt) * cos(az));
+  const y = -cos(alt) * sin(az), x = cos(phi) * sin(alt) - sin(phi) * cos(alt) * cos(az);
+  return [atan2(y, x), de];
+}
+
+/* ================================================================
+   恒星データ（J2000.0）  名前, 和名, 赤経 h m s, 赤緯 ° ′ ″, 等級
+   ================================================================ */
+const STARS = [
+  ['Sirius','シリウス','6 45 08.9','-16 42 58',-1.46],
+  ['Canopus','カノープス','6 23 57.1','-52 41 44',-0.74],
+  ['Rigil Kentaurus','リギル・ケンタウルス','14 39 36.5','-60 50 02',-0.27],
+  ['Arcturus','アークトゥルス','14 15 39.7','+19 10 57',-0.05],
+  ['Vega','ベガ','18 36 56.3','+38 47 01',0.03],
+  ['Capella','カペラ','5 16 41.4','+45 59 53',0.08],
+  ['Rigel','リゲル','5 14 32.3','-08 12 06',0.13],
+  ['Procyon','プロキオン','7 39 18.1','+05 13 30',0.34],
+  ['Achernar','アケルナル','1 37 42.8','-57 14 12',0.46],
+  ['Betelgeuse','ベテルギウス','5 55 10.3','+07 24 25',0.50],
+  ['Hadar','ハダル','14 03 49.4','-60 22 23',0.61],
+  ['Altair','アルタイル','19 50 47.0','+08 52 06',0.76],
+  ['Acrux','アクルックス','12 26 35.9','-63 05 57',0.76],
+  ['Aldebaran','アルデバラン','4 35 55.2','+16 30 33',0.86],
+  ['Antares','アンタレス','16 29 24.4','-26 25 55',0.96],
+  ['Spica','スピカ','13 25 11.6','-11 09 41',0.97],
+  ['Pollux','ポルックス','7 45 18.9','+28 01 34',1.14],
+  ['Fomalhaut','フォーマルハウト','22 57 39.0','-29 37 20',1.16],
+  ['Deneb','デネブ','20 41 25.9','+45 16 49',1.25],
+  ['Mimosa','ミモザ','12 47 43.3','-59 41 19',1.25],
+  ['Regulus','レグルス','10 08 22.3','+11 58 02',1.35],
+  ['Adhara','アダーラ','6 58 37.5','-28 58 20',1.50],
+  ['Castor','カストル','7 34 36.0','+31 53 18',1.58],
+  ['Shaula','シャウラ','17 33 36.5','-37 06 14',1.62],
+  ['Gacrux','ガクルックス','12 31 10.0','-57 06 48',1.63],
+  ['Bellatrix','ベラトリックス','5 25 07.9','+06 20 59',1.64],
+  ['Elnath','エルナト','5 26 17.5','+28 36 27',1.65],
+  ['Miaplacidus','ミアプラキドゥス','9 13 12.0','-69 43 02',1.68],
+  ['Alnilam','アルニラム','5 36 12.8','-01 12 07',1.69],
+  ['Alnair','アルナイル','22 08 14.0','-46 57 40',1.74],
+  ['Alnitak','アルニタク','5 40 45.5','-01 56 34',1.77],
+  ['Alioth','アリオト','12 54 01.7','+55 57 35',1.77],
+  ['Dubhe','ドゥーベ','11 03 43.7','+61 45 03',1.79],
+  ['Mirfak','ミルファク','3 24 19.4','+49 51 40',1.79],
+  ['Regor','レゴル','8 09 32.0','-47 20 12',1.83],
+  ['Wezen','ウェズン','7 08 23.5','-26 23 36',1.84],
+  ['Kaus Australis','カウス・アウストラリス','18 24 10.3','-34 23 05',1.85],
+  ['Alkaid','アルカイド','13 47 32.4','+49 18 48',1.86],
+  ['Avior','アヴィオール','8 22 30.8','-59 30 34',1.86],
+  ['Menkalinan','メンカリナン','5 59 31.7','+44 56 51',1.90],
+  ['Atria','アトリア','16 48 39.9','-69 01 40',1.92],
+  ['Alhena','アルヘナ','6 37 42.7','+16 23 57',1.93],
+  ['Peacock','ピーコック','20 25 38.9','-56 44 06',1.94],
+  ['Alsephina','アルセフィナ','8 44 42.2','-54 42 30',1.96],
+  ['Polaris','ポラリス','2 31 49.1','+89 15 51',1.98],
+  ['Alphard','アルファルド','9 27 35.2','-08 39 31',1.98],
+  ['Hamal','ハマル','2 07 10.4','+23 27 45',2.00],
+  ['Algieba','アルギエバ','10 19 58.4','+19 50 29',2.01],
+  ['Diphda','ディフダ','0 43 35.4','-17 59 12',2.04],
+  ['Nunki','ヌンキ','18 55 15.9','-26 17 48',2.05],
+  ['Alpheratz','アルフェラッツ','0 08 23.3','+29 05 26',2.06],
+  ['Mirach','ミラク','1 09 43.9','+35 37 14',2.07],
+  ['Rasalhague','ラス・アルハゲ','17 34 56.1','+12 33 36',2.08],
+  ['Kochab','コカブ','14 50 42.3','+74 09 20',2.08],
+  ['Saiph','サイフ','5 47 45.4','-09 40 11',2.09],
+  ['Almach','アルマク','2 03 53.9','+42 19 47',2.10],
+  ['Algol','アルゴル','3 08 10.1','+40 57 20',2.12],
+  ['Denebola','デネボラ','11 49 03.6','+14 34 19',2.13],
+  ['Suhail','スハイル','9 07 59.8','-43 25 57',2.21],
+  ['Alphecca','アルフェッカ','15 34 41.3','+26 42 53',2.23],
+  ['Mintaka','ミンタカ','5 32 00.4','-00 17 57',2.23],
+  ['Sadr','サドル','20 22 13.7','+40 15 24',2.23],
+  ['Eltanin','エルタニン','17 56 36.4','+51 29 20',2.23],
+  ['Mizar','ミザール','13 23 55.5','+54 55 31',2.23],
+  ['Schedar','シェダル','0 40 30.4','+56 32 14',2.24],
+  ['Naos','ナオス','8 03 35.0','-40 00 12',2.25],
+  ['Caph','カフ','0 09 10.7','+59 08 59',2.28],
+  ['Dschubba','ジュバ','16 00 20.0','-22 37 18',2.29],
+  ['Merak','メラク','11 01 50.5','+56 22 57',2.37],
+  ['Enif','エニフ','21 44 11.2','+09 52 30',2.39],
+  ['Ankaa','アンカー','0 26 17.0','-42 18 22',2.40],
+  ['Scheat','シェアト','23 03 46.5','+28 04 58',2.42],
+  ['Sabik','サビク','17 10 22.7','-15 43 29',2.43],
+  ['Alderamin','アルデラミン','21 18 34.8','+62 35 08',2.45],
+  ['Markab','マルカブ','23 04 45.7','+15 12 19',2.49],
+  ['Menkar','メンカル','3 02 16.8','+04 05 23',2.54],
+  ['Gienah','ギェナー','12 15 48.4','-17 32 31',2.59],
+  ['Zubeneschamali','ズベン・エス・カマリ','15 17 00.4','-09 22 59',2.61],
+  ['Unukalhai','ウヌカルハイ','15 44 16.1','+06 25 32',2.63],
+  ['Zubenelgenubi','ズベン・エル・ゲヌビ','14 50 52.7','-16 02 30',2.75],
+  ['Deneb Algedi','デネブ・アルゲディ','21 47 02.4','-16 07 38',2.81],
+  ['Algenib','アルゲニブ','0 13 14.2','+15 11 01',2.83],
+  ['Vindemiatrix','ビンデミアトリックス','13 02 10.6','+10 57 33',2.83],
+  ['Alcyone','アルキオネ','3 47 29.1','+24 06 18',2.87],
+  ['Cor Caroli','コル・カロリ','12 56 01.7','+38 19 06',2.88],
+  ['Sadalmelik','サダルメリク','22 05 47.0','-00 19 11',2.94],
+  ['Thuban','トゥバン','14 04 23.3','+64 22 33',3.65],
+].map(([en, ja, ra, de, mag]) => {
+  const [h, m, s] = ra.split(' ').map(Number);
+  const sg = de.trim()[0] === '-' ? -1 : 1;
+  const [dd, dm, ds] = de.replace(/^[+-]/, '').split(' ').map(Number);
+  return { en, ja, ra: 15 * (h + m / 60 + s / 3600), dec: sg * (dd + dm / 60 + ds / 3600), mag };
+});
+
+const TXT = {
+  ja: {
+    east: '東', west: '西',
+    lat: v => `${v < 0 ? '南' : '北'}緯 ${fmtDM(Math.abs(v))}`,
+    months: ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],
+    zodiac: ['白羊宮','金牛宮','双児宮','巨蟹宮','獅子宮','処女宮','天秤宮','天蝎宮','人馬宮','磨羯宮','宝瓶宮','双魚宮'],
+    star: s => s.ja,
+  },
+  la: {
+    east: 'ORIENS', west: 'OCCIDENS',
+    lat: v => `LATITVDO ${fmtDM(Math.abs(v))}${v < 0 ? ' AVSTR.' : ''}`,
+    months: ['IAN','FEB','MAR','APR','MAI','IVN','IVL','AVG','SEP','OCT','NOV','DEC'],
+    zodiac: ['ARIES','TAVRVS','GEMINI','CANCER','LEO','VIRGO','LIBRA','SCORPIO','SAGITTARIVS','CAPRICORNVS','AQVARIVS','PISCES'],
+    star: s => s.en,
+  },
+};
+const ZSYM = ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'].map(c => c + '︎');
+const ROMAN = ['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+function fmtDM(v) { const t = Math.round(v * 60); return `${Math.floor(t / 60)}°${String(t % 60).padStart(2, '0')}′`; }
+
+/* ================================================================
+   図の寸法（SVG単位）
+   ================================================================ */
+const R = 200;                 // 図盤の半径（外周の赤緯）
+const W_HOUR = 20, W_DEG = 20, RIM = 4;
+const R1 = R + W_HOUR, R2 = R1 + W_DEG, ROUT = R2 + RIM;
+const THRONE_H = 58;
+const VB = { x: -(ROUT + 10), y: -(ROUT + THRONE_H + 10), w: 2 * (ROUT + 10), h: 2 * ROUT + THRONE_H + 20 };
+
+/* ================================================================
+   SVG ヘルパー
+   ================================================================ */
+const polar = (r, th) => [r * sin(th), -r * cos(th)];  // th: 上から時計回り
+const line = (x1, y1, x2, y2, c = 't') => `<line class="${c}" x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}"/>`;
+const seg = (a, b, c) => line(a[0], a[1], b[0], b[1], c);
+const circ = (cx, cy, r, c = 't') => `<circle class="${c}" cx="${n(cx)}" cy="${n(cy)}" r="${n(Math.abs(r))}"/>`;
+const tick = (r1, r2, th, c = 't') => seg(polar(r1, th), polar(r2, th), c);
+const poly = (pts, c = 't') => pts.length < 2 ? '' : `<polyline class="${c}" points="${pts.map(p => n(p[0]) + ',' + n(p[1])).join(' ')}"/>`;
+function text(x, y, str, size, o = {}) {
+  const cls = [o.halo ? 'halo' : '', o.cls || ''].join(' ').trim();
+  return `<text x="${n(x)}" y="${n(y)}" font-size="${n(size)}" text-anchor="${o.anchor || 'middle'}" dominant-baseline="central"` +
+    (o.rot ? ` transform="rotate(${n(o.rot)} ${n(x)} ${n(y)})"` : '') + (cls ? ` class="${cls}"` : '') + `>${esc(str)}</text>`;
+}
+const textAt = (r, th, str, size, o = {}) => { const p = polar(r, th); return text(p[0], p[1], str, size, Object.assign({ rot: th }, o)); };
+const circlePath = (cx, cy, r) => `M${n(cx + r)},${n(cy)}A${n(r)},${n(r)} 0 1 0 ${n(cx - r)},${n(cy)}A${n(r)},${n(r)} 0 1 0 ${n(cx + r)},${n(cy)}Z`;
+const ringPath = (cx, cy, r1, r2) => circlePath(cx, cy, r1) + circlePath(cx, cy, r2);
+
+/* ================================================================
+   投影の準備
+   北半球用：天の南極からの平射図法。南半球は天球を裏返して左右反転。
+   ================================================================ */
+function geo(st) {
+  const s = st.lat < 0 ? -1 : 1;
+  const phi = clamp(Math.abs(st.lat), 0, 89.5);
+  const eps = st.autoEps ? obliquity(st.epoch) : st.eps;
+  const lim = st.limitAuto ? -eps : clamp(st.limitDec, -70, -5);
+  const Req = R / tan((90 - lim) / 2);
+  const rad = de => Req * tan((90 - de) / 2);
+  // H: 時角（西が正）, de: 実効赤緯（南半球では符号反転済み）
+  const P = (H, de) => { const r = rad(de); return [s * r * sin(H), -r * cos(H)]; };
+  // 赤経・赤緯 → レテ座標（恒星時0のとき）
+  const RP = (ra, dec) => P(-ra, s * dec);
+  return { st, s, phi, eps, lim, Req, rad, P, RP, T: TXT[st.lang] || TXT.ja };
+}
+
+/* ================================================================
+   吊り環（クルシ）
+   ================================================================ */
+function throne() {
+  const a = 14, xb = ROUT * sin(a), yb = -ROUT * cos(a);
+  const w = 21, yc = -ROUT - 25;
+  const d = `M${n(-xb)},${n(yb)}C${n(-xb * 0.5)},${n(yb - 5)} ${n(-w - 5)},${n(yc + 15)} ${n(-w)},${n(yc)}` +
+    `A${w},${w} 0 0 1 ${w},${n(yc)}C${n(w + 5)},${n(yc + 15)} ${n(xb * 0.5)},${n(yb - 5)} ${n(xb)},${n(yb)}Z`;
+  const di = `M${n(-w + 6)},${n(yc + 4)}A${w - 6},${w - 6} 0 0 1 ${n(w - 6)},${n(yc + 4)}`;
+  const ringY = yc - w - 3;
+  return `<g id="throne"><path class="k fw" d="${d}"/><path class="t" d="${di}"/>` +
+    circ(0, yc - 8, 4.2, 'n') + circ(0, ringY, 10, 'k') + circ(0, ringY, 6.8, 'n') + '</g>';
+}
+
+/* ================================================================
+   表面の縁（リム）
+   ================================================================ */
+function hourLabel(h, style) {
+  if (style === 'roman') return ROMAN[h % 12];
+  if (style === '24') return String(h === 0 ? 24 : h);
+  return String(h);
+}
+function limbFront(g) {
+  const { s, st } = g;
+  let o = circ(0, 0, ROUT, 'k fw') + circ(0, 0, R2, 'n') + circ(0, 0, R1, 'n');
+  if (st.hourStyle !== 'none') {
+    const div = +st.hourDiv;
+    for (let i = 0; i < 24 * div; i++) {
+      const t = i / div, th = s * 15 * (t - 12);
+      if (i % div === 0) {
+        o += tick(R, R + 6, th, 'n') + tick(R1 - 3, R1, th, 'n');
+        o += textAt(R + W_HOUR / 2 + 1.5, th, hourLabel(Math.round(t) % 24, st.hourStyle), 9);
+      } else {
+        const half = div % 2 === 0 && i % (div / 2) === 0;
+        o += tick(R, R + (half ? 4.5 : 2.8), th, 't');
+      }
+    }
+  }
+  if (st.degStyle !== 'none') {
+    for (let d = 0; d < 360; d++) {
+      const th = s * d, L = d % 10 === 0 ? 8 : d % 5 === 0 ? 5.5 : 3;
+      o += tick(R2 - L, R2, th, d % 5 === 0 ? 'n' : 't');
+      if (d % 10 === 0) {
+        const lab = st.degStyle === '360' ? d : Math.abs(90 - (d % 180));
+        o += textAt(R1 + 6, th, lab, 6.5);
+      }
+    }
+  }
+  return `<g id="limb">${o}</g>`;
+}
+
+/* ================================================================
+   図盤（ティンパン）
+   ================================================================ */
+function plate(g) {
+  const { s, phi, eps, Req, rad, P, st, T } = g;
+  // 高度 h の等高度線（子午線上の2交点を直径とする円）
+  const alm = h => {
+    const t1 = tan((180 - phi - h) / 2), t2 = tan((h - phi) / 2);
+    if (Math.abs(t1) > 1e3) return { line: true, y: -Req * t2, yN: -Req * t2, yS: Infinity };
+    return { cy: -Req * (t1 + t2) / 2, r: Req * Math.abs(t1 - t2) / 2, yN: -Req * t2, yS: -Req * t1 };
+  };
+  const drawAlm = (a, c) => a.line ? line(-R, a.y, R, a.y, c) : circ(0, a.cy, a.r, c);
+
+  const hz = alm(0);
+  let defs = `<clipPath id="cpPlate"><circle r="${R}"/></clipPath>`;
+  defs += hz.line
+    ? `<clipPath id="cpHor"><rect x="${-R}" y="${-R}" width="${2 * R}" height="${n(hz.y + R)}"/></clipPath>`
+    : `<clipPath id="cpHor"><circle cy="${n(hz.cy)}" r="${n(hz.r)}"/></clipPath>`;
+
+  let o = '';
+  if (st.tropics) o += circ(0, 0, rad(eps), 'n') + circ(0, 0, rad(0), 'n') + circ(0, 0, rad(-eps), 'n');
+  o += line(0, -R, 0, R, 'n') + line(-R, 0, R, 0, 't');
+
+  // 方位線（地平線より上だけ）
+  if (+st.aziStep > 0) {
+    const pz = 90 - phi;
+    const yz = Req * tan(pz / 2), yn = -Req / tan(pz / 2);
+    const ym = (yz + yn) / 2, d = (yz - yn) / 2;
+    let a = '';
+    for (let A = +st.aziStep; A < 180 - 1e-6; A += +st.aziStep) {
+      a += circ(d / tan(A), -ym, d / sin(A), 't');
+    }
+    o += `<g clip-path="url(#cpHor)">${a}</g>`;
+  }
+
+  // 等高度線
+  const step = +st.almStep;
+  const major = step >= 10 ? step : step * Math.ceil(10 / step);
+  for (let h = step; h < 90 - 1e-6; h += step) o += drawAlm(alm(h), Math.abs(h % major) < 1e-6 ? 'n' : 't');
+  o += drawAlm(hz, 'k');
+
+  // 薄明線
+  const tw = { none: [], '6': [-6], '12': [-12], '18': [-18], all: [-6, -12, -18] }[st.twilight] || [];
+  tw.forEach(h => { o += drawAlm(alm(h), 'n dash'); });
+
+  // 不定時法（夜の12等分）
+  let lab = '';
+  if (st.unequal) {
+    const N = 90, tp = tan(phi);
+    for (let k = 1; k <= 11; k++) {
+      let cur = [];
+      for (let i = 0; i <= N; i++) {
+        const de = -eps + 2 * eps * i / N, x = -tp * tan(de);
+        if (Math.abs(x) > 1) { o += poly(cur); cur = []; continue; }
+        const H0 = acos(x);
+        cur.push(P(H0 + k * (180 - H0) / 6, de));
+      }
+      o += poly(cur);
+    }
+    if (st.plateLabels) {
+      const de = -eps * 0.86, x = -tp * tan(de);
+      if (Math.abs(x) <= 1) {
+        const H0 = acos(x);
+        for (let k = 1; k <= 12; k++) {
+          const p = P(H0 + (k - 0.5) * (180 - H0) / 6, de);
+          lab += text(p[0], p[1], k, 6, { halo: true });
+        }
+      }
+    }
+  }
+
+  // 文字
+  if (st.plateLabels) {
+    for (let h = major; h < 90 - 1e-6; h += major) {
+      const a = alm(h);
+      if (Math.abs(a.yN) < R - 6) lab += text(3.2, a.yN - 3.2, h, 5.6, { anchor: 'start', halo: true });
+      if (isFinite(a.yS) && Math.abs(a.yS) < R - 6) lab += text(3.2, a.yS + 3.6, h, 5.6, { anchor: 'start', halo: true });
+    }
+    if (+st.aziStep > 0) {
+      const ls = +st.aziStep >= 30 ? +st.aziStep : 30;
+      for (let az = 0; az < 360; az += ls) {
+        const [H, de] = altAzToHD(3.5, az, phi);
+        const p = P(H, de);
+        if (Math.hypot(p[0], p[1]) < R - 9) {
+          const real = s > 0 ? az : norm360(180 - az);
+          lab += text(p[0], p[1], real, 5.2, { halo: true });
+        }
+      }
+    }
+    lab += text(-s * Req, 6.5, T.east, 7, { halo: true }) + text(s * Req, 6.5, T.west, 7, { halo: true });
+    lab += text(0, (rad(eps) + rad(0)) / 2, T.lat(st.lat), 8, { halo: true });
+  }
+
+  const svg = `<g id="plate"><g clip-path="url(#cpPlate)">${o}${lab}</g>${circ(0, 0, R, 'k')}</g>`;
+  return { defs, svg };
+}
+
+/* ================================================================
+   レテ（星図板）
+   ================================================================ */
+function pointerPath(p, u, L, w) {
+  const v = [-u[1], u[0]];
+  const B = [p[0] + u[0] * L, p[1] + u[1] * L];
+  const c1 = [p[0] + u[0] * L * 0.5 + v[0] * w * 1.25, p[1] + u[1] * L * 0.5 + v[1] * w * 1.25];
+  const c2 = [p[0] + u[0] * L * 0.5 - v[0] * w * 1.25, p[1] + u[1] * L * 0.5 - v[1] * w * 1.25];
+  const b1 = [B[0] + v[0] * w, B[1] + v[1] * w], b2 = [B[0] - v[0] * w, B[1] - v[1] * w];
+  return `M${n(p[0])},${n(p[1])}Q${n(c1[0])},${n(c1[1])} ${n(b1[0])},${n(b1[1])}` +
+    `A${n(w)},${n(w)} 0 0 0 ${n(b2[0])},${n(b2[1])}Q${n(c2[0])},${n(c2[1])} ${n(p[0])},${n(p[1])}Z`;
+}
+function reteSvg(g) {
+  const { s, eps, lim, RP, st, T } = g;
+  const ringW = 7, bandW = 16, barW = 5, tickBand = 6;
+  const shapes = [], deco = [];
+
+  shapes.push(ringPath(0, 0, R, R - ringW));
+
+  // 黄道
+  const p1 = RP(...eclToEq(90, eps)), p2 = RP(...eclToEq(270, eps));
+  const C = [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2];
+  const rE = Math.hypot(p1[0] - p2[0], p1[1] - p2[1]) / 2;
+  shapes.push(ringPath(C[0], C[1], rE, rE - bandW));
+  deco.push(circ(C[0], C[1], rE - tickBand, 't'));
+  const et = +st.eclTick;
+  for (let lam = 0; lam < 360; lam += et) {
+    const p = RP(...eclToEq(lam, eps));
+    const dx = C[0] - p[0], dy = C[1] - p[1], dl = Math.hypot(dx, dy), u = [dx / dl, dy / dl];
+    const L = lam % 30 === 0 ? bandW : lam % 10 === 0 ? tickBand : lam % 5 === 0 ? 4.2 : 2.6;
+    deco.push(line(p[0], p[1], p[0] + u[0] * L, p[1] + u[1] * L, lam % 30 === 0 ? 'n' : 't'));
+  }
+  for (let k = 0; k < 12; k++) {
+    const p = RP(...eclToEq(15 + 30 * k, eps));
+    const dx = C[0] - p[0], dy = C[1] - p[1], dl = Math.hypot(dx, dy), u = [dx / dl, dy / dl];
+    const q = [p[0] + u[0] * (tickBand + (bandW - tickBand) / 2), p[1] + u[1] * (tickBand + (bandW - tickBand) / 2)];
+    const rot = atan2(-u[0], u[1]);
+    const label = st.zodiacStyle === 'symbol' ? ZSYM[k] : T.zodiac[k];
+    deco.push(text(q[0], q[1], label, st.zodiacStyle === 'symbol' ? 9 : 7.2, { rot }));
+  }
+
+  if (st.bars) {
+    const a = R - ringW / 2;
+    shapes.push(`M${-a},${-barW / 2}H${a}V${barW / 2}H${-a}Z`);
+    shapes.push(`M${-barW / 2},${-a}H${barW / 2}V${a}H${-barW / 2}Z`);
+  }
+  shapes.push(circlePath(0, 0, 7.5));
+  // 指針（アルムリ）：赤経0h
+  shapes.push(`M-4.5,${-(R - ringW + 1)}L0,${-(R1 - 1)}L4.5,${-(R - ringW + 1)}Z`);
+  deco.push(circ(0, 0, 1.8, 't'));
+
+  // 恒星
+  RETE_STARS = [];
+  for (const S of STARS) {
+    if (S.mag > st.magLimit) continue;
+    const [ra, dec] = st.precess ? precess(S.ra, S.dec, st.epoch) : [S.ra, S.dec];
+    if (s * dec < lim + 1) continue;
+    const p = RP(ra, dec), r = Math.hypot(p[0], p[1]);
+    if (r > R - ringW - 1.5 || r < 9) continue;
+    const u = r > 30 ? [-p[0] / r, -p[1] / r] : [p[0] / r, p[1] / r];
+    const L = clamp(17 - 3 * S.mag, 9, 19), w = clamp(3.3 - 0.55 * S.mag, 1.7, 3.8);
+    shapes.push(pointerPath(p, u, L, w));
+    deco.push(circ(p[0] + u[0] * L, p[1] + u[1] * L, w * 0.42, 't'));
+    deco.push(circ(p[0], p[1], 1.05, 'dot'));
+    RETE_STARS.push({ p, u, L, label: T.star(S) });
+  }
+  const upright = st.starNames && st.starUpright;
+  if (st.starNames && !upright) deco.push(starLabels(0));
+
+  // 太陽
+  if (st.showSun && SUN) {
+    const p = RP(SUN.ra, SUN.dec);
+    deco.push(circ(p[0], p[1], 3.6, 'n fw') + circ(p[0], p[1], 0.9, 'dot'));
+  }
+
+  const cls = st.reteStyle === 'cut' ? null : 'rl';
+  let body = '';
+  if (!cls) {
+    body += `<g>${shapes.map(d => `<path class="re" d="${d}"/>`).join('')}</g>`;
+    body += `<g>${shapes.map(d => `<path class="rf" d="${d}"/>`).join('')}</g>`;
+  } else {
+    body += shapes.map(d => `<path class="rl" d="${d}"/>`).join('');
+  }
+  const A = s * st.lst * 15;
+  return `<g id="rete" transform="rotate(${n(A)})">${body}${deco.join('')}</g>` +
+    (upright ? `<g id="reteLabels">${starLabels(A)}</g>` : '');
+}
+
+// 恒星名の配置。rot はレテの回転角（水平に保つときは画面座標で計算）。
+// 他の名前と重なる位置は避け、どこにも置けない名前は省く。
+let RETE_STARS = [];
+function textWidth(str, size) {
+  let w = 0;
+  for (const ch of str) {
+    const c = ch.codePointAt(0);
+    w += c > 0x2e80 ? size : /[A-Z]/.test(ch) ? size * 0.68 : ch === ' ' ? size * 0.3 : size * 0.52;
+  }
+  return w;
+}
+function starLabels(rot) {
+  const size = 6, h = size * 1.2, gap = 3.5;
+  const ca = cos(rot), sa = sin(rot);
+  const rotp = v => [v[0] * ca - v[1] * sa, v[0] * sa + v[1] * ca];
+  const boxes = [];
+  // 星の点そのものも障害物にする
+  const pts = RETE_STARS.map(o => rotp(o.p));
+  pts.forEach(q => boxes.push([q[0] - 1.6, q[1] - 1.6, q[0] + 1.6, q[1] + 1.6]));
+  const hit = b => boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+  let out = '';
+  RETE_STARS.forEach((o, i) => {
+    const q = pts[i], u = rotp(o.u), w = textWidth(o.label, size);
+    const back = [-u[0], -u[1]], side = [-u[1], u[0]];
+    const dirs = [back, side, [-side[0], -side[1]], [1, 0], [-1, 0], [0, -1], [0, 1]];
+    for (const d of dirs) {
+      const c = [q[0] + d[0] * gap, q[1] + d[1] * gap];
+      const anchor = d[0] > 0.38 ? 'start' : d[0] < -0.38 ? 'end' : 'middle';
+      const cy = anchor === 'middle' ? c[1] + (d[1] > 0 ? h / 2 : -h / 2) : c[1];
+      const x0 = anchor === 'start' ? c[0] : anchor === 'end' ? c[0] - w : c[0] - w / 2;
+      const b = [x0, cy - h / 2, x0 + w, cy + h / 2];
+      if (Math.hypot(Math.max(Math.abs(b[0]), Math.abs(b[2])), Math.max(Math.abs(b[1]), Math.abs(b[3]))) > R + 4) continue;
+      if (hit(b)) continue;
+      boxes.push(b);
+      out += text(c[0], cy, o.label, size, { anchor, halo: true });
+      break;
+    }
+  });
+  return out;
+}
+
+/* ================================================================
+   ルール（表面の直定規）
+   ================================================================ */
+function ruleSvg(ang) {
+  const L = R1 - 1, w = 5;
+  const d = `M0,${-L}L${w},${-L + 16}V${L - 16}L0,${L}L${-w},${L - 16}V${-L + 16}Z`;
+  return `<g id="rule" transform="rotate(${n(ang)})"><path class="rb" d="${d}"/>${line(0, -L, 0, L, 't')}${circ(0, 0, 6, 'n fw')}${circ(0, 0, 1.6, 't')}</g>`;
+}
+
+/* ================================================================
+   裏面
+   ================================================================ */
+function backFace(g) {
+  const { st, T } = g;
+  const rA0 = ROUT - RIM, rA1 = rA0 - 16, rB0 = rA1, rB1 = rB0 - 11, rB2 = rB1 - 15, rC0 = rB2, rC1 = rC0 - 11, rC2 = rC1 - 15, rIn = rC2;
+  const thB = lam => norm360(270 + lam);   // 春分点を左、時計回り
+  let o = circ(0, 0, ROUT, 'k fw') + circ(0, 0, rA0, 'n') + circ(0, 0, rA1, 'n') + circ(0, 0, rB2, 'n') + circ(0, 0, rC2, 'n');
+
+  if (st.altScale) {
+    for (let d = 0; d < 360; d++) {
+      const L = d % 10 === 0 ? 7 : d % 5 === 0 ? 5 : 2.8;
+      o += tick(rA0 - L, rA0, d, d % 5 === 0 ? 'n' : 't');
+      if (d % 10 === 0) o += textAt(rA1 + 4.4, d, Math.abs(90 - (d % 180)), 6);
+    }
+  }
+  if (st.zodiacRing) {
+    o += circ(0, 0, rB1, 't');
+    for (let lam = 0; lam < 360; lam++) {
+      const th = thB(lam);
+      if (lam % 30 === 0) { o += tick(rB2, rB0, th, 'n'); continue; }
+      const L = lam % 10 === 0 ? 8 : lam % 5 === 0 ? 5.5 : 3;
+      o += tick(rB0 - L, rB0, th, lam % 5 === 0 ? 'n' : 't');
+    }
+    for (let k = 0; k < 12; k++) {
+      const sym = st.zodiacStyle === 'symbol';
+      o += textAt((rB1 + rB2) / 2, thB(15 + 30 * k), sym ? ZSYM[k] : T.zodiac[k], sym ? 10 : 7.6);
+    }
+  }
+  if (st.calendar) {
+    o += circ(0, 0, rC1, 't');
+    const y = Math.round(st.epoch);
+    const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+    const ml = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    for (let m = 1; m <= 12; m++) {
+      for (let dd = 1; dd <= ml[m - 1]; dd++) {
+        const th = thB(sunLon(jdCal(y, m, dd)));
+        if (dd === 1) { o += tick(rC2, rC0, th, 'n'); continue; }
+        const L = dd % 10 === 0 ? 5.2 : dd % 5 === 0 ? 4 : 2.5;
+        o += tick(rC0 - L, rC0, th, dd % 5 === 0 ? 'n' : 't');
+        if (dd % 10 === 0 && dd < 30) o += textAt(rC0 - 8.2, th, dd, 4.8);
+      }
+      o += textAt((rC1 + rC2) / 2, thB(sunLon(jdCal(y, m, 16))), T.months[m - 1], 7.6);
+    }
+  }
+
+  o += line(-rIn, 0, rIn, 0, 'n') + line(0, -rIn, 0, rIn, 'n');
+
+  if (st.sineQ) {
+    const N = 12;
+    for (let k = 1; k < N; k++) {
+      const c = k % 3 === 0 ? 'n' : 't', v = rIn * k / N, e = Math.sqrt(rIn * rIn - v * v);
+      o += line(-v, 0, -v, -e, c) + line(0, -v, -e, -v, c);
+    }
+  }
+  if (st.hourArcs) {
+    for (let h = 1; h <= 6; h++) {
+      const a = 15 * h, D = rIn / sin(a), end = [rIn * cos(a), -rIn * sin(a)];
+      o += `<path class="${h === 6 ? 'n' : 't'}" d="M0,0A${n(D / 2)},${n(D / 2)} 0 0 0 ${n(end[0])},${n(end[1])}"/>`;
+      const la = a - (h === 6 ? 3 : 4);
+      o += text((rIn - 7) * cos(la), -(rIn - 7) * sin(la), h, 5.6, { halo: true });
+    }
+  }
+  if (st.shadow) {
+    const sq = rIn * 0.66, b = 7, si = sq - b;
+    o += `<path class="n" d="M${n(-sq)},0V${n(sq)}H${n(sq)}V0"/>`;
+    o += `<path class="t" d="M${n(-si)},0V${n(si)}H${n(si)}V0"/>` + line(0, 0, 0, sq, 'n');
+    for (let k = 1; k <= 12; k++) {
+      const c = k % 3 === 0 ? 'n' : 't', f = k / 12;
+      for (const sx of [-1, 1]) {
+        o += line(sx * si, si * f, sx * sq, sq * f, c);       // 縦辺（反影）
+        if (k < 12) o += line(sx * si * f, si, sx * sq * f, sq, c); // 底辺（直影）
+        if (k % 3 === 0) {
+          o += text(sx * (sq + 3), sq * f, k, 5.6, { anchor: sx < 0 ? 'end' : 'start' });
+          if (k < 12) o += text(sx * sq * f, sq + 5.5, k, 5.6);
+        }
+      }
+    }
+    o += text(-si + 6, si / 2, 'UMBRA VERSA', 5.6, { rot: -90 }) + text(si - 6, si / 2, 'UMBRA VERSA', 5.6, { rot: 90 });
+    o += text(-si / 2, si - 6, 'UMBRA RECTA', 5.6) + text(si / 2, si - 6, 'UMBRA RECTA', 5.6);
+  }
+  o += circ(0, 0, 2.2, 'n');
+  return `<g id="back">${o}</g>`;
+}
+function alidadeSvg(alt) {
+  const L = ROUT - RIM - 1, w = 6, sy = L * 0.6;
+  const d = `M0,${-L}L${w},${-L + 18}V${L - 18}L0,${L}L${-w},${L - 18}V${-L + 18}Z`;
+  let o = `<path class="rb" d="${d}"/>` + line(0, -L, 0, L, 't');
+  for (const y of [-sy, sy]) o += `<rect class="n fw" x="-10" y="${n(y - 3)}" width="20" height="6"/>` + circ(0, y, 1.3, 't');
+  o += circ(0, 0, 6.5, 'n fw') + circ(0, 0, 1.6, 't');
+  return `<g id="alidade" transform="rotate(${n(90 - alt)})">${o}</g>`;
+}
+
+/* ================================================================
+   SVG 全体
+   ================================================================ */
+const FONTS = {
+  serif: "'Hiragino Mincho ProN','Yu Mincho','YuMincho','Noto Serif JP','Noto Serif CJK JP','Times New Roman',serif",
+  sans: "'Hiragino Sans','Hiragino Kaku Gothic ProN','Yu Gothic','Noto Sans JP','Noto Sans CJK JP','Helvetica Neue',Arial,sans-serif",
+};
+function svgCSS(st) {
+  const w = +st.lw;
+  return `.t{fill:none;stroke:#000;stroke-width:${n(0.32 * w)}}.n{fill:none;stroke:#000;stroke-width:${n(0.6 * w)}}` +
+    `.k{fill:none;stroke:#000;stroke-width:${n(1.1 * w)}}.fw{fill:#fff}.dash{stroke-dasharray:3 2}.dot{fill:#000;stroke:none}` +
+    `text{font-family:${FONTS[st.font] || FONTS.serif};fill:#000;stroke:none}` +
+    `.halo{paint-order:stroke;stroke:#fff;stroke-width:2.2;stroke-linejoin:round}` +
+    `.re{fill:none;stroke:#000;stroke-width:${n(2.2 * w)};fill-rule:evenodd}.rf{fill:#fff;stroke:none;fill-rule:evenodd}` +
+    `.rl{fill:none;stroke:#000;stroke-width:${n(0.7 * w)};fill-rule:evenodd}` +
+    `.rb{fill:#fff;fill-opacity:.82;stroke:#000;stroke-width:${n(0.8 * w)}}`;
+}
+function exportSize(st) {
+  const k = st.diameter / (2 * ROUT);   // mm / 単位
+  return { w: VB.w * k, h: VB.h * k };
+}
+function buildSVG(st, opt = {}) {
+  const g = geo(st);
+  let defs = '', body = '';
+  if (st.view === 'back') {
+    if (st.throne) body += throne();
+    body += backFace(g);
+    if (st.alidade) body += alidadeSvg(st.alidadeAngle);
+  } else if (st.view === 'rete') {
+    body += reteSvg(g);
+  } else {
+    if (st.throne) body += throne();
+    body += limbFront(g);
+    const p = plate(g); defs += p.defs; body += p.svg;
+    if (st.view === 'front') {
+      if (st.rete) body += reteSvg(g);
+      if (st.rule) body += ruleSvg(st.ruleAngle);
+    }
+  }
+  let size = '';
+  if (opt.mm) { const e = exportSize(st); size = ` width="${n(e.w)}mm" height="${n(e.h)}mm"`; }
+  if (opt.px) size = ` width="${opt.px[0]}" height="${opt.px[1]}"`;
+  const bg = opt.bg ? `<rect x="${VB.x}" y="${VB.y}" width="${VB.w}" height="${VB.h}" fill="#fff"/>` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}"${size} role="img" aria-label="アストロラーベ">` +
+    `<style>${svgCSS(st)}</style><defs>${defs}</defs>${bg}${body}</svg>`;
+}
+
+/* ================================================================
+   状態と操作パネル
+   ================================================================ */
+const PRESETS = [
+  ['', '選んでください'],
+  ['tokyo', '東京', 35.68, 139.69], ['sapporo', '札幌', 43.06, 141.35], ['osaka', '大阪', 34.69, 135.50],
+  ['fukuoka', '福岡', 33.59, 130.40], ['naha', '那覇', 26.21, 127.68], ['london', 'ロンドン', 51.51, -0.13],
+  ['paris', 'パリ', 48.86, 2.35], ['newyork', 'ニューヨーク', 40.71, -74.01], ['cairo', 'カイロ', 30.04, 31.24],
+  ['baghdad', 'バグダッド', 33.31, 44.37], ['samarkand', 'サマルカンド', 39.65, 66.96], ['sydney', 'シドニー', -33.87, 151.21],
+  ['equator', '赤道上', 0, 0],
+];
+const DEF = {
+  view: 'front', preset: 'tokyo', lat: 35.68, lon: 139.69,
+  dt: '', linkTime: true, lst: 0, showSun: true, ruleSun: true,
+  almStep: 5, aziStep: 10, twilight: '18', unequal: true, tropics: true, plateLabels: true,
+  rete: true, reteStyle: 'cut', magLimit: 1.6, starNames: true, starUpright: true, zodiacStyle: 'name', eclTick: 1, bars: true,
+  rule: true, ruleAngle: 30,
+  hourStyle: 'roman', hourDiv: 4, degStyle: '360', throne: true,
+  altScale: true, zodiacRing: true, calendar: true, sineQ: true, hourArcs: true, shadow: true, alidade: true, alidadeAngle: 30,
+  epoch: 2026, precess: true, autoEps: true, eps: 23.44, limitAuto: true, limitDec: -30,
+  lang: 'ja', font: 'serif', lw: 1, drag: 'rete', diameter: 180,
+};
+const SCHEMA = [
+  { title: '観測地', open: true, items: [
+    { k: 'preset', type: 'select', label: '都市から選ぶ', opts: PRESETS.map(p => [p[0], p[1]]) },
+    { k: 'lat', type: 'range', label: '緯度', min: -89.5, max: 89.5, step: 0.01, unit: '°', hint: '北緯は正、南緯は負。南半球では図が左右反転します。' },
+    { k: 'lon', type: 'range', label: '経度', min: -180, max: 180, step: 0.01, unit: '°', hint: '東経は正。日時から恒星時を出すときだけ使います。' },
+  ] },
+  { title: '日時とレテの回転', open: true, items: [
+    { k: 'dt', type: 'datetime', label: '日時', hint: 'お使いの端末のタイムゾーンで入力します。' },
+    { type: 'buttons', btns: [['now', '現在時刻にする']] },
+    { k: 'linkTime', type: 'check', label: '恒星時を日時と経度から計算する' },
+    { k: 'lst', type: 'range', label: '恒星時', min: 0, max: 24, step: 0.01, unit: '時', dis: s => s.linkTime },
+    { k: 'showSun', type: 'check', label: '太陽を黄道上に表示する' },
+    { k: 'ruleSun', type: 'check', label: 'ルールを太陽に合わせる' },
+  ] },
+  { title: '図盤', open: true, items: [
+    { k: 'almStep', type: 'select', num: true, label: '高度線の間隔', opts: [[1, '1°'], [2, '2°'], [3, '3°'], [5, '5°'], [6, '6°'], [10, '10°'], [15, '15°']] },
+    { k: 'aziStep', type: 'select', num: true, label: '方位線の間隔', opts: [[0, '描かない'], [5, '5°'], [10, '10°'], [15, '15°'], [30, '30°'], [45, '45°']] },
+    { k: 'twilight', type: 'select', label: '薄明線', opts: [['none', '描かない'], ['6', '市民薄明 −6°'], ['12', '航海薄明 −12°'], ['18', '天文薄明 −18°'], ['all', '3種類すべて']] },
+    { k: 'unequal', type: 'check', label: '不定時法の時刻線（地平線の下）' },
+    { k: 'tropics', type: 'check', label: '回帰線と赤道' },
+    { k: 'plateLabels', type: 'check', label: '図盤の文字（高度・方位・緯度）' },
+  ] },
+  { title: 'レテ（星図板）', items: [
+    { k: 'rete', type: 'check', label: '表面にレテを重ねる' },
+    { k: 'reteStyle', type: 'select', label: '描き方', opts: [['cut', '切り抜き（下の線を隠す）'], ['line', '輪郭線だけ']] },
+    { k: 'magLimit', type: 'range', label: '載せる恒星', min: 0, max: 4, step: 0.1, unit: '等まで' },
+    { k: 'starNames', type: 'check', label: '恒星名を書く' },
+    { k: 'starUpright', type: 'check', label: '恒星名を常に水平に保つ', dis: s => !s.starNames, hint: '外すと実物のように名前もレテと一緒に回ります。重なる名前は省きます。' },
+    { k: 'zodiacStyle', type: 'select', label: '黄道十二宮', opts: [['name', '名前で書く'], ['symbol', '記号で書く']] },
+    { k: 'eclTick', type: 'select', num: true, label: '黄道の目盛', opts: [[1, '1°ごと'], [2, '2°ごと'], [5, '5°ごと']] },
+    { k: 'bars', type: 'check', label: '十字の補強バー' },
+  ] },
+  { title: 'ルール', items: [
+    { k: 'rule', type: 'check', label: '表面にルールを重ねる' },
+    { k: 'ruleAngle', type: 'range', label: 'ルールの角度', min: 0, max: 360, step: 0.1, unit: '°', dis: s => s.ruleSun && !!SUN },
+  ] },
+  { title: '縁と吊り環', items: [
+    { k: 'hourStyle', type: 'select', label: '時刻目盛', opts: [['roman', 'ローマ数字 I–XII を2周'], ['0-23', '0–23時'], ['24', '1–24時'], ['none', '描かない']] },
+    { k: 'hourDiv', type: 'select', num: true, label: '1時間の分割', opts: [[1, '分割しない'], [2, '30分'], [4, '15分'], [6, '10分'], [12, '5分']] },
+    { k: 'degStyle', type: 'select', label: '角度目盛', opts: [['360', '0–360°（上が0°）'], ['quad', '90°×4（水平が0°）'], ['none', '描かない']] },
+    { k: 'throne', type: 'check', label: '吊り環（クルシ）' },
+  ] },
+  { title: '裏面', items: [
+    { k: 'altScale', type: 'check', label: '高度目盛（外周）' },
+    { k: 'zodiacRing', type: 'check', label: '黄道十二宮の目盛' },
+    { k: 'calendar', type: 'check', label: '暦の目盛（元期の年で計算）' },
+    { k: 'sineQ', type: 'check', label: '正弦四分儀（左上）' },
+    { k: 'hourArcs', type: 'check', label: '不定時法の時刻弧（右上）' },
+    { k: 'shadow', type: 'check', label: '影の方形（下半分）' },
+    { k: 'alidade', type: 'check', label: 'アリダード（照準器）' },
+    { k: 'alidadeAngle', type: 'range', label: 'アリダードの高度角', min: -90, max: 90, step: 0.1, unit: '°' },
+  ] },
+  { title: '天文定数', items: [
+    { k: 'epoch', type: 'number', label: '元期（西暦年）', min: -3000, max: 5000, step: 1, unit: '年' },
+    { k: 'precess', type: 'check', label: '恒星の位置に歳差を反映する' },
+    { k: 'autoEps', type: 'check', label: '黄道傾斜角を元期から計算する' },
+    { k: 'eps', type: 'range', label: '黄道傾斜角', min: 21, max: 25, step: 0.01, unit: '°', dis: s => s.autoEps },
+    { k: 'limitAuto', type: 'check', label: '図盤の外周を南回帰線にする' },
+    { k: 'limitDec', type: 'range', label: '外周の赤緯', min: -70, max: -5, step: 0.5, unit: '°', dis: s => s.limitAuto, hint: '外周を南へ広げると、南天の星まで載せられます。' },
+  ] },
+  { title: '文字と出力', open: true, items: [
+    { k: 'lang', type: 'select', label: '図の文字', opts: [['ja', '日本語'], ['la', 'ラテン語']] },
+    { k: 'font', type: 'select', label: '書体', opts: [['serif', '明朝・セリフ'], ['sans', 'ゴシック・サンセリフ']] },
+    { k: 'lw', type: 'range', label: '線の太さ', min: 0.4, max: 2.5, step: 0.05, unit: '倍' },
+    { k: 'drag', type: 'select', label: '図をドラッグすると', opts: [['rete', 'レテが回る'], ['rule', 'ルールが回る'], ['none', '何もしない']] },
+    { k: 'diameter', type: 'number', label: '出力する外径', min: 20, max: 2000, step: 1, unit: 'mm', hint: '外側の円の直径です。A4に印刷するなら180mmまで。' },
+    { type: 'buttons', btns: [['svg', 'SVGを保存', true], ['png', 'PNGを保存'], ['print', '印刷する'], ['link', 'リンクをコピー'], ['reset', '初期値に戻す']] },
+    { type: 'note', text: '印刷するときは倍率を100%にしてください。どの面も同じ縮尺で出力されるので、表面・レテ・裏面を別々に印刷して重ねられます。' },
+  ] },
+];
+const ITEMS = SCHEMA.flatMap(s => s.items).filter(i => i.k);
+
+let st = {};
+let SUN = null;
+const $ = s => document.querySelector(s);
+const canvas = $('#canvas'), readout = $('#readout'), controls = $('#controls');
+
+function nowLocal() {
+  const d = new Date(), p = x => String(x).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function ctrlHTML(it) {
+  const id = it.k ? `c-${it.k}` : '';
+  const hint = it.hint ? `<span class="hint">${it.hint}</span>` : '';
+  switch (it.type) {
+    case 'range':
+      return `<div class="row range"><label for="${id}-n">${it.label}</label>` +
+        `<span class="num"><input type="number" id="${id}-n" data-k="${it.k}" min="${it.min}" max="${it.max}" step="${it.step}"><span class="unit">${it.unit || ''}</span></span>` +
+        `<input type="range" id="${id}" data-k="${it.k}" min="${it.min}" max="${it.max}" step="${it.step}" aria-label="${it.label}">${hint}</div>`;
+    case 'number':
+      return `<div class="row"><label for="${id}">${it.label}</label><span class="num"><input type="number" id="${id}" data-k="${it.k}" min="${it.min}" max="${it.max}" step="${it.step}"><span class="unit">${it.unit || ''}</span></span>${hint}</div>`;
+    case 'select':
+      return `<div class="row"><label for="${id}">${it.label}</label><select id="${id}" data-k="${it.k}">` +
+        it.opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join('') + `</select>${hint}</div>`;
+    case 'check':
+      return `<label class="row check"><input type="checkbox" id="${id}" data-k="${it.k}"><span>${it.label}</span></label>`;
+    case 'datetime':
+      return `<div class="row"><label for="${id}">${it.label}</label><input type="datetime-local" id="${id}" data-k="${it.k}" step="60">${hint}</div>`;
+    case 'buttons':
+      return `<div class="buttons">${it.btns.map(([a, l, p]) => `<button type="button" class="btn${p ? ' primary' : ''}" data-act="${a}">${l}</button>`).join('')}</div>`;
+    case 'note':
+      return `<p class="note">${it.text}</p>`;
+  }
+  return '';
+}
+function buildPanel() {
+  controls.innerHTML = SCHEMA.map(sec =>
+    `<details${sec.open ? ' open' : ''}><summary>${sec.title}</summary><div class="sec">${sec.items.map(ctrlHTML).join('')}</div></details>`
+  ).join('');
+}
+function syncControls() {
+  for (const it of ITEMS) {
+    const v = st[it.k];
+    const els = controls.querySelectorAll(`[data-k="${it.k}"]`);
+    const dis = it.dis ? it.dis(st) : false;
+    els.forEach(el => {
+      if (el.type === 'checkbox') el.checked = !!v;
+      else if (document.activeElement !== el) el.value = (it.type === 'range' && el.type === 'number') ? +(+v).toFixed(2) : v;
+      el.disabled = dis;
+    });
+  }
+  document.querySelectorAll('.views button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === st.view)));
+}
+
+function readValue(it, el) {
+  if (el.type === 'checkbox') return el.checked;
+  if (it.type === 'range' || it.type === 'number' || it.num) {
+    const v = parseFloat(el.value);
+    if (!isFinite(v)) return null;
+    return it.type === 'range' ? clamp(v, it.min, it.max) : (it.min !== undefined ? clamp(v, it.min, it.max) : v);
+  }
+  return el.value;
+}
+function onControl(e) {
+  const el = e.target, k = el.dataset.k;
+  if (!k) return;
+  const it = ITEMS.find(i => i.k === k);
+  const v = readValue(it, el);
+  if (v === null) return;
+  if (e.type === 'input' && el.type === 'number' && it.type === 'number') return; // 数値欄は確定時に反映
+  st[k] = v;
+  if (k === 'preset' && v) {
+    const p = PRESETS.find(q => q[0] === v);
+    if (p) { st.lat = p[2]; st.lon = p[3]; }
+  }
+  if (k === 'lat' || k === 'lon') st.preset = '';
+  if (k === 'lst') st.linkTime = false;
+  if (k === 'ruleAngle') st.ruleSun = false;
+  update();
+}
+
+/* ================================================================
+   描画
+   ================================================================ */
+let G = null, raf = 0, hashTimer = 0;
+function derive() {
+  G = geo(st);
+  const d = st.dt ? new Date(st.dt) : null;
+  const jd = d && !isNaN(d) ? jdFromDate(d) : null;
+  if (jd !== null) {
+    const lam = sunLon(jd), [ra, dec] = eclToEq(lam, G.eps);
+    SUN = { lam, ra, dec };
+    if (st.linkTime) st.lst = norm360(gmst(jd) + st.lon) / 15;
+  } else SUN = null;
+  if (st.ruleSun && SUN) st.ruleAngle = norm360(G.s * (st.lst * 15 - SUN.ra));
+}
+function fmtHM(hours) {
+  let t = Math.round(norm360(hours * 15) / 15 * 60);
+  t = t % 1440;
+  return `${Math.floor(t / 60)}時${String(t % 60).padStart(2, '0')}分`;
+}
+function updateReadout() {
+  const parts = [`<span>恒星時 <b>${fmtHM(st.lst)}</b></span>`, `<span>黄道傾斜角 <b>${G.eps.toFixed(2)}°</b></span>`];
+  if (SUN) {
+    parts.push(`<span>太陽の黄経 <b>${SUN.lam.toFixed(1)}°</b></span>`);
+    parts.push(`<span>視太陽時 <b>${fmtHM((st.lst * 15 - SUN.ra) / 15 + 12)}</b></span>`);
+  }
+  readout.innerHTML = parts.join('');
+}
+function render() {
+  raf = 0;
+  derive();
+  canvas.innerHTML = buildSVG(st);
+  const canDrag = st.drag !== 'none' && (st.view === 'front' || (st.view === 'rete' && st.drag === 'rete'));
+  canvas.classList.toggle('draggable', canDrag);
+  updateReadout();
+  syncControls();
+  clearTimeout(hashTimer);
+  hashTimer = setTimeout(writeHash, 350);
+}
+function update() { if (!raf) raf = requestAnimationFrame(render); }
+
+// ドラッグ中は回転だけ更新
+function quickUpdate() {
+  derive();
+  const rete = canvas.querySelector('#rete'), rule = canvas.querySelector('#rule');
+  if (rete) rete.setAttribute('transform', `rotate(${n(G.s * st.lst * 15)})`);
+  if (rule) rule.setAttribute('transform', `rotate(${n(st.ruleAngle)})`);
+  const labs = canvas.querySelector('#reteLabels');
+  if (labs) labs.innerHTML = starLabels(G.s * st.lst * 15);
+  updateReadout();
+  syncControls();
+  clearTimeout(hashTimer);
+  hashTimer = setTimeout(writeHash, 350);
+}
+
+/* ---------- ドラッグ ---------- */
+let drag = null;
+function angleAt(e) {
+  const svg = canvas.querySelector('svg');
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  return atan2(p.x, -p.y);
+}
+canvas.addEventListener('pointerdown', e => {
+  if (!canvas.classList.contains('draggable')) return;
+  const target = st.drag === 'rule' && st.view === 'front' ? 'rule' : 'rete';
+  if (target === 'rete' && st.view === 'front' && !st.rete) return;
+  if (target === 'rule' && !st.rule) return;
+  drag = { target, last: angleAt(e) };
+  canvas.setPointerCapture(e.pointerId);
+  canvas.classList.add('dragging');
+  e.preventDefault();
+});
+canvas.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const a = angleAt(e), d = norm180(a - drag.last);
+  drag.last = a;
+  if (drag.target === 'rule') { st.ruleAngle = norm360(st.ruleAngle + d); st.ruleSun = false; }
+  else { st.lst = norm360((st.lst * 15) + G.s * d) / 15; st.linkTime = false; }
+  quickUpdate();
+});
+const endDrag = () => { if (drag) { drag = null; canvas.classList.remove('dragging'); } };
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+
+/* ---------- URL に状態を保存 ---------- */
+function writeHash() {
+  const q = [];
+  for (const k of Object.keys(DEF)) {
+    const v = st[k];
+    if (v === DEF[k] && k !== 'dt') continue;
+    if (k === 'lst' && st.linkTime) continue;
+    if (k === 'ruleAngle' && st.ruleSun) continue;
+    q.push(`${k}=${encodeURIComponent(typeof v === 'boolean' ? (v ? 1 : 0) : typeof v === 'number' ? +v.toFixed(4) : v)}`);
+  }
+  history.replaceState(null, '', '#' + q.join('&'));
+}
+function readHash() {
+  const out = Object.assign({}, DEF, { dt: nowLocal() });
+  const h = location.hash.replace(/^#/, '');
+  if (!h) return out;
+  for (const part of h.split('&')) {
+    const [k, raw] = part.split('=');
+    if (!(k in DEF) || raw === undefined) continue;
+    const v = decodeURIComponent(raw), t = typeof DEF[k];
+    if (t === 'boolean') out[k] = v === '1' || v === 'true';
+    else if (t === 'number') { const x = parseFloat(v); if (isFinite(x)) out[k] = x; }
+    else out[k] = v;
+  }
+  return out;
+}
+
+/* ---------- 出力 ---------- */
+function download(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function fileBase() {
+  const v = { front: 'front', plate: 'plate', rete: 'rete', back: 'back' }[st.view];
+  return `astrolabe_${v}_${st.lat >= 0 ? 'N' : 'S'}${Math.abs(st.lat).toFixed(2)}`;
+}
+function saveSVG() {
+  const s = '<?xml version="1.0" encoding="UTF-8"?>\n' + buildSVG(st, { mm: true });
+  download(new Blob([s], { type: 'image/svg+xml' }), fileBase() + '.svg');
+}
+function savePNG(btn) {
+  const e = exportSize(st), dpi = 300;
+  let w = Math.round(e.w / 25.4 * dpi), h = Math.round(e.h / 25.4 * dpi);
+  const k = Math.min(1, 7000 / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
+  const url = URL.createObjectURL(new Blob([buildSVG(st, { px: [w, h], bg: true })], { type: 'image/svg+xml' }));
+  const img = new Image();
+  const old = btn.textContent; btn.textContent = '作成中…';
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+    URL.revokeObjectURL(url);
+    c.toBlob(b => { download(b, fileBase() + '.png'); btn.textContent = old; }, 'image/png');
+  };
+  img.onerror = () => { btn.textContent = old; URL.revokeObjectURL(url); alert('PNGを作れませんでした。SVGで保存してください。'); };
+  img.src = url;
+}
+function doPrint() {
+  document.documentElement.style.setProperty('--print-w', exportSize(st).w.toFixed(2) + 'mm');
+  window.print();
+}
+function flash(btn, msg) { const old = btn.textContent; btn.textContent = msg; setTimeout(() => { btn.textContent = old; }, 1600); }
+
+controls.addEventListener('input', onControl);
+controls.addEventListener('change', onControl);
+controls.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  switch (b.dataset.act) {
+    case 'now': st.dt = nowLocal(); st.linkTime = true; update(); break;
+    case 'svg': saveSVG(); break;
+    case 'png': savePNG(b); break;
+    case 'print': doPrint(); break;
+    case 'link':
+      writeHash();
+      if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(() => flash(b, 'コピーしました'), () => flash(b, 'コピーできませんでした'));
+      else flash(b, 'アドレス欄からコピーしてください');
+      break;
+    case 'reset': st = Object.assign({}, DEF, { dt: nowLocal() }); update(); break;
+  }
+});
+document.querySelectorAll('.views button').forEach(b => b.addEventListener('click', () => { st.view = b.dataset.view; update(); }));
+
+buildPanel();
+st = readHash();
+render();
+
+// テスト・外部利用向け
+window.Astrolabe = { buildSVG, get state() { return st; }, set: o => { Object.assign(st, o); render(); } };
+})();
+</script>
+</body>
+</html>
