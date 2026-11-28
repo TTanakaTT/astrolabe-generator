@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_STATE } from './defaults';
+import { stateFromHash, stateToHash } from './hash';
+import type { AstrolabeState } from './types';
+
+const sample: AstrolabeState = {
+  ...DEFAULT_STATE,
+  dt: '2026-03-20T12:00',
+  lat: -33.87,
+  lon: 151.21,
+  preset: 'sydney',
+  twilight: 'all',
+  bars: false,
+  linkTime: false,
+  lst: 6.5,
+};
+
+describe('URL hash', () => {
+  it('round-trips the settings', () => {
+    expect(stateFromHash(stateToHash(sample))).toEqual(sample);
+  });
+
+  it('only stores values that differ from the defaults', () => {
+    const hash = stateToHash({ ...DEFAULT_STATE, dt: '2026-03-20T12:00' });
+    expect(hash).toBe('#dt=2026-03-20T12%3A00');
+  });
+
+  it('leaves out values that follow from other settings', () => {
+    const hash = stateToHash({ ...sample, linkTime: true, ruleSun: true });
+    expect(hash).not.toContain('lst=');
+    expect(hash).not.toContain('ruleAngle=');
+  });
+
+  it('accepts renamed keys from older links and ignores unknown ones', () => {
+    const st = stateFromHash('#lang=la&unknown=1&lat=abc');
+    expect(st.chartLang).toBe('la');
+    expect(st.lat).toBe(DEFAULT_STATE.lat);
+  });
+});
