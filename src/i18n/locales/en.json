@@ -2,7 +2,7 @@
   "app": {
     "title": "Astrolabe Generator",
     "description": "Draw the plate, rete and back of an astrolabe as SVG from latitude, sidereal time and scale settings.",
-    "lead": "Set the latitude to redraw the plate, then move the rete and rule to see what each part does. You can also drag the drawing.",
+    "lead": "Turn the rete and rule to see what each part of an astrolabe does. You can also drag the drawing.",
     "colophon": "Star positions are J2000.0 values with precession applied; proper motion is not included. The Sun's position and sidereal time use simplified formulas accurate to about one minute.",
     "svgLabel": "Astrolabe",
     "drawing": "Drawing",
@@ -29,34 +29,52 @@
     "hm": "{{h}}h {{m}}m"
   },
   "sections": {
-    "location": {
-      "title": "Location & time"
+    "move": {
+      "plate": {
+        "title": "Plate",
+        "sub": "One per latitude, swapped to suit the place"
+      },
+      "rete": {
+        "title": "Rete",
+        "sub": "Turn it to lay the sky of a given moment over the plate"
+      },
+      "rule": {
+        "title": "Rule",
+        "sub": "Lay it across the Sun to read the time on the limb"
+      },
+      "alidade": {
+        "title": "Alidade (back)",
+        "sub": "Sight a body to measure its altitude"
+      }
     },
-    "moving": {
-      "title": "Moving parts",
-      "sub": "Sight the altitude with the alidade, set the rete, read the time with the rule"
-    },
-    "plate": {
-      "title": "Plate",
-      "sub": "The sky's grid for your latitude"
-    },
-    "rete": {
-      "title": "Rete",
-      "sub": "The rotating star map"
-    },
-    "limb": {
-      "title": "Limb & throne",
-      "sub": "Hour and degree scales"
-    },
-    "back": {
-      "title": "Back",
-      "sub": "Altitude, calendar and surveying scales"
-    },
-    "constants": {
-      "title": "Astronomical constants"
+    "scales": {
+      "plate": {
+        "title": "Plate",
+        "sub": "The sky's grid for your latitude"
+      },
+      "rete": {
+        "title": "Rete",
+        "sub": "The rotating star map"
+      },
+      "limb": {
+        "title": "Limb & throne",
+        "sub": "Hour and degree scales"
+      },
+      "back": {
+        "title": "Back",
+        "sub": "Altitude, calendar and surveying scales"
+      },
+      "constants": {
+        "title": "Astronomical constants"
+      }
     },
     "output": {
-      "title": "Text & output"
+      "text": {
+        "title": "Text & lines"
+      },
+      "export": {
+        "title": "Save & print"
+      }
     }
   },
   "units": {
@@ -93,21 +111,22 @@
     },
     "lon": {
       "label": "Longitude",
-      "hint": "East is positive. Used to compute sidereal time from the date."
+      "hint": "At the same clock time, the sky's orientation shifts with longitude."
     },
     "dt": {
       "label": "Date & time",
       "hint": "Entered in your device's time zone."
     },
     "linkTime": {
-      "label": "Follow the date and longitude"
+      "label": "Turn to the date and time"
     },
     "lst": {
       "label": "Turn (sidereal time)",
       "hint": "You can also drag the drawing."
     },
     "showSun": {
-      "label": "Show the Sun on the ecliptic"
+      "label": "Show the Sun on the ecliptic",
+      "note": "its place on that date"
     },
     "ruleSun": {
       "label": "Follow the Sun"
@@ -320,21 +339,18 @@
     "pngWorking": "Working…",
     "pngFailed": "Could not create the PNG. Please save as SVG instead."
   },
-  "groups": {
-    "parts": "Lines and scales by part"
-  },
-  "subheads": {
-    "alidade": {
-      "title": "Alidade",
-      "role": "Sight a body on the back to measure its altitude"
+  "tabs": {
+    "label": "Settings",
+    "move": {
+      "label": "Move",
+      "intro": "Set the parts in the order they are stacked: plate, rete, rule, then the alidade on the back."
     },
-    "rete": {
-      "title": "Rete",
-      "role": "Turn until a star sits on its measured altitude line"
+    "scales": {
+      "label": "Scales",
+      "intro": "Choose the lines and scales drawn on each part."
     },
-    "rule": {
-      "title": "Rule",
-      "role": "Lay across the Sun to read the time on the limb"
+    "output": {
+      "label": "Output"
     }
   }
 }

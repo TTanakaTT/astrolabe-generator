@@ -1,8 +1,9 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AstrolabeState, StateKey, SunPosition } from '../../state/types';
 import { ActionButtons, type ActionHandlers } from './ActionButtons';
 import { Control } from './Control';
-import { PANEL, type PanelGroup, type PanelItem, type PanelSection } from './schema';
+import { PANEL, type PanelItem, type PanelSection, type PanelTab, type TabId } from './schema';
 
 interface Props {
   state: AstrolabeState;
@@ -11,8 +12,35 @@ interface Props {
   actions: ActionHandlers;
 }
 
+const TAB_STORAGE_KEY = 'astrolabe.panelTab';
+
+function loadTab(): TabId {
+  try {
+    const v = localStorage.getItem(TAB_STORAGE_KEY);
+    if (PANEL.some((tab) => tab.id === v)) return v as TabId;
+  } catch {
+    // Storage can be unavailable (private mode, blocked site data).
+  }
+  return PANEL[0].id;
+}
+
+function saveTab(id: TabId) {
+  try {
+    localStorage.setItem(TAB_STORAGE_KEY, id);
+  } catch {
+    // Ignore: remembering the tab is only a convenience.
+  }
+}
+
 export function ControlPanel({ state, sun, onChange, actions }: Props) {
   const { t } = useTranslation();
+  const [tabId, setTabId] = useState<TabId>(loadTab);
+  const tab = PANEL.find((x) => x.id === tabId) ?? PANEL[0];
+
+  const selectTab = (id: TabId) => {
+    setTabId(id);
+    saveTab(id);
+  };
 
   const renderItem = (item: PanelItem, index: number) => {
     switch (item.type) {
@@ -24,36 +52,50 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
             {t(item.textKey)}
           </p>
         );
-      case 'subhead':
-        return (
-          <h3 key={`subhead-${item.id}`} className="subhead">
-            {t(`subheads.${item.id}.title`)}
-            <span>{t(`subheads.${item.id}.role`)}</span>
-          </h3>
-        );
       default:
         return <Control key={item.key} field={item} state={state} sun={sun} onChange={onChange} />;
     }
   };
 
-  const renderSection = (section: PanelSection) => (
-    <details key={section.id} open={section.open}>
-      <summary>
-        <span className="sum-text">
-          {t(`sections.${section.id}.title`)}
-          {section.sub && <span className="sum-sub">{t(`sections.${section.id}.sub`)}</span>}
-        </span>
-      </summary>
-      <div className="sec">{section.items.map(renderItem)}</div>
-    </details>
-  );
+  const renderSection = (owner: PanelTab, section: PanelSection) => {
+    const base = `sections.${owner.id}.${section.id}`;
+    return (
+      <section key={section.id} className="psec">
+        <h2>
+          {t(`${base}.title`)}
+          {section.sub && <span className="psec-sub">{t(`${base}.sub`)}</span>}
+        </h2>
+        <div className="sec">{section.items.map(renderItem)}</div>
+      </section>
+    );
+  };
 
-  const renderGroup = (group: PanelGroup) => (
-    <section key={group.id} className={group.compact ? 'group compact' : 'group'}>
-      {group.heading && <h2 className="group-head">{t(`groups.${group.id}`)}</h2>}
-      {group.sections.map(renderSection)}
-    </section>
+  return (
+    <div className="controls">
+      <div className="ptabs" role="tablist" aria-label={t('tabs.label')}>
+        {PANEL.map((x) => (
+          <button
+            key={x.id}
+            type="button"
+            role="tab"
+            id={`ptab-${x.id}`}
+            aria-selected={x.id === tab.id}
+            aria-controls="ptabpanel"
+            onClick={() => selectTab(x.id)}
+          >
+            {t(`tabs.${x.id}.label`)}
+          </button>
+        ))}
+      </div>
+      <div
+        id="ptabpanel"
+        role="tabpanel"
+        aria-labelledby={`ptab-${tab.id}`}
+        className={tab.compact ? 'ptabpanel compact' : 'ptabpanel'}
+      >
+        {tab.intro && <p className="ptab-intro">{t(`tabs.${tab.id}.intro`)}</p>}
+        {tab.sections.map((section) => renderSection(tab, section))}
+      </div>
+    </div>
   );
-
-  return <div className="controls">{PANEL.map(renderGroup)}</div>;
 }

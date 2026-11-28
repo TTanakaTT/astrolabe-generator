@@ -4,14 +4,15 @@ import type { AstrolabeState, StateKey, SunPosition } from '../../state/types';
 /**
  * Declarative description of the control panel.
  *
- * The first sections hold what you move: the place and time, and the moving
- * parts (alidade, rete, rule), each introduced by a one-line role. The rest
- * collect the lines and scales by the part of the instrument they sit on.
+ * The panel has three tabs. "Move" holds what you turn and set on the
+ * instrument, part by part in the order they are stacked (plate, rete, rule,
+ * then the alidade on the back). "Scales" chooses the lines and scales drawn on
+ * each part. "Output" covers text and export.
  *
  * Labels come from the locale files: `controls.<key>.label`, `controls.<key>.hint`,
- * `controls.<key>.note` and `controls.<key>.options.<value>`; group headings from
- * `groups.<id>`; section titles from `sections.<id>.title` and `sections.<id>.sub`;
- * sub-headings from `subheads.<id>.title` and `subheads.<id>.role`.
+ * `controls.<key>.note` and `controls.<key>.options.<value>`; tab texts from
+ * `tabs.<tab>.label` and `tabs.<tab>.intro`; section texts from
+ * `sections.<tab>.<id>.title` and `sections.<tab>.<id>.sub`.
  */
 
 export type UnitKey = 'deg' | 'hours' | 'mag' | 'times' | 'mm' | 'year';
@@ -72,39 +73,35 @@ export interface NoteItem {
   textKey: string;
 }
 
-/** A heading inside a section naming a part and its role. */
-export interface SubheadItem {
-  type: 'subhead';
-  id: string;
-}
-
 export type Field = RangeField | NumberField | SelectField | CheckField | DateTimeField;
-export type PanelItem = Field | ActionsItem | NoteItem | SubheadItem;
+export type PanelItem = Field | ActionsItem | NoteItem;
 
 export interface PanelSection {
   id: string;
-  open?: boolean;
-  /** Show a one-line subtitle (`sections.<id>.sub`) under the title. */
+  /** Show a one-line subtitle (`sections.<tab>.<id>.sub`) under the title. */
   sub?: boolean;
   items: readonly PanelItem[];
 }
 
-export interface PanelGroup {
-  id: string;
-  /** Show a heading (`groups.<id>`) above the group. */
-  heading?: boolean;
+export type TabId = 'move' | 'scales' | 'output';
+
+export interface PanelTab {
+  id: TabId;
+  /** Show a one-line introduction (`tabs.<id>.intro`) at the top. */
+  intro?: boolean;
   /** Compact layout for long lists of scales. */
   compact?: boolean;
   sections: readonly PanelSection[];
 }
 
-export const PANEL: readonly PanelGroup[] = [
+export const PANEL: readonly PanelTab[] = [
   {
     id: 'move',
+    intro: true,
     sections: [
       {
-        id: 'location',
-        open: true,
+        id: 'plate',
+        sub: true,
         items: [
           {
             type: 'select',
@@ -113,25 +110,25 @@ export const PANEL: readonly PanelGroup[] = [
             optionKey: (v) => `presets.${v || 'none'}`,
           },
           { type: 'range', key: 'lat', min: -89.5, max: 89.5, step: 0.01, unit: 'deg', hint: true },
-          { type: 'range', key: 'lon', min: -180, max: 180, step: 0.01, unit: 'deg', hint: true },
-          { type: 'datetime', key: 'dt', hint: true },
-          { type: 'actions', actions: [{ id: 'now' }] },
         ],
       },
       {
-        id: 'moving',
-        open: true,
+        id: 'rete',
         sub: true,
         items: [
-          { type: 'subhead', id: 'alidade' },
-          { type: 'check', key: 'alidade' },
-          { type: 'range', key: 'alidadeAngle', min: -90, max: 90, step: 0.1, unit: 'deg' },
-          { type: 'subhead', id: 'rete' },
           { type: 'check', key: 'rete' },
           { type: 'check', key: 'linkTime' },
+          { type: 'datetime', key: 'dt', hint: true },
+          { type: 'actions', actions: [{ id: 'now' }] },
+          { type: 'range', key: 'lon', min: -180, max: 180, step: 0.01, unit: 'deg', hint: true, disabled: (s) => !s.linkTime },
           { type: 'range', key: 'lst', min: 0, max: 24, step: 0.01, unit: 'hours', hint: true, disabled: (s) => s.linkTime },
-          { type: 'check', key: 'showSun' },
-          { type: 'subhead', id: 'rule' },
+          { type: 'check', key: 'showSun', note: true },
+        ],
+      },
+      {
+        id: 'rule',
+        sub: true,
+        items: [
           { type: 'check', key: 'rule' },
           { type: 'check', key: 'ruleSun' },
           {
@@ -145,11 +142,19 @@ export const PANEL: readonly PanelGroup[] = [
           },
         ],
       },
+      {
+        id: 'alidade',
+        sub: true,
+        items: [
+          { type: 'check', key: 'alidade' },
+          { type: 'range', key: 'alidadeAngle', min: -90, max: 90, step: 0.1, unit: 'deg' },
+        ],
+      },
     ],
   },
   {
-    id: 'parts',
-    heading: true,
+    id: 'scales',
+    intro: true,
     compact: true,
     sections: [
       {
@@ -215,14 +220,18 @@ export const PANEL: readonly PanelGroup[] = [
     id: 'output',
     sections: [
       {
-        id: 'output',
-        open: true,
+        id: 'text',
         items: [
           { type: 'select', key: 'chartLang', options: ['auto', 'en', 'ja', 'la'] },
           { type: 'select', key: 'zodiacStyle', options: ['name', 'symbol'] },
           { type: 'select', key: 'font', options: ['serif', 'sans'] },
           { type: 'range', key: 'lw', min: 0.4, max: 2.5, step: 0.05, unit: 'times' },
           { type: 'select', key: 'drag', options: ['rete', 'rule', 'none'] },
+        ],
+      },
+      {
+        id: 'export',
+        items: [
           { type: 'number', key: 'diameter', min: 20, max: 2000, step: 1, unit: 'mm', hint: true },
           {
             type: 'actions',
