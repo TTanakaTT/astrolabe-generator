@@ -1,5 +1,5 @@
 import { altAzToHD } from '../astro/astronomy';
-import { acos, norm360, round2 as n, sin, tan, type Point } from '../astro/math';
+import { acos, round2 as n, norm360, type Point, sin, tan } from '../astro/math';
 import { latitudeLabel } from '../i18n/chart';
 import { R } from './constants';
 import type { Geometry } from './geometry';
@@ -94,10 +94,11 @@ export function plateSvg(g: Geometry): { defs: string; svg: string } {
     for (let h = major; h < 90 - 1e-6; h += major) {
       const a = alm(h);
       if (Math.abs(a.yN) < R - 6) lab += text(3.2, a.yN - 3.2, h, 5.6, { anchor: 'start', halo: true });
-      if (Number.isFinite(a.yS) && Math.abs(a.yS) < R - 6) lab += text(3.2, a.yS + 3.6, h, 5.6, { anchor: 'start', halo: true });
+      if (Number.isFinite(a.yS) && Math.abs(a.yS) < R - 6)
+        lab += text(3.2, a.yS + 3.6, h, 5.6, { anchor: 'start', halo: true });
     }
     if (st.aziStep > 0) {
-      const ls = st.aziStep >= 30 ? st.aziStep : 30;
+      const ls = Math.max(st.aziStep, 30);
       for (let az = 0; az < 360; az += ls) {
         const [H, de] = altAzToHD(3.5, az, phi);
         const p = P(H, de);

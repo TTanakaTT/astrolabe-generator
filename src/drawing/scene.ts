@@ -5,7 +5,7 @@ import { ROUT, VIEW_BOX } from './constants';
 import { createGeometry } from './geometry';
 import { limbSvg } from './limb';
 import { plateSvg } from './plate';
-import { reteSvg, type ReteStar } from './rete';
+import { type ReteStar, reteSvg } from './rete';
 import { ruleSvg } from './rule';
 import { starLabelsSvg } from './starLabels';
 import { svgStyle } from './style';

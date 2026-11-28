@@ -1,5 +1,5 @@
 import { isLeapYear, jdCal, sunLon } from '../astro/astronomy';
-import { cos, norm360, round2 as n, sin } from '../astro/math';
+import { cos, round2 as n, norm360, sin } from '../astro/math';
 import { RIM, ROUT, ZODIAC_SYMBOLS } from './constants';
 import type { Geometry } from './geometry';
 import { circ, line, text, textAt, tick } from './svg';
@@ -19,7 +19,12 @@ export function backSvg(g: Geometry): string {
   // Vernal equinox on the left, increasing clockwise.
   const thB = (lam: number) => norm360(270 + lam);
 
-  let o = circ(0, 0, ROUT, 'k fw') + circ(0, 0, rA0, 'n') + circ(0, 0, rA1, 'n') + circ(0, 0, rB2, 'n') + circ(0, 0, rC2, 'n');
+  let o =
+    circ(0, 0, ROUT, 'k fw') +
+    circ(0, 0, rA0, 'n') +
+    circ(0, 0, rA1, 'n') +
+    circ(0, 0, rB2, 'n') +
+    circ(0, 0, rC2, 'n');
 
   if (st.altScale) {
     for (let d = 0; d < 360; d++) {
@@ -96,7 +101,7 @@ export function backSvg(g: Geometry): string {
     const b = 7;
     const si = sq - b;
     o += `<path class="n" d="M${n(-sq)},0V${n(sq)}H${n(sq)}V0"/>`;
-    o += `<path class="t" d="M${n(-si)},0V${n(si)}H${n(si)}V0"/>` + line(0, 0, 0, sq, 'n');
+    o += `<path class="t" d="M${n(-si)},0V${n(si)}H${n(si)}V0"/>${line(0, 0, 0, sq, 'n')}`;
     for (let k = 1; k <= 12; k++) {
       const c = k % 3 === 0 ? 'n' : 't';
       const f = k / 12;
@@ -109,7 +114,8 @@ export function backSvg(g: Geometry): string {
         }
       }
     }
-    o += text(-si + 6, si / 2, 'UMBRA VERSA', 5.6, { rot: -90 }) + text(si - 6, si / 2, 'UMBRA VERSA', 5.6, { rot: 90 });
+    o +=
+      text(-si + 6, si / 2, 'UMBRA VERSA', 5.6, { rot: -90 }) + text(si - 6, si / 2, 'UMBRA VERSA', 5.6, { rot: 90 });
     o += text(-si / 2, si - 6, 'UMBRA RECTA', 5.6) + text(si / 2, si - 6, 'UMBRA RECTA', 5.6);
   }
 
@@ -123,8 +129,9 @@ export function alidadeSvg(alt: number): string {
   const w = 6;
   const sy = L * 0.6;
   const d = `M0,${-L}L${w},${-L + 18}V${L - 18}L0,${L}L${-w},${L - 18}V${-L + 18}Z`;
-  let o = `<path class="rb" d="${d}"/>` + line(0, -L, 0, L, 't');
-  for (const y of [-sy, sy]) o += `<rect class="n fw" x="-10" y="${n(y - 3)}" width="20" height="6"/>` + circ(0, y, 1.3, 't');
+  let o = `<path class="rb" d="${d}"/>${line(0, -L, 0, L, 't')}`;
+  for (const y of [-sy, sy])
+    o += `<rect class="n fw" x="-10" y="${n(y - 3)}" width="20" height="6"/>${circ(0, y, 1.3, 't')}`;
   o += circ(0, 0, 6.5, 'n fw') + circ(0, 0, 1.6, 't');
   return `<g id="alidade" transform="rotate(${n(90 - alt)})">${o}</g>`;
 }

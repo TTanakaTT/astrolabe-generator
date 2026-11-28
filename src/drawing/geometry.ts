@@ -1,4 +1,4 @@
-import { clamp, cos, sin, tan, type Point } from '../astro/math';
+import { clamp, cos, type Point, sin, tan } from '../astro/math';
 import type { ChartText } from '../i18n/chart';
 import { effectiveObliquity } from '../state/derive';
 import type { AstrolabeState, SunPosition } from '../state/types';

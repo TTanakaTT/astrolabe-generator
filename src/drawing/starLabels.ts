@@ -1,4 +1,4 @@
-import { cos, sin, type Point } from '../astro/math';
+import { cos, type Point, sin } from '../astro/math';
 import { R } from './constants';
 import type { ReteStar } from './rete';
 import { text } from './svg';
@@ -49,7 +49,8 @@ export function starLabelsSvg(stars: readonly ReteStar[], rot: number): string {
       const cy = anchor === 'middle' ? c[1] + (d[1] > 0 ? h / 2 : -h / 2) : c[1];
       const x0 = anchor === 'start' ? c[0] : anchor === 'end' ? c[0] - w : c[0] - w / 2;
       const b: Box = [x0, cy - h / 2, x0 + w, cy + h / 2];
-      if (Math.hypot(Math.max(Math.abs(b[0]), Math.abs(b[2])), Math.max(Math.abs(b[1]), Math.abs(b[3]))) > R + 4) continue;
+      if (Math.hypot(Math.max(Math.abs(b[0]), Math.abs(b[2])), Math.max(Math.abs(b[1]), Math.abs(b[3]))) > R + 4)
+        continue;
       if (hit(b)) continue;
       boxes.push(b);
       out += text(c[0], cy, o.label, size, { anchor, halo: true });

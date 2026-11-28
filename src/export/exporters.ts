@@ -1,5 +1,5 @@
 import { round2 as n } from '../astro/math';
-import { exportSizeMm, serializeScene, type Rotation, type Scene } from '../drawing/scene';
+import { exportSizeMm, type Rotation, type Scene, serializeScene } from '../drawing/scene';
 import type { AstrolabeState } from '../state/types';
 
 const PNG_DPI = 300;
@@ -23,8 +23,8 @@ function fileBase(st: AstrolabeState): string {
 export function saveSvg(st: AstrolabeState, scene: Scene, rot: Rotation, ariaLabel: string): void {
   const size = exportSizeMm(st);
   const svg = serializeScene(scene, rot, { size: [`${n(size.w)}mm`, `${n(size.h)}mm`], ariaLabel });
-  const doc = '<?xml version="1.0" encoding="UTF-8"?>\n' + svg;
-  download(new Blob([doc], { type: 'image/svg+xml' }), fileBase(st) + '.svg');
+  const doc = `<?xml version="1.0" encoding="UTF-8"?>\n${svg}`;
+  download(new Blob([doc], { type: 'image/svg+xml' }), `${fileBase(st)}.svg`);
 }
 
 /** Save the current view as a 300 dpi PNG (capped at 7000 px on the long side). */
@@ -59,7 +59,7 @@ export function savePng(st: AstrolabeState, scene: Scene, rot: Rotation): Promis
           reject(new Error('PNG encoding failed'));
           return;
         }
-        download(blob, fileBase(st) + '.png');
+        download(blob, `${fileBase(st)}.png`);
         resolve();
       }, 'image/png');
     };
@@ -73,6 +73,6 @@ export function savePng(st: AstrolabeState, scene: Scene, rot: Rotation): Promis
 
 /** Print the drawing at its physical size. */
 export function printDrawing(st: AstrolabeState): void {
-  document.documentElement.style.setProperty('--print-w', exportSizeMm(st).w.toFixed(2) + 'mm');
+  document.documentElement.style.setProperty('--print-w', `${exportSizeMm(st).w.toFixed(2)}mm`);
   window.print();
 }

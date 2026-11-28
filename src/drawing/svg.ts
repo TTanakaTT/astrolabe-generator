@@ -1,4 +1,4 @@
-import { round2 as n, sin, cos, type Point } from '../astro/math';
+import { cos, round2 as n, type Point, sin } from '../astro/math';
 
 /** SVG string builders. Class names map to stroke styles defined in `style.ts`. */
 
@@ -19,7 +19,7 @@ export const circ = (cx: number, cy: number, r: number, c = 't') =>
 export const tick = (r1: number, r2: number, th: number, c = 't') => seg(polar(r1, th), polar(r2, th), c);
 
 export const poly = (pts: Point[], c = 't') =>
-  pts.length < 2 ? '' : `<polyline class="${c}" points="${pts.map((p) => n(p[0]) + ',' + n(p[1])).join(' ')}"/>`;
+  pts.length < 2 ? '' : `<polyline class="${c}" points="${pts.map((p) => `${n(p[0])},${n(p[1])}`).join(' ')}"/>`;
 
 export interface TextOptions {
   anchor?: 'start' | 'middle' | 'end';
@@ -47,6 +47,7 @@ export const textAt = (r: number, th: number, str: string | number, size: number
 export const circlePath = (cx: number, cy: number, r: number) =>
   `M${n(cx + r)},${n(cy)}A${n(r)},${n(r)} 0 1 0 ${n(cx - r)},${n(cy)}A${n(r)},${n(r)} 0 1 0 ${n(cx + r)},${n(cy)}Z`;
 
-export const ringPath = (cx: number, cy: number, r1: number, r2: number) => circlePath(cx, cy, r1) + circlePath(cx, cy, r2);
+export const ringPath = (cx: number, cy: number, r1: number, r2: number) =>
+  circlePath(cx, cy, r1) + circlePath(cx, cy, r2);
 
 export const rotate = (deg: number) => `rotate(${n(deg)})`;

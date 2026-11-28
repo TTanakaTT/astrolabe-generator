@@ -15,7 +15,7 @@ export function stateToHash(st: AstrolabeState): string {
     const raw = typeof v === 'boolean' ? (v ? 1 : 0) : typeof v === 'number' ? +v.toFixed(4) : v;
     parts.push(`${k}=${encodeURIComponent(raw)}`);
   }
-  return '#' + parts.join('&');
+  return `#${parts.join('&')}`;
 }
 
 /** Keys renamed since earlier versions, so that old links keep working. */

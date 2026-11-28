@@ -78,7 +78,10 @@
   },
   "controls": {
     "preset": { "label": "City" },
-    "lat": { "label": "Latitude", "hint": "North is positive, south negative. The drawing is mirrored for the southern hemisphere." },
+    "lat": {
+      "label": "Latitude",
+      "hint": "North is positive, south negative. The drawing is mirrored for the southern hemisphere."
+    },
     "lon": { "label": "Longitude", "hint": "At the same clock time, the sky's orientation shifts with longitude." },
     "dt": { "label": "Date & time", "hint": "Entered in your device's time zone." },
     "linkTime": { "label": "Turn to the date and time" },
@@ -90,7 +93,13 @@
     "twilight": {
       "label": "Twilight line",
       "note": "dawn and dusk",
-      "options": { "none": "None", "6": "Civil −6°", "12": "Nautical −12°", "18": "Astronomical −18°", "all": "All three" }
+      "options": {
+        "none": "None",
+        "6": "Civil −6°",
+        "12": "Nautical −12°",
+        "18": "Astronomical −18°",
+        "all": "All three"
+      }
     },
     "unequal": { "label": "Unequal hour lines", "note": "daylight in twelve" },
     "tropics": { "label": "Tropics and equator", "note": "the Sun at solstices and equinoxes" },

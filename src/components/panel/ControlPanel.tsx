@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { type KeyboardEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AstrolabeState, StateKey, SunPosition } from '../../state/types';
 import { ActionButtons, type ActionHandlers } from './ActionButtons';
@@ -48,11 +48,15 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
   const onTabKeyDown = (e: KeyboardEvent) => {
     const i = PANEL.findIndex((x) => x.id === tab.id);
     const next =
-      e.key === 'ArrowRight' ? (i + 1) % PANEL.length
-      : e.key === 'ArrowLeft' ? (i - 1 + PANEL.length) % PANEL.length
-      : e.key === 'Home' ? 0
-      : e.key === 'End' ? PANEL.length - 1
-      : -1;
+      e.key === 'ArrowRight'
+        ? (i + 1) % PANEL.length
+        : e.key === 'ArrowLeft'
+          ? (i - 1 + PANEL.length) % PANEL.length
+          : e.key === 'Home'
+            ? 0
+            : e.key === 'End'
+              ? PANEL.length - 1
+              : -1;
     if (next < 0) return;
     e.preventDefault();
     const id = PANEL[next].id;

@@ -6,6 +6,7 @@ import type { ActionId, ActionsItem } from './schema';
  * An action may return a translation key to flash on its button for a moment
  * (e.g. "Copied"), or a promise of one.
  */
+// biome-ignore lint/suspicious/noConfusingVoidType: handlers that only dispatch return nothing.
 export type ActionHandler = () => string | void | Promise<string | void>;
 export type ActionHandlers = Record<ActionId, ActionHandler>;
 
@@ -39,7 +40,12 @@ export function ActionButtons({ item, handlers }: Props) {
   return (
     <div className="buttons">
       {item.actions.map(({ id, primary, busyKey }) => (
-        <button key={id} type="button" className={primary ? 'btn primary' : 'btn'} onClick={() => void run(id, busyKey)}>
+        <button
+          key={id}
+          type="button"
+          className={primary ? 'btn primary' : 'btn'}
+          onClick={() => void run(id, busyKey)}
+        >
           {t(labels[id] ?? `actions.${id}`)}
         </button>
       ))}

@@ -5,7 +5,7 @@ export function LanguageSwitcher() {
   const { t, i18n } = useTranslation();
   const active = currentLanguage(i18n.resolvedLanguage);
   return (
-    <div className="lang-switch" role="group" aria-label={t('app.language')}>
+    <fieldset className="lang-switch" aria-label={t('app.language')}>
       {SUPPORTED_LANGUAGES.map((lng) => (
         <button
           key={lng}
@@ -17,6 +17,6 @@ export function LanguageSwitcher() {
           {t(`languages.${lng}`)}
         </button>
       ))}
-    </div>
+    </fieldset>
   );
 }

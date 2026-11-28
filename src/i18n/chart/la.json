@@ -4,6 +4,19 @@
   "latNorth": "LATITVDO {value}",
   "latSouth": "LATITVDO {value} AVSTR.",
   "months": ["IAN", "FEB", "MAR", "APR", "MAI", "IVN", "IVL", "AVG", "SEP", "OCT", "NOV", "DEC"],
-  "zodiac": ["ARIES", "TAVRVS", "GEMINI", "CANCER", "LEO", "VIRGO", "LIBRA", "SCORPIO", "SAGITTARIVS", "CAPRICORNVS", "AQVARIVS", "PISCES"],
+  "zodiac": [
+    "ARIES",
+    "TAVRVS",
+    "GEMINI",
+    "CANCER",
+    "LEO",
+    "VIRGO",
+    "LIBRA",
+    "SCORPIO",
+    "SAGITTARIVS",
+    "CAPRICORNVS",
+    "AQVARIVS",
+    "PISCES"
+  ],
   "stars": {}
 }

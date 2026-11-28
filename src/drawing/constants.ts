@@ -19,7 +19,7 @@ export const VIEW_BOX = {
 
 export const ZODIAC_SYMBOLS = ['♈', '♉', '♊', '♋', '♌', '♍', '♎', '♏', '♐', '♑', '♒', '♓'].map(
   // U+FE0E forces text (not emoji) presentation.
-  (c) => c + '\uFE0E',
+  (c) => `${c}\uFE0E`,
 );
 
 export const ROMAN_HOURS = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];

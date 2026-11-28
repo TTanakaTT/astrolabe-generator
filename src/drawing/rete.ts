@@ -1,6 +1,6 @@
 import { eclToEq, precess } from '../astro/astronomy';
-import { STARS } from '../astro/stars';
 import { atan2, clamp, round2 as n, type Point } from '../astro/math';
+import { STARS } from '../astro/stars';
 import { starName } from '../i18n/chart';
 import { R, R1, ZODIAC_SYMBOLS } from './constants';
 import type { Geometry } from './geometry';

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { getChartText } from '../i18n/chart';
 import { buildScene, type Scene } from '../drawing/scene';
+import { getChartText } from '../i18n/chart';
 import type { AstrolabeState, ResolvedChartLang, SunPosition } from '../state/types';
 
 /**
@@ -12,9 +12,6 @@ export function useScene(state: AstrolabeState, chartLang: ResolvedChartLang, su
   const { lst: _lst, ruleAngle: _ruleAngle, ...rest } = state;
   const key = JSON.stringify(rest);
   const sunKey = sun ? `${sun.ra},${sun.dec}` : '';
-  return useMemo(
-    () => buildScene(state, getChartText(chartLang), sun),
-    // Keyed on the serialized settings rather than object identity.
-    [key, sunKey, chartLang],
-  );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: keyed on the serialized settings, not object identity.
+  return useMemo(() => buildScene(state, getChartText(chartLang), sun), [key, sunKey, chartLang]);
 }

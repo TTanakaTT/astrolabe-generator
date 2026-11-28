@@ -1,4 +1,4 @@
-import { round2 as n, cos, sin } from '../astro/math';
+import { cos, round2 as n, sin } from '../astro/math';
 import { ROUT } from './constants';
 import { circ } from './svg';
 

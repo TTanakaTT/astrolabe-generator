@@ -1,6 +1,6 @@
-import { useMemo, useRef, useState, type PointerEvent } from 'react';
+import { type PointerEvent, useMemo, useRef, useState } from 'react';
 import { atan2, norm180 } from '../astro/math';
-import { viewBoxAttr, type Rotation, type Scene } from '../drawing/scene';
+import { type Rotation, type Scene, viewBoxAttr } from '../drawing/scene';
 import { starLabelsSvg } from '../drawing/starLabels';
 import { rotate } from '../drawing/svg';
 
