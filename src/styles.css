@@ -35,6 +35,26 @@ details[open]>summary::after{content:"\2212"}
 summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .sec{padding:0 0 18px;display:grid;gap:12px}
 
+/* Panel groups */
+.group+.group{margin-top:30px}
+.group-head{margin:0 0 12px}
+.group-head h2{margin:0 0 6px;font:600 12px/1.4 var(--ui);letter-spacing:.14em;text-transform:uppercase}
+.group-head p{margin:0;font-size:12.5px;line-height:1.7;color:var(--graphite)}
+.sum-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+.sum-title{display:flex;align-items:baseline;gap:9px}
+.sum-parts{font:400 11.5px/1.45 var(--ui);letter-spacing:0;color:var(--graphite)}
+.step-no{flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border:1px solid var(--ink);border-radius:50%;font:600 12px/1 var(--serif);letter-spacing:0}
+details.stepped .sum-parts{padding-left:30px}
+.narrative{border-left:2px solid var(--ink);padding:1px 0 1px 13px;margin:0 0 4px}
+.narrative p{margin:0;font:400 13.5px/1.85 var(--serif);letter-spacing:.01em}
+.view-link{margin-top:8px;border:0;background:none;padding:0;font-size:12px;color:var(--graphite);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.view-link::before{content:"\2192\00a0"}
+.view-link:hover{color:var(--ink)}
+.view-link[aria-pressed="true"]{color:var(--ink);text-decoration:none;cursor:default}
+.view-link[aria-pressed="true"]::before{content:"\25cf\00a0"}
+.group-parts summary{padding:10px 0 9px;font-size:14px}
+.group-parts .sec{gap:9px;padding-bottom:14px}
+
 .row{display:grid;grid-template-columns:1fr minmax(0,190px);gap:6px 10px;align-items:center}
 .row>label,.row>.lab{font-size:13px}
 .row.range{grid-template-columns:1fr 104px}
@@ -84,12 +104,7 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
   .canvas{padding:6px}
   .readout{padding:0 12px 8px;font-size:12px}
   .panel{height:auto;position:static;border-right:0;overflow:visible;padding:22px 18px 56px}
-  .masthead{position:relative}
-.lang-switch{display:flex;gap:0;justify-content:flex-end;margin:0 0 14px}
-.lang-switch button{border:1px solid var(--ink);background:var(--paper);padding:3px 10px;font-size:12px;cursor:pointer;border-radius:0}
-.lang-switch button+button{border-left:0}
-.lang-switch button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-.masthead h1{font-size:23px}
+  .masthead h1{font-size:23px}
 }
 @media print{
   @page{margin:10mm}

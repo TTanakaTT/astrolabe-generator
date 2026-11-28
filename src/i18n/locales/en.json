@@ -2,7 +2,7 @@
   "app": {
     "title": "Astrolabe Generator",
     "description": "Draw the plate, rete and back of an astrolabe as SVG from latitude, sidereal time and scale settings.",
-    "lead": "Change the latitude to redraw the plate, and the sidereal time to turn the rete. You can also drag the drawing to turn the rete.",
+    "lead": "An astrolabe tells the time and directions from the measured height of the Sun or a star. Follow the steps below to see which lines and scales each observation uses while you design your own.",
     "colophon": "Star positions are J2000.0 values with precession applied; proper motion is not included. The Sun's position and sidereal time use simplified formulas accurate to about one minute.",
     "svgLabel": "Astrolabe",
     "drawing": "Drawing",
@@ -29,15 +29,58 @@
     "hm": "{{h}}h {{m}}m"
   },
   "sections": {
-    "location": "Location",
-    "time": "Date, time & rete rotation",
-    "plate": "Plate",
-    "rete": "Rete (star map)",
-    "rule": "Rule",
-    "limb": "Limb & throne",
-    "back": "Back",
-    "constants": "Astronomical constants",
-    "output": "Text & output"
+    "scene": {
+      "title": "Place and time",
+      "parts": "The plate's latitude and the moment shown",
+      "story": "An astrolabe is a flat star map: the sky projected from the south celestial pole onto the plane of the equator. Where the horizon and zenith fall depends on latitude, so each plate is made for one latitude. The parts are drawn lined up for the sky at the place and time you choose here."
+    },
+    "altitude": {
+      "title": "Measure the altitude",
+      "parts": "Back — throne, alidade, altitude scale",
+      "story": "Observing starts on the back. Hang the instrument from its ring so it falls plumb, and sight a star through the holes in the alidade's two vanes. Never look at the Sun: instead let the light through the upper hole fall on the lower one. The outer scale under the alidade then gives the body's altitude."
+    },
+    "sun": {
+      "title": "Find the Sun's place",
+      "parts": "Back — calendar and zodiac scales / Rete — ecliptic",
+      "story": "Over a year the Sun travels once round the ecliptic, the off-centre ring of the rete. On the back, set the alidade to today's date; along the same line the zodiac scale shows the sign and degree the Sun is in. Find that point on the rete's ecliptic scale: that is the Sun's place."
+    },
+    "time": {
+      "title": "Turn the rete and read the time",
+      "parts": "Plate — altitude lines / Rete and rule / Limb — hour scale",
+      "story": "Find the altitude line (almucantar) for the height measured in step 1, and turn the rete until the Sun's place from step 2 sits on it: on the east side if the Sun is still rising (morning), on the west if it is sinking (afternoon). Lay the rule across the Sun and read the time on the limb's hour scale. Closer altitude lines let you set the time more finely."
+    },
+    "stars": {
+      "title": "Use the stars at night",
+      "parts": "Rete — star pointers / Plate — outer edge",
+      "story": "At night, measure the altitude of a bright star instead. The tip of each pointer on the rete marks a star; set it on its altitude line and the rete is set just as in step 3. Read the time by laying the rule across the Sun's place on the ecliptic. More stars give more choice but crowd the rete, and stars south of the plate's edge cannot be included."
+    },
+    "horizon": {
+      "title": "Sunrise, sunset and twilight",
+      "parts": "Plate — horizon, azimuth and twilight lines",
+      "story": "Put the Sun on the eastern part of the horizon (the 0° altitude line) and the rule shows the time of sunrise; on the western part, sunset. The azimuth line the Sun sits on gives the direction it rises or sets. On a twilight line you can read when the sky starts to brighten or becomes fully dark."
+    },
+    "unequal": {
+      "title": "Unequal hours",
+      "parts": "Plate — unequal hour lines / Back — hour arcs",
+      "story": "In the Middle Ages daylight was divided into twelve equal hours, so an hour was longer in summer than in winter. Set the point of the ecliptic opposite the Sun on the twelve lines below the horizon and they tell the hour of the day (at night, use the Sun itself). The hour arcs on the back give the same hour from the Sun's noon altitude and its current altitude."
+    },
+    "survey": {
+      "title": "Measure heights and distances",
+      "parts": "Back — shadow square, sine quadrant",
+      "story": "The shadow square on the lower half of the back is for surveying. Sight the top of a tower with the alidade and read where it crosses the square (divided into twelve). Below 45° the vertical side gives height ÷ distance × 12; above 45° the bottom side gives distance ÷ height × 12. Knowing the distance to the tower, you get its height. The sine quadrant at the upper left is a calculating scale for reading sines of angles."
+    },
+    "plate": {
+      "title": "Plate & limb"
+    },
+    "rete": {
+      "title": "Rete"
+    },
+    "constants": {
+      "title": "Astronomical constants"
+    },
+    "output": {
+      "title": "Text & output"
+    }
   },
   "units": {
     "deg": "°",
@@ -64,74 +107,213 @@
     "equator": "On the equator"
   },
   "controls": {
-    "preset": { "label": "City" },
-    "lat": { "label": "Latitude", "hint": "North is positive, south negative. The drawing is mirrored for the southern hemisphere." },
-    "lon": { "label": "Longitude", "hint": "East is positive. Only used to compute sidereal time from the date." },
-    "dt": { "label": "Date & time", "hint": "Entered in your device's time zone." },
-    "linkTime": { "label": "Compute sidereal time from date and longitude" },
-    "lst": { "label": "Sidereal time" },
-    "showSun": { "label": "Show the Sun on the ecliptic" },
-    "ruleSun": { "label": "Align the rule with the Sun" },
-    "almStep": { "label": "Altitude line interval" },
-    "aziStep": { "label": "Azimuth line interval", "options": { "0": "None" } },
+    "preset": {
+      "label": "City"
+    },
+    "lat": {
+      "label": "Latitude",
+      "hint": "North is positive, south negative. The drawing is mirrored for the southern hemisphere."
+    },
+    "lon": {
+      "label": "Longitude",
+      "hint": "East is positive. Used to compute sidereal time from the date."
+    },
+    "dt": {
+      "label": "Date & time",
+      "hint": "Entered in your device's time zone."
+    },
+    "linkTime": {
+      "label": "Set the rete from the date and longitude"
+    },
+    "lst": {
+      "label": "Sidereal time (rete turn)",
+      "hint": "How far the rete is turned, at 15° per hour. You can also drag the drawing."
+    },
+    "showSun": {
+      "label": "Show the Sun on the ecliptic"
+    },
+    "ruleSun": {
+      "label": "Align the rule with the Sun"
+    },
+    "almStep": {
+      "label": "Altitude line interval"
+    },
+    "aziStep": {
+      "label": "Azimuth line interval",
+      "options": {
+        "0": "None"
+      }
+    },
     "twilight": {
       "label": "Twilight line",
-      "options": { "none": "None", "6": "Civil −6°", "12": "Nautical −12°", "18": "Astronomical −18°", "all": "All three" }
+      "options": {
+        "none": "None",
+        "6": "Civil −6°",
+        "12": "Nautical −12°",
+        "18": "Astronomical −18°",
+        "all": "All three"
+      }
     },
-    "unequal": { "label": "Unequal hour lines (below the horizon)" },
-    "tropics": { "label": "Tropics and equator" },
-    "plateLabels": { "label": "Plate labels (altitude, azimuth, latitude)" },
-    "rete": { "label": "Overlay the rete on the front" },
-    "reteStyle": { "label": "Style", "options": { "cut": "Cut-out (hides lines below)", "line": "Outline only" } },
-    "magLimit": { "label": "Star magnitude limit" },
-    "starNames": { "label": "Show star names" },
+    "unequal": {
+      "label": "Unequal hour lines (plate)"
+    },
+    "tropics": {
+      "label": "Tropics and equator",
+      "hint": "The Sun's daily path at the solstices and equinoxes"
+    },
+    "plateLabels": {
+      "label": "Plate labels (altitude, azimuth, latitude)"
+    },
+    "rete": {
+      "label": "Overlay the rete on the front"
+    },
+    "reteStyle": {
+      "label": "Style",
+      "options": {
+        "cut": "Cut-out (hides lines below)",
+        "line": "Outline only"
+      }
+    },
+    "magLimit": {
+      "label": "Stars down to magnitude"
+    },
+    "starNames": {
+      "label": "Show star names"
+    },
     "starUpright": {
       "label": "Keep star names upright",
-      "hint": "When off, names turn with the rete as on a real instrument. Overlapping names are omitted."
+      "hint": "When off, names turn with the rete as on a real instrument"
     },
-    "zodiacStyle": { "label": "Zodiac signs", "options": { "name": "Names", "symbol": "Symbols" } },
-    "eclTick": { "label": "Ecliptic ticks", "options": { "1": "Every 1°", "2": "Every 2°", "5": "Every 5°" } },
-    "bars": { "label": "Cross bars" },
-    "rule": { "label": "Overlay the rule on the front" },
-    "ruleAngle": { "label": "Rule angle" },
+    "zodiacStyle": {
+      "label": "Zodiac signs",
+      "options": {
+        "name": "Names",
+        "symbol": "Symbols"
+      }
+    },
+    "eclTick": {
+      "label": "Ecliptic ticks",
+      "options": {
+        "1": "Every 1°",
+        "2": "Every 2°",
+        "5": "Every 5°"
+      }
+    },
+    "bars": {
+      "label": "Cross bars"
+    },
+    "rule": {
+      "label": "Overlay the rule on the front"
+    },
+    "ruleAngle": {
+      "label": "Rule angle"
+    },
     "hourStyle": {
-      "label": "Hour scale",
-      "options": { "roman": "Roman I–XII twice", "0-23": "0–23 h", "24": "1–24 h", "none": "None" }
+      "label": "Hour scale (limb)",
+      "options": {
+        "roman": "Roman I–XII twice",
+        "0-23": "0–23 h",
+        "24": "1–24 h",
+        "none": "None"
+      }
     },
     "hourDiv": {
-      "label": "Hour subdivision",
-      "options": { "1": "None", "2": "30 min", "4": "15 min", "6": "10 min", "12": "5 min" }
+      "label": "Hour scale subdivision",
+      "options": {
+        "1": "None",
+        "2": "30 min",
+        "4": "15 min",
+        "6": "10 min",
+        "12": "5 min"
+      }
     },
     "degStyle": {
-      "label": "Degree scale",
-      "options": { "360": "0–360° (0° at top)", "quad": "4 × 90° (0° horizontal)", "none": "None" }
+      "label": "Degree scale (limb)",
+      "options": {
+        "360": "0–360° (0° at top)",
+        "quad": "4 × 90° (0° horizontal)",
+        "none": "None"
+      },
+      "hint": "Reads the turn of the rete or rule in degrees"
     },
-    "throne": { "label": "Throne and ring" },
-    "altScale": { "label": "Altitude scale (outer ring)" },
-    "zodiacRing": { "label": "Zodiac scale" },
-    "calendar": { "label": "Calendar scale (for the epoch year)" },
-    "sineQ": { "label": "Sine quadrant (upper left)" },
-    "hourArcs": { "label": "Unequal hour arcs (upper right)" },
-    "shadow": { "label": "Shadow square (lower half)" },
-    "alidade": { "label": "Alidade" },
-    "alidadeAngle": { "label": "Alidade altitude" },
-    "epoch": { "label": "Epoch (year)" },
-    "precess": { "label": "Apply precession to star positions" },
-    "autoEps": { "label": "Compute obliquity from the epoch" },
-    "eps": { "label": "Obliquity of the ecliptic" },
-    "limitAuto": { "label": "Plate edge at the Tropic of Capricorn" },
-    "limitDec": { "label": "Plate edge declination", "hint": "Extend the edge further south to include southern stars." },
+    "throne": {
+      "label": "Throne and ring"
+    },
+    "altScale": {
+      "label": "Altitude scale (outer ring of the back)"
+    },
+    "zodiacRing": {
+      "label": "Zodiac scale"
+    },
+    "calendar": {
+      "label": "Calendar scale"
+    },
+    "sineQ": {
+      "label": "Sine quadrant"
+    },
+    "hourArcs": {
+      "label": "Unequal hour arcs (back)"
+    },
+    "shadow": {
+      "label": "Shadow square"
+    },
+    "alidade": {
+      "label": "Alidade"
+    },
+    "alidadeAngle": {
+      "label": "Alidade altitude"
+    },
+    "epoch": {
+      "label": "Epoch (year)",
+      "hint": "Year used for star positions, obliquity and the calendar scale"
+    },
+    "precess": {
+      "label": "Apply precession to star positions"
+    },
+    "autoEps": {
+      "label": "Compute obliquity from the epoch"
+    },
+    "eps": {
+      "label": "Obliquity of the ecliptic"
+    },
+    "limitAuto": {
+      "label": "Plate edge at the Tropic of Capricorn"
+    },
+    "limitDec": {
+      "label": "Plate edge declination",
+      "hint": "Extending it south fits southern stars but shrinks the whole plate."
+    },
     "chartLang": {
       "label": "Chart text",
-      "options": { "auto": "Same as interface", "en": "English", "ja": "Japanese", "la": "Latin" }
+      "options": {
+        "auto": "Same as interface",
+        "en": "English",
+        "ja": "Japanese",
+        "la": "Latin"
+      }
     },
-    "font": { "label": "Typeface", "options": { "serif": "Serif", "sans": "Sans-serif" } },
-    "lw": { "label": "Line weight" },
+    "font": {
+      "label": "Typeface",
+      "options": {
+        "serif": "Serif",
+        "sans": "Sans-serif"
+      }
+    },
+    "lw": {
+      "label": "Line weight"
+    },
     "drag": {
       "label": "Dragging the drawing",
-      "options": { "rete": "Turns the rete", "rule": "Turns the rule", "none": "Does nothing" }
+      "options": {
+        "rete": "Turns the rete",
+        "rule": "Turns the rule",
+        "none": "Does nothing"
+      }
     },
-    "diameter": { "label": "Output diameter", "hint": "Diameter of the outer circle. Up to 180 mm fits on A4." }
+    "diameter": {
+      "label": "Output diameter",
+      "hint": "Diameter of the outer circle. Up to 180 mm fits on A4."
+    }
   },
   "actions": {
     "now": "Use current time",
@@ -148,5 +330,18 @@
     "copyManual": "Copy from the address bar",
     "pngWorking": "Working…",
     "pngFailed": "Could not create the PNG. Please save as SVG instead."
+  },
+  "panel": {
+    "showView": "Show {{face}}"
+  },
+  "groups": {
+    "observe": {
+      "title": "Observing, step by step",
+      "lead": "On a real instrument you measure a body's altitude and turn the rete to match it, then read the time. Here it works the other way round: the drawing shows how the parts line up at the date you choose. Each step gathers the lines and scales that observation needs."
+    },
+    "parts": {
+      "title": "Other scales and finish",
+      "lead": "Scales and styling not covered by the steps, grouped by part."
+    }
   }
 }
