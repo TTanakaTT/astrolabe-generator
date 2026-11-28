@@ -1,78 +1,101 @@
-import { round2 as n } from '../astro/math';
-import { exportSizeMm, type Rotation, type Scene, serializeScene } from '../drawing/scene';
-import type { AstrolabeState } from '../state/types';
+import { round2 as n } from "../astro/math";
+import {
+	exportSizeMm,
+	type Rotation,
+	type Scene,
+	serializeScene,
+} from "../drawing/scene";
+import type { AstrolabeState } from "../state/types";
 
 const PNG_DPI = 300;
 const PNG_MAX_PX = 7000;
 
 function download(blob: Blob, name: string): void {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+	const a = document.createElement("a");
+	a.href = URL.createObjectURL(blob);
+	a.download = name;
+	document.body.appendChild(a);
+	a.click();
+	a.remove();
+	setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
 function fileBase(st: AstrolabeState): string {
-  return `astrolabe_${st.view}_${st.lat >= 0 ? 'N' : 'S'}${Math.abs(st.lat).toFixed(2)}`;
+	return `astrolabe_${st.view}_${st.lat >= 0 ? "N" : "S"}${Math.abs(st.lat).toFixed(2)}`;
 }
 
 /** Save the current view as an SVG sized in millimetres. */
-export function saveSvg(st: AstrolabeState, scene: Scene, rot: Rotation, ariaLabel: string): void {
-  const size = exportSizeMm(st);
-  const svg = serializeScene(scene, rot, { size: [`${n(size.w)}mm`, `${n(size.h)}mm`], ariaLabel });
-  const doc = `<?xml version="1.0" encoding="UTF-8"?>\n${svg}`;
-  download(new Blob([doc], { type: 'image/svg+xml' }), `${fileBase(st)}.svg`);
+export function saveSvg(
+	st: AstrolabeState,
+	scene: Scene,
+	rot: Rotation,
+	ariaLabel: string,
+): void {
+	const size = exportSizeMm(st);
+	const svg = serializeScene(scene, rot, {
+		size: [`${n(size.w)}mm`, `${n(size.h)}mm`],
+		ariaLabel,
+	});
+	const doc = `<?xml version="1.0" encoding="UTF-8"?>\n${svg}`;
+	download(new Blob([doc], { type: "image/svg+xml" }), `${fileBase(st)}.svg`);
 }
 
 /** Save the current view as a 300 dpi PNG (capped at 7000 px on the long side). */
-export function savePng(st: AstrolabeState, scene: Scene, rot: Rotation): Promise<void> {
-  const size = exportSizeMm(st);
-  let w = Math.round((size.w / 25.4) * PNG_DPI);
-  let h = Math.round((size.h / 25.4) * PNG_DPI);
-  const k = Math.min(1, PNG_MAX_PX / Math.max(w, h));
-  w = Math.round(w * k);
-  h = Math.round(h * k);
+export function savePng(
+	st: AstrolabeState,
+	scene: Scene,
+	rot: Rotation,
+): Promise<void> {
+	const size = exportSizeMm(st);
+	let w = Math.round((size.w / 25.4) * PNG_DPI);
+	let h = Math.round((size.h / 25.4) * PNG_DPI);
+	const k = Math.min(1, PNG_MAX_PX / Math.max(w, h));
+	w = Math.round(w * k);
+	h = Math.round(h * k);
 
-  const svg = serializeScene(scene, rot, { size: [String(w), String(h)], background: true });
-  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+	const svg = serializeScene(scene, rot, {
+		size: [String(w), String(h)],
+		background: true,
+	});
+	const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
 
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        reject(new Error('Canvas 2D context unavailable'));
-        return;
-      }
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(0, 0, w, h);
-      ctx.drawImage(img, 0, 0, w, h);
-      canvas.toBlob((blob) => {
-        if (!blob) {
-          reject(new Error('PNG encoding failed'));
-          return;
-        }
-        download(blob, `${fileBase(st)}.png`);
-        resolve();
-      }, 'image/png');
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error('SVG could not be rasterised'));
-    };
-    img.src = url;
-  });
+	return new Promise((resolve, reject) => {
+		const img = new Image();
+		img.onload = () => {
+			URL.revokeObjectURL(url);
+			const canvas = document.createElement("canvas");
+			canvas.width = w;
+			canvas.height = h;
+			const ctx = canvas.getContext("2d");
+			if (!ctx) {
+				reject(new Error("Canvas 2D context unavailable"));
+				return;
+			}
+			ctx.fillStyle = "#fff";
+			ctx.fillRect(0, 0, w, h);
+			ctx.drawImage(img, 0, 0, w, h);
+			canvas.toBlob((blob) => {
+				if (!blob) {
+					reject(new Error("PNG encoding failed"));
+					return;
+				}
+				download(blob, `${fileBase(st)}.png`);
+				resolve();
+			}, "image/png");
+		};
+		img.onerror = () => {
+			URL.revokeObjectURL(url);
+			reject(new Error("SVG could not be rasterised"));
+		};
+		img.src = url;
+	});
 }
 
 /** Print the drawing at its physical size. */
 export function printDrawing(st: AstrolabeState): void {
-  document.documentElement.style.setProperty('--print-w', `${exportSizeMm(st).w.toFixed(2)}mm`);
-  window.print();
+	document.documentElement.style.setProperty(
+		"--print-w",
+		`${exportSizeMm(st).w.toFixed(2)}mm`,
+	);
+	window.print();
 }

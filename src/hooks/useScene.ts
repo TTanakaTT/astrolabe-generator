@@ -1,17 +1,34 @@
-import { useMemo } from 'react';
-import { buildScene, type Scene } from '../drawing/scene';
-import { getChartText } from '../i18n/chart';
-import type { AstrolabeState, ResolvedChartLang, SunPosition } from '../state/types';
+import { useMemo } from "react";
+import { buildScene, type Scene } from "../drawing/scene";
+import { getChartText } from "../i18n/chart";
+import type {
+	AstrolabeState,
+	ResolvedChartLang,
+	SunPosition,
+} from "../state/types";
+
+interface SceneInput {
+	state: AstrolabeState;
+	sun: SunPosition | null;
+}
 
 /**
  * Build the scene for the current settings. Sidereal time and the rule angle
- * only change rotations, so they are left out of the cache key; this keeps
- * dragging cheap.
+ * only change rotations and are not used by the drawing, so they are zeroed
+ * before the inputs are serialized into the cache key; this keeps dragging
+ * cheap.
  */
-export function useScene(state: AstrolabeState, chartLang: ResolvedChartLang, sun: SunPosition | null): Scene {
-  const { lst: _lst, ruleAngle: _ruleAngle, ...rest } = state;
-  const key = JSON.stringify(rest);
-  const sunKey = sun ? `${sun.ra},${sun.dec}` : '';
-  // biome-ignore lint/correctness/useExhaustiveDependencies: keyed on the serialized settings, not object identity.
-  return useMemo(() => buildScene(state, getChartText(chartLang), sun), [key, sunKey, chartLang]);
+export function useScene(
+	state: AstrolabeState,
+	chartLang: ResolvedChartLang,
+	sun: SunPosition | null,
+): Scene {
+	const key = JSON.stringify({
+		state: { ...state, lst: 0, ruleAngle: 0 },
+		sun,
+	} satisfies SceneInput);
+	return useMemo(() => {
+		const input = JSON.parse(key) as SceneInput;
+		return buildScene(input.state, getChartText(chartLang), input.sun);
+	}, [key, chartLang]);
 }

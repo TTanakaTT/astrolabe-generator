@@ -1,22 +1,35 @@
 {
-  "east": "EAST",
-  "west": "WEST",
-  "latNorth": "LATITUDE {value} N",
-  "latSouth": "LATITUDE {value} S",
-  "months": ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"],
-  "zodiac": [
-    "ARIES",
-    "TAURUS",
-    "GEMINI",
-    "CANCER",
-    "LEO",
-    "VIRGO",
-    "LIBRA",
-    "SCORPIO",
-    "SAGITTARIUS",
-    "CAPRICORN",
-    "AQUARIUS",
-    "PISCES"
-  ],
-  "stars": {}
+	"east": "EAST",
+	"west": "WEST",
+	"latNorth": "LATITUDE {value} N",
+	"latSouth": "LATITUDE {value} S",
+	"months": [
+		"JAN",
+		"FEB",
+		"MAR",
+		"APR",
+		"MAY",
+		"JUN",
+		"JUL",
+		"AUG",
+		"SEP",
+		"OCT",
+		"NOV",
+		"DEC"
+	],
+	"zodiac": [
+		"ARIES",
+		"TAURUS",
+		"GEMINI",
+		"CANCER",
+		"LEO",
+		"VIRGO",
+		"LIBRA",
+		"SCORPIO",
+		"SAGITTARIUS",
+		"CAPRICORN",
+		"AQUARIUS",
+		"PISCES"
+	],
+	"stars": {}
 }
