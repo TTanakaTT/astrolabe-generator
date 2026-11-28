@@ -22,11 +22,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Format and lint
-        run: npx biome ci --reporter=github
-      - name: Type check
-        run: npm run typecheck
-      - name: Test
-        run: npm test
+      # The same checks the Claude Code hook runs before a commit, push or pull request.
+      - name: Format, lint, type check and test
+        run: npm run verify
       - name: Build
         run: npx vite build
