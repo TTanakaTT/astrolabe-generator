@@ -18,5 +18,4 @@ export const PRESETS: readonly CityPreset[] = [
 	{ id: "baghdad", lat: 33.31, lon: 44.37 },
 	{ id: "samarkand", lat: 39.65, lon: 66.96 },
 	{ id: "sydney", lat: -33.87, lon: 151.21 },
-	{ id: "equator", lat: 0, lon: 0 },
 ];

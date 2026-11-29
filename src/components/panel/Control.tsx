@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { clamp } from "../../astro/math";
 import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
@@ -110,6 +111,11 @@ export function Control({ field, state, sun, onChange }: Props) {
 					</span>
 					<div
 						className="bank chips"
+						style={
+							{
+								"--cols": field.columns ?? field.options.length,
+							} as CSSProperties
+						}
 						role="radiogroup"
 						aria-labelledby={`${id}-label`}
 					>

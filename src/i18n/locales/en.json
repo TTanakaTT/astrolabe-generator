@@ -93,8 +93,7 @@
 		"cairo": "Cairo",
 		"baghdad": "Baghdad",
 		"samarkand": "Samarkand",
-		"sydney": "Sydney",
-		"equator": "Equator"
+		"sydney": "Sydney"
 	},
 	"controls": {
 		"preset": { "label": "City" },
@@ -106,10 +105,7 @@
 			"label": "Longitude",
 			"hint": "At the same clock time, the sky's orientation shifts with longitude."
 		},
-		"dt": {
-			"label": "Date & time",
-			"hint": "Entered in your device's time zone."
-		},
+		"dt": { "label": "Date & time" },
 		"linkTime": { "label": "Turn to the date and time" },
 		"lst": {
 			"label": "Turn (sidereal time)",

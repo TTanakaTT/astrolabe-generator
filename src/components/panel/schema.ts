@@ -48,10 +48,15 @@ export interface NumberField extends FieldBase {
 	unit?: UnitKey;
 }
 
-/** One of a few values, shown as buttons on the panel's four-column grid. */
+/**
+ * One of a few values, shown as a block of joined keys. The block is a full
+ * rectangle: `columns` keys per row (all options in one row by default), and
+ * the number of options is a multiple of it.
+ */
 export interface ChoiceField extends FieldBase {
 	type: "choice";
 	options: readonly (string | number)[];
+	columns?: number;
 	/** Options without a translation are shown as the value followed by a degree sign. */
 	degreeOptions?: boolean;
 	/** Translation key for an option label, overriding `controls.<key>.options.<value>`. */
@@ -117,6 +122,7 @@ export const PANEL: readonly PanelTab[] = [
 						type: "choice",
 						key: "preset",
 						options: PRESETS.map((p) => p.id),
+						columns: 4,
 						optionKey: (v) => `presets.${v}`,
 					},
 					{
@@ -136,7 +142,7 @@ export const PANEL: readonly PanelTab[] = [
 				items: [
 					{ type: "check", key: "rete" },
 					{ type: "check", key: "linkTime" },
-					{ type: "datetime", key: "dt", hint: true },
+					{ type: "datetime", key: "dt" },
 					{ type: "actions", actions: [{ id: "now" }] },
 					{
 						type: "number",
@@ -214,7 +220,7 @@ export const PANEL: readonly PanelTab[] = [
 						type: "choice",
 						key: "almStep",
 						degreeOptions: true,
-						options: [1, 2, 3, 5, 6, 10, 15],
+						options: [1, 2, 3, 5, 10, 15],
 						note: true,
 					},
 					{

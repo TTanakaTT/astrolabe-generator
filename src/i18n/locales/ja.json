@@ -84,8 +84,7 @@
 		"cairo": "カイロ",
 		"baghdad": "バグダッド",
 		"samarkand": "サマルカンド",
-		"sydney": "シドニー",
-		"equator": "赤道上"
+		"sydney": "シドニー"
 	},
 	"controls": {
 		"preset": { "label": "都市から選ぶ" },
@@ -97,10 +96,7 @@
 			"label": "経度",
 			"hint": "同じ時刻でも、経度が違えば空の向きがずれます。"
 		},
-		"dt": {
-			"label": "日時",
-			"hint": "お使いの端末のタイムゾーンで入力します。"
-		},
+		"dt": { "label": "日時" },
 		"linkTime": { "label": "日時から回す" },
 		"lst": {
 			"label": "回転（恒星時）",

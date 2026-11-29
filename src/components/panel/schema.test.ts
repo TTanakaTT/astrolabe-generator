@@ -28,6 +28,14 @@ describe("control panel schema", () => {
 		expect([...keys].sort()).toEqual([...expected].sort());
 	});
 
+	it("lays every choice out as a full rectangle of keys", () => {
+		for (const f of fields) {
+			if (f.type !== "choice") continue;
+			const cols = f.columns ?? f.options.length;
+			expect(f.options.length % cols, f.key).toBe(0);
+		}
+	});
+
 	describe.each(Object.keys(LOCALES))("%s locale", (lng) => {
 		const t = (path: string) => lookup(LOCALES[lng], path);
 

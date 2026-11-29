@@ -74,19 +74,24 @@ select {
 }
 
 /*
- * Keys in a bank (options, tabs, languages) are joined edge to edge like a
- * row of piano keys; the chosen key stays latched down.
+ * Keys in a bank (options, languages) are joined in one rounded block with a
+ * hairline between them; the chosen key stays latched down. Every bank is a
+ * full rectangle, and its keys share one width.
  */
 .bank {
 	display: grid;
-	gap: 0;
-	padding: 0 1px 1px 0;
-	filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25))
-		drop-shadow(0 2px 3px rgba(0, 0, 0, 0.12));
+	gap: 1px;
+	border: 1px solid var(--ink);
+	border-radius: 5px;
+	overflow: hidden;
+	background: var(--ink);
+	box-shadow:
+		0 1px 1px rgba(0, 0, 0, 0.22),
+		0 3px 6px rgba(0, 0, 0, 0.14);
 }
 .key {
-	margin: 0 -1px -1px 0;
-	border: 1px solid var(--ink);
+	margin: 0;
+	border: 0;
 	border-radius: 0;
 	background: var(--face);
 	box-shadow:
@@ -157,8 +162,7 @@ select {
 .lang-switch {
 	grid-template-columns: repeat(2, 72px);
 	margin: 0;
-	padding: 0 1px 1px 0;
-	border: 0;
+	padding: 0;
 	min-inline-size: 0;
 }
 .lang-switch button {
@@ -172,15 +176,91 @@ select {
 	gap: 12px;
 }
 
-/* Panel tabs and sections */
+/*
+ * Panel tabs are index tabs on a stack of metal plates: the tab of the page
+ * on show joins the plate's top edge, the others stand lower, behind it.
+ */
 .ptabs {
+	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
+	align-items: end;
+	gap: 4px;
+	height: 36px;
+	padding: 0 8px;
 	margin: 0 0 18px;
+	border-bottom: 1px solid var(--ink);
 }
-.ptabs button {
-	padding: 7px 6px;
+.ptab {
+	position: relative;
+	z-index: 0;
+	height: 29px;
+	margin-bottom: -1px;
+	padding: 2px 6px 0;
+	border: 0;
+	background: none;
 	font: 600 14px / 1.3 var(--serif);
 	letter-spacing: 0.06em;
+	color: var(--graphite);
+	cursor: pointer;
+}
+.ptab::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border: 1px solid var(--ink);
+	border-radius: 4px 4px 0 0;
+	background: linear-gradient(#efefec, #cdcdc8);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+	transform: perspective(60px) rotateX(6deg);
+	transform-origin: bottom;
+	transition: background 0.15s;
+}
+.ptab:hover::before {
+	background: linear-gradient(#f7f7f5, #dadad6);
+}
+.ptab[aria-selected="true"] {
+	z-index: 1;
+	height: 36px;
+	color: var(--ink);
+}
+.ptab[aria-selected="true"]::before {
+	border-bottom-color: transparent;
+	background: linear-gradient(#fff, var(--paper));
+	box-shadow:
+		inset 0 1px 0 #fff,
+		0 -2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/*
+ * Turning to another page: a rigid plate hinged at its top edge swings up
+ * edge-on, and the next one swings down into place. No bending or easing
+ * back, as befits metal.
+ */
+.page {
+	transform-origin: 50% 0;
+}
+.page.lift {
+	animation: page-lift 0.2s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+}
+.page.lay {
+	animation: page-lay 0.26s cubic-bezier(0, 0.55, 0.45, 1);
+}
+@keyframes page-lift {
+	to {
+		transform: perspective(1200px) rotateX(88deg);
+		filter: brightness(0.7);
+	}
+}
+@keyframes page-lay {
+	from {
+		transform: perspective(1200px) rotateX(88deg);
+		filter: brightness(0.7);
+	}
+	to {
+		transform: none;
+		filter: none;
+	}
 }
 .ptab-intro {
 	margin: 0 0 14px;
@@ -404,16 +484,13 @@ input[type="datetime-local"]:focus-visible {
 	grid-template-columns: 1fr;
 	gap: 7px;
 }
-/*
- * Option keys and action buttons share one four-column grid, so every button
- * on the panel has the same width.
- */
-.chips,
+/* Action buttons stand on a four-column grid. */
+.chips {
+	grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+}
 .buttons {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.buttons {
 	gap: 8px 6px;
 }
 .chip {
@@ -435,10 +512,10 @@ input[type="datetime-local"]:focus-visible {
 	margin: 0;
 	cursor: pointer;
 }
-.chip:focus-within {
-	z-index: 1;
-	outline: 2px solid var(--ink);
-	outline-offset: 2px;
+.chip:focus-within,
+.lang-switch .key:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -4px;
 }
 .chip[data-disabled="true"] {
 	opacity: 0.35;
