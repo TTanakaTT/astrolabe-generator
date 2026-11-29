@@ -30,6 +30,16 @@ describe("control panel schema", () => {
 		expect([...keys].sort()).toEqual([...expected].sort());
 	});
 
+	it("gives a part the same subtitle setting on every tab", () => {
+		const sub = new Map<string, boolean>();
+		for (const tab of PANEL)
+			for (const s of tab.sections) {
+				const seen = sub.get(s.id);
+				if (seen !== undefined) expect(Boolean(s.sub), s.id).toBe(seen);
+				sub.set(s.id, Boolean(s.sub));
+			}
+	});
+
 	it("lays every choice out as a full rectangle of keys", () => {
 		for (const f of fields) {
 			if (f.type !== "choice") continue;
@@ -43,17 +53,11 @@ describe("control panel schema", () => {
 
 		it("has text for every tab and section", () => {
 			for (const tab of PANEL) {
-				expect(t(`tabs.${tab.id}.label`), tab.id).toBeTypeOf("string");
-				if (tab.intro)
-					expect(t(`tabs.${tab.id}.intro`), tab.id).toBeTypeOf("string");
+				expect(t(`tabs.${tab.id}`), tab.id).toBeTypeOf("string");
 				for (const s of tab.sections) {
-					expect(t(`sections.${tab.id}.${s.id}.title`), s.id).toBeTypeOf(
-						"string",
-					);
+					expect(t(`sections.${s.id}.title`), s.id).toBeTypeOf("string");
 					if (s.sub)
-						expect(t(`sections.${tab.id}.${s.id}.sub`), s.id).toBeTypeOf(
-							"string",
-						);
+						expect(t(`sections.${s.id}.sub`), s.id).toBeTypeOf("string");
 				}
 			}
 		});

@@ -30,42 +30,40 @@
 	},
 	"tabs": {
 		"label": "設定の種類",
-		"observe": {
-			"label": "観測",
-			"intro": "重なっている順に、図盤・レテ・ルール、そして裏面のアリダードを動かします。"
-		},
-		"scales": {
-			"label": "目盛と線",
-			"intro": "各部に刻む線と目盛を選びます。"
-		},
-		"output": { "label": "出力" }
+		"observe": "観測",
+		"scales": "目盛と線",
+		"output": "出力"
 	},
 	"sections": {
-		"observe": {
-			"plate": {
-				"title": "図盤",
-				"sub": "観測地の緯度ごとに1枚作り、差し替えて使う"
-			},
-			"rete": { "title": "レテ", "sub": "回して、ある時刻の空を図盤に重ねる" },
-			"rule": { "title": "ルール", "sub": "太陽に当てて、縁で時刻を読む" },
-			"alidade": {
-				"title": "アリダード（裏面）",
-				"sub": "天体を見通して高度を測る"
-			}
+		"mater": {
+			"title": "母盤",
+			"sub": "図盤とレテを収める本体。表の縁と裏面に目盛を刻む"
 		},
-		"scales": {
-			"plate": { "title": "図盤", "sub": "観測地の空の座標" },
-			"rete": { "title": "レテ", "sub": "回転する星図" },
-			"limb": { "title": "縁と吊り環", "sub": "時刻と角度の目盛" },
-			"back": { "title": "裏面", "sub": "高度・暦・測量の目盛" },
-			"constants": {
-				"title": "天文定数",
-				"sub": "日時の年を元期として計算する"
-			}
+		"plate": {
+			"title": "図盤",
+			"sub": "観測地の空の座標を刻んだ板。緯度ごとに差し替える"
 		},
-		"output": {
-			"display": { "title": "表示" },
-			"export": { "title": "保存" }
+		"rete": {
+			"title": "レテ",
+			"sub": "回る星図。ある時刻の空を図盤に重ねる"
+		},
+		"rule": {
+			"title": "ルール",
+			"sub": "太陽に当てて、縁で時刻を読む"
+		},
+		"alidade": {
+			"title": "アリダード",
+			"sub": "裏面で天体を見通し、高度を測る"
+		},
+		"constants": {
+			"title": "天文定数",
+			"sub": "日時の年を元期として計算する"
+		},
+		"display": {
+			"title": "表示"
+		},
+		"export": {
+			"title": "保存"
 		}
 	},
 	"units": {
@@ -76,28 +74,37 @@
 		"mm": "mm"
 	},
 	"presets": {
-		"honolulu": "ホノルル",
-		"newyork": "ニューヨーク",
-		"saopaulo": "サンパウロ",
-		"reykjavik": "レイキャビク",
-		"london": "ロンドン",
-		"capetown": "ケープタウン",
-		"cairo": "カイロ",
-		"baghdad": "バグダッド",
-		"delhi": "デリー",
-		"singapore": "シンガポール",
-		"tokyo": "東京",
-		"sydney": "シドニー"
+		"maunakea": "マウナケア",
+		"palomar": "パロマー山",
+		"paranal": "パラナル",
+		"lapalma": "ラ・パルマ",
+		"greenwich": "グリニッジ",
+		"paris": "パリ",
+		"sutherland": "サザーランド",
+		"pulkovo": "プルコヴォ",
+		"samarkand": "サマルカンド",
+		"purplemountain": "紫金山",
+		"mitaka": "三鷹",
+		"parkes": "パークス"
 	},
 	"controls": {
-		"preset": { "label": "都市から選ぶ" },
-		"lat": { "label": "緯度", "prefix": "北緯" },
+		"preset": {
+			"label": "天文台から選ぶ"
+		},
+		"lat": {
+			"label": "緯度",
+			"prefix": "北緯"
+		},
 		"lon": {
 			"label": "経度",
 			"hint": "同じ時刻でも、経度が違えば空の向きがずれます。"
 		},
-		"dt": { "label": "日時" },
-		"linkTime": { "label": "日時から回す" },
+		"dt": {
+			"label": "日時"
+		},
+		"linkTime": {
+			"label": "日時から回す"
+		},
 		"lst": {
 			"label": "回転（恒星時）",
 			"hint": "図をドラッグしても回せます。"
@@ -106,12 +113,19 @@
 			"label": "太陽を黄道上に表示する",
 			"note": "日付で決まる位置"
 		},
-		"ruleSun": { "label": "太陽に合わせる" },
-		"almStep": { "label": "高度線の間隔", "note": "天体の高さ" },
+		"ruleSun": {
+			"label": "太陽に合わせる"
+		},
+		"almStep": {
+			"label": "高度線の間隔",
+			"note": "天体の高さ"
+		},
 		"aziStep": {
 			"label": "方位線の間隔",
 			"note": "方角",
-			"options": { "0": "なし" }
+			"options": {
+				"0": "なし"
+			}
 		},
 		"twilight": {
 			"label": "薄明線",
@@ -123,35 +137,69 @@
 				"18": "−18°",
 				"all": "すべて"
 			},
-			"captions": { "6": "市民薄明", "12": "航海薄明", "18": "天文薄明" }
+			"captions": {
+				"6": "市民薄明",
+				"12": "航海薄明",
+				"18": "天文薄明"
+			}
 		},
-		"unequal": { "label": "不定時法の時刻線", "note": "昼を12等分した時刻" },
-		"tropics": { "label": "回帰線と赤道", "note": "夏至・冬至・春秋分の太陽" },
-		"plateLabels": { "label": "図盤の文字" },
-		"rete": { "label": "表面に重ねる" },
+		"unequal": {
+			"label": "不定時法の時刻線",
+			"note": "昼を12等分した時刻"
+		},
+		"tropics": {
+			"label": "回帰線と赤道",
+			"note": "夏至・冬至・春秋分の太陽"
+		},
+		"plateLabels": {
+			"label": "図盤の文字"
+		},
+		"rete": {
+			"label": "表面に重ねる"
+		},
 		"reteStyle": {
 			"label": "レテの表示方法",
 			"hint": "切り抜きにすると、レテの下にある図盤の線を隠します。",
-			"options": { "cut": "切り抜き", "line": "輪郭線" }
+			"options": {
+				"cut": "切り抜き",
+				"line": "輪郭線"
+			}
 		},
-		"magLimit": { "label": "載せる恒星" },
-		"starNames": { "label": "恒星名" },
+		"magLimit": {
+			"label": "載せる恒星"
+		},
+		"starNames": {
+			"label": "恒星名"
+		},
 		"starUpright": {
 			"label": "恒星名を水平に保つ",
 			"note": "外すとレテと回る"
 		},
 		"zodiacStyle": {
 			"label": "黄道十二宮の書き方",
-			"options": { "name": "名前", "symbol": "記号" }
+			"options": {
+				"name": "名前",
+				"symbol": "記号"
+			}
 		},
 		"eclTick": {
 			"label": "黄道の目盛",
 			"note": "太陽の位置",
-			"options": { "1": "1°", "2": "2°", "5": "5°" }
+			"options": {
+				"1": "1°",
+				"2": "2°",
+				"5": "5°"
+			}
 		},
-		"bars": { "label": "十字の補強バー" },
-		"rule": { "label": "表面に重ねる" },
-		"ruleAngle": { "label": "角度" },
+		"bars": {
+			"label": "十字の補強バー"
+		},
+		"rule": {
+			"label": "表面に重ねる"
+		},
+		"ruleAngle": {
+			"label": "角度"
+		},
 		"hourStyle": {
 			"label": "時刻目盛",
 			"note": "ルールで時刻を読む",
@@ -174,28 +222,61 @@
 		},
 		"degStyle": {
 			"label": "角度目盛",
-			"hint": "0–360°は上から、90°×4は水平から数えます。",
-			"note": "回転を度で読む",
 			"options": {
 				"360": "0–360°",
 				"quad": "90°×4",
 				"none": "なし"
 			}
 		},
-		"throne": { "label": "吊り環（クルシ）", "note": "吊るして鉛直に保つ" },
-		"altScale": { "label": "高度目盛", "note": "アリダードで高度を読む" },
-		"zodiacRing": { "label": "黄道十二宮の目盛" },
-		"calendar": { "label": "暦の目盛", "note": "日付から太陽の位置" },
-		"sineQ": { "label": "正弦四分儀", "note": "三角関数の計算" },
-		"hourArcs": { "label": "不定時法の時刻弧", "note": "太陽高度から時刻" },
-		"shadow": { "label": "影の方形", "note": "建物の高さを測る" },
-		"alidade": { "label": "裏面に描く" },
-		"alidadeAngle": { "label": "高度角" },
-		"precess": { "label": "恒星の位置に歳差を反映する" },
-		"autoEps": { "label": "黄道傾斜角を日時の年から計算する" },
-		"eps": { "label": "黄道傾斜角" },
-		"limitAuto": { "label": "外周を南回帰線にする" },
-		"limitDec": { "label": "外周の赤緯", "note": "これより南の星は載らない" },
+		"throne": {
+			"label": "吊り環（クルシ）",
+			"note": "吊るして鉛直に保つ"
+		},
+		"altScale": {
+			"label": "高度目盛",
+			"note": "アリダードで高度を読む"
+		},
+		"zodiacRing": {
+			"label": "黄道十二宮の目盛"
+		},
+		"calendar": {
+			"label": "暦の目盛",
+			"note": "日付から太陽の位置"
+		},
+		"sineQ": {
+			"label": "正弦四分儀",
+			"note": "三角関数の計算"
+		},
+		"hourArcs": {
+			"label": "不定時法の時刻弧",
+			"note": "太陽高度から時刻"
+		},
+		"shadow": {
+			"label": "影の方形",
+			"note": "建物の高さを測る"
+		},
+		"alidade": {
+			"label": "裏面に描く"
+		},
+		"alidadeAngle": {
+			"label": "高度角"
+		},
+		"precess": {
+			"label": "恒星の位置に歳差を反映する"
+		},
+		"autoEps": {
+			"label": "黄道傾斜角を日時の年から計算する"
+		},
+		"eps": {
+			"label": "黄道傾斜角"
+		},
+		"limitAuto": {
+			"label": "外周を南回帰線にする"
+		},
+		"limitDec": {
+			"label": "外周の赤緯",
+			"note": "これより南の星は載らない"
+		},
 		"chartLang": {
 			"label": "図の文字",
 			"options": {
@@ -206,9 +287,14 @@
 		},
 		"font": {
 			"label": "書体",
-			"options": { "serif": "明朝", "sans": "ゴシック" }
+			"options": {
+				"serif": "明朝",
+				"sans": "ゴシック"
+			}
 		},
-		"lw": { "label": "線の太さ" },
+		"lw": {
+			"label": "線の太さ"
+		},
 		"drag": {
 			"label": "ドラッグで回すもの",
 			"options": {
@@ -229,7 +315,7 @@
 		"reset": "初期化"
 	},
 	"messages": {
-		"saveNote": "SVGは出力する外径どおりの実寸（mm）で、PNGは300dpiで保存されます。印刷するときは倍率を100%にしてください。どの面も同じ縮尺で出力されます。レテを図盤から外した状態では、図盤とレテを別々のファイルに保存するので、切り抜いて重ねられます。",
+		"saveNote": "レテを外した状態では、図盤とレテを別々のファイルに保存します。",
 		"pngWorking": "作成中…",
 		"pngFailed": "PNGを作れませんでした。SVGで保存してください。"
 	}

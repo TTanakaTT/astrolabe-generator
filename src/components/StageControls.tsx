@@ -11,35 +11,32 @@ interface Props {
 }
 
 /**
- * A plate seen edge-on with an arrow turning it over. The icon mirrors itself
- * when the face changes, passing through edge-on as it does.
+ * Two arrows going round, as for turning something over: Lucide's
+ * "refresh-cw" (ISC licence, lucide.dev). It mirrors itself when the face
+ * changes, so the arrows turn the other way to go back.
  */
 function FlipIcon() {
 	return (
 		<svg viewBox="0 0 24 24" aria-hidden="true" className="icon">
-			<ellipse cx="12" cy="11.5" rx="4.5" ry="9" />
-			<path d="M12 2.5v18" className="thin" />
-			<path d="M3.3 11A10 4 0 1 0 22 13" />
-			<path d="M19.9 15.1l2.1-2.1 2.1 2.1" />
+			<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+			<path d="M21 3v5h-5" />
+			<path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+			<path d="M8 16H3v5" />
 		</svg>
 	);
 }
 
 /**
- * A disc split in two, with arrows saying what the button does: pointing
- * apart while the halves are together, towards each other once they are apart.
+ * Two discs with arrows saying what the button does: pointing apart while
+ * the discs overlap, towards each other once they are apart.
  */
 function SeparateIcon() {
 	return (
 		<svg viewBox="0 0 24 24" aria-hidden="true" className="icon">
-			<path className="sep-left" d="M11 7.5a6 6 0 0 0 0 12z" />
-			<path className="sep-right" d="M13 7.5a6 6 0 0 1 0 12z" />
-			<g className="sep-arrow sep-arrow-left">
-				<path d="M10 3.5H4.5M6.5 1.5l-2 2 2 2" />
-			</g>
-			<g className="sep-arrow sep-arrow-right">
-				<path d="M14 3.5h5.5M17.5 1.5l2 2-2 2" />
-			</g>
+			<circle className="sep-left" cx="9" cy="14.5" r="5" />
+			<circle className="sep-right" cx="15" cy="14.5" r="5" />
+			<path className="sep-arrow" d="M10 3.5H4.5M6.5 1.5l-2 2 2 2" />
+			<path className="sep-arrow" d="M14 3.5h5.5M17.5 1.5l2 2-2 2" />
 		</svg>
 	);
 }

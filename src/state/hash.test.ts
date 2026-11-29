@@ -9,7 +9,7 @@ const sample: AstrolabeState = {
 	followNow: false,
 	lat: -33.87,
 	lon: 151.21,
-	preset: "sydney",
+	preset: "parkes",
 	twilight: "all",
 	bars: false,
 	linkTime: false,

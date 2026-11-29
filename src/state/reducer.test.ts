@@ -13,10 +13,10 @@ describe("reducer", () => {
 	it("fills in latitude and longitude from a preset city", () => {
 		const st = reducer(
 			{ ...base, preset: "" },
-			{ type: "set", key: "preset", value: "london" },
+			{ type: "set", key: "preset", value: "greenwich" },
 		);
-		expect(st.lat).toBeCloseTo(51.5, 0);
-		expect(st.lon).toBeCloseTo(-0.1, 0);
+		expect(st.lat).toBeCloseTo(51.48, 2);
+		expect(st.lon).toBe(0);
 	});
 
 	it("clears the preset when the latitude is edited", () => {

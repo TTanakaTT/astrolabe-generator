@@ -30,51 +30,40 @@
 	},
 	"tabs": {
 		"label": "Settings",
-		"observe": {
-			"label": "Observe",
-			"intro": "Set the parts in the order they are stacked: plate, rete, rule, then the alidade on the back."
-		},
-		"scales": {
-			"label": "Scales",
-			"intro": "Choose the lines and scales drawn on each part."
-		},
-		"output": { "label": "Output" }
+		"observe": "Observe",
+		"scales": "Scales",
+		"output": "Output"
 	},
 	"sections": {
-		"observe": {
-			"plate": {
-				"title": "Plate",
-				"sub": "One per latitude, swapped to suit the place"
-			},
-			"rete": {
-				"title": "Rete",
-				"sub": "Turn it to lay the sky of a given moment over the plate"
-			},
-			"rule": {
-				"title": "Rule",
-				"sub": "Lay it across the Sun to read the time on the limb"
-			},
-			"alidade": {
-				"title": "Alidade (back)",
-				"sub": "Sight a body to measure its altitude"
-			}
+		"mater": {
+			"title": "Mater",
+			"sub": "The body that holds the plate and rete, with scales on its rim and back"
 		},
-		"scales": {
-			"plate": { "title": "Plate", "sub": "The sky's grid for your latitude" },
-			"rete": { "title": "Rete", "sub": "The rotating star map" },
-			"limb": { "title": "Limb & throne", "sub": "Hour and degree scales" },
-			"back": {
-				"title": "Back",
-				"sub": "Altitude, calendar and surveying scales"
-			},
-			"constants": {
-				"title": "Astronomical constants",
-				"sub": "Worked out for the year of the date"
-			}
+		"plate": {
+			"title": "Plate",
+			"sub": "The sky's grid for one latitude, swapped to suit the place"
 		},
-		"output": {
-			"display": { "title": "Display" },
-			"export": { "title": "Save" }
+		"rete": {
+			"title": "Rete",
+			"sub": "A turning star map that lays the sky of a moment over the plate"
+		},
+		"rule": {
+			"title": "Rule",
+			"sub": "Lay it across the Sun to read the time on the limb"
+		},
+		"alidade": {
+			"title": "Alidade",
+			"sub": "Sight a body through it on the back to measure its altitude"
+		},
+		"constants": {
+			"title": "Astronomical constants",
+			"sub": "Worked out for the year of the date"
+		},
+		"display": {
+			"title": "Display"
+		},
+		"export": {
+			"title": "Save"
 		}
 	},
 	"units": {
@@ -85,28 +74,37 @@
 		"mm": "mm"
 	},
 	"presets": {
-		"honolulu": "Honolulu",
-		"newyork": "New York",
-		"saopaulo": "São Paulo",
-		"reykjavik": "Reykjavík",
-		"london": "London",
-		"capetown": "Cape Town",
-		"cairo": "Cairo",
-		"baghdad": "Baghdad",
-		"delhi": "Delhi",
-		"singapore": "Singapore",
-		"tokyo": "Tokyo",
-		"sydney": "Sydney"
+		"maunakea": "Mauna Kea",
+		"palomar": "Palomar",
+		"paranal": "Paranal",
+		"lapalma": "La Palma",
+		"greenwich": "Greenwich",
+		"paris": "Paris",
+		"sutherland": "Sutherland",
+		"pulkovo": "Pulkovo",
+		"samarkand": "Samarkand",
+		"purplemountain": "Purple Mountain",
+		"mitaka": "Mitaka",
+		"parkes": "Parkes"
 	},
 	"controls": {
-		"preset": { "label": "City" },
-		"lat": { "label": "Latitude", "prefix": "N" },
+		"preset": {
+			"label": "Observatory"
+		},
+		"lat": {
+			"label": "Latitude",
+			"prefix": "N"
+		},
 		"lon": {
 			"label": "Longitude",
 			"hint": "At the same clock time, the sky's orientation shifts with longitude."
 		},
-		"dt": { "label": "Date & time" },
-		"linkTime": { "label": "Turn to the date and time" },
+		"dt": {
+			"label": "Date & time"
+		},
+		"linkTime": {
+			"label": "Turn to the date and time"
+		},
 		"lst": {
 			"label": "Turn (sidereal time)",
 			"hint": "You can also drag the drawing."
@@ -115,12 +113,19 @@
 			"label": "Show the Sun on the ecliptic",
 			"note": "its place on that date"
 		},
-		"ruleSun": { "label": "Follow the Sun" },
-		"almStep": { "label": "Altitude lines", "note": "height of a body" },
+		"ruleSun": {
+			"label": "Follow the Sun"
+		},
+		"almStep": {
+			"label": "Altitude lines",
+			"note": "height of a body"
+		},
 		"aziStep": {
 			"label": "Azimuth lines",
 			"note": "direction",
-			"options": { "0": "Off" }
+			"options": {
+				"0": "Off"
+			}
 		},
 		"twilight": {
 			"label": "Twilight line",
@@ -132,15 +137,26 @@
 				"18": "−18°",
 				"all": "All"
 			},
-			"captions": { "6": "Civil", "12": "Nautical", "18": "Astro." }
+			"captions": {
+				"6": "Civil",
+				"12": "Nautical",
+				"18": "Astro."
+			}
 		},
-		"unequal": { "label": "Unequal hour lines", "note": "daylight in twelve" },
+		"unequal": {
+			"label": "Unequal hour lines",
+			"note": "daylight in twelve"
+		},
 		"tropics": {
 			"label": "Tropics and equator",
 			"note": "the Sun at solstices and equinoxes"
 		},
-		"plateLabels": { "label": "Plate labels" },
-		"rete": { "label": "Overlay on the front" },
+		"plateLabels": {
+			"label": "Plate labels"
+		},
+		"rete": {
+			"label": "Overlay on the front"
+		},
 		"reteStyle": {
 			"label": "Rete display",
 			"hint": "A cut-out rete hides the plate lines beneath it.",
@@ -149,24 +165,41 @@
 				"line": "Outline"
 			}
 		},
-		"magLimit": { "label": "Stars down to" },
-		"starNames": { "label": "Star names" },
+		"magLimit": {
+			"label": "Stars down to"
+		},
+		"starNames": {
+			"label": "Star names"
+		},
 		"starUpright": {
 			"label": "Keep names upright",
 			"note": "off: they turn with the rete"
 		},
 		"zodiacStyle": {
 			"label": "Zodiac signs",
-			"options": { "name": "Names", "symbol": "Symbols" }
+			"options": {
+				"name": "Names",
+				"symbol": "Symbols"
+			}
 		},
 		"eclTick": {
 			"label": "Ecliptic ticks",
 			"note": "the Sun's place",
-			"options": { "1": "1°", "2": "2°", "5": "5°" }
+			"options": {
+				"1": "1°",
+				"2": "2°",
+				"5": "5°"
+			}
 		},
-		"bars": { "label": "Cross bars" },
-		"rule": { "label": "Overlay on the front" },
-		"ruleAngle": { "label": "Angle" },
+		"bars": {
+			"label": "Cross bars"
+		},
+		"rule": {
+			"label": "Overlay on the front"
+		},
+		"ruleAngle": {
+			"label": "Angle"
+		},
 		"hourStyle": {
 			"label": "Hour scale",
 			"note": "time under the rule",
@@ -189,8 +222,6 @@
 		},
 		"degStyle": {
 			"label": "Degree scale",
-			"hint": "0–360° counts from the top; 4 × 90° counts from the horizontal.",
-			"note": "turn in degrees",
 			"options": {
 				"360": "0–360°",
 				"quad": "4 × 90°",
@@ -205,23 +236,43 @@
 			"label": "Altitude scale",
 			"note": "altitude under the alidade"
 		},
-		"zodiacRing": { "label": "Zodiac scale" },
+		"zodiacRing": {
+			"label": "Zodiac scale"
+		},
 		"calendar": {
 			"label": "Calendar scale",
 			"note": "the Sun's place from the date"
 		},
-		"sineQ": { "label": "Sine quadrant", "note": "trigonometric reckoning" },
+		"sineQ": {
+			"label": "Sine quadrant",
+			"note": "trigonometric reckoning"
+		},
 		"hourArcs": {
 			"label": "Unequal hour arcs",
 			"note": "hour from the Sun's altitude"
 		},
-		"shadow": { "label": "Shadow square", "note": "heights of buildings" },
-		"alidade": { "label": "Draw on the back" },
-		"alidadeAngle": { "label": "Altitude" },
-		"precess": { "label": "Apply precession to star positions" },
-		"autoEps": { "label": "Compute obliquity from the year" },
-		"eps": { "label": "Obliquity of the ecliptic" },
-		"limitAuto": { "label": "Edge at the Tropic of Capricorn" },
+		"shadow": {
+			"label": "Shadow square",
+			"note": "heights of buildings"
+		},
+		"alidade": {
+			"label": "Draw on the back"
+		},
+		"alidadeAngle": {
+			"label": "Altitude"
+		},
+		"precess": {
+			"label": "Apply precession to star positions"
+		},
+		"autoEps": {
+			"label": "Compute obliquity from the year"
+		},
+		"eps": {
+			"label": "Obliquity of the ecliptic"
+		},
+		"limitAuto": {
+			"label": "Edge at the Tropic of Capricorn"
+		},
 		"limitDec": {
 			"label": "Edge declination",
 			"note": "stars further south are left out"
@@ -236,9 +287,14 @@
 		},
 		"font": {
 			"label": "Typeface",
-			"options": { "serif": "Serif", "sans": "Sans" }
+			"options": {
+				"serif": "Serif",
+				"sans": "Sans"
+			}
 		},
-		"lw": { "label": "Line weight" },
+		"lw": {
+			"label": "Line weight"
+		},
 		"drag": {
 			"label": "Dragging turns",
 			"options": {
@@ -259,7 +315,7 @@
 		"reset": "Reset"
 	},
 	"messages": {
-		"saveNote": "SVG is saved at the output diameter in millimetres, and PNG at 300 dpi; print at 100% scale. All faces share the same scale. With the rete taken off the plate, the plate and the rete are saved as separate files, so you can cut them out and stack them.",
+		"saveNote": "With the rete taken off, the plate and the rete are saved as separate files.",
 		"pngWorking": "Working…",
 		"pngFailed": "Could not create the PNG. Please save as SVG instead."
 	}

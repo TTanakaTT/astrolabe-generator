@@ -5,15 +5,17 @@ import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
  * Declarative description of the control panel.
  *
  * The panel has three tabs. "Observe" holds what you turn and set on the
- * instrument, part by part in the order they are stacked (plate, rete, rule,
- * then the alidade on the back). "Scales" chooses the lines and scales drawn
- * on each part. "Output" covers how the drawing is shown and saving it.
+ * instrument, and "Scales" the lines and scales drawn on it; both are divided
+ * by part, in the order the parts are stacked (mater, plate, rete, rule, then
+ * the alidade on the back). The astronomical constants come last on "Scales".
+ * "Output" covers how the drawing is shown and saving it.
  *
  * Labels come from the locale files: `controls.<key>.label`,
  * `controls.<key>.hint`, `controls.<key>.note`, `controls.<key>.prefix`,
  * `controls.<key>.options.<value>` and `controls.<key>.captions.<value>`; tab
- * texts from `tabs.<tab>.label` and `tabs.<tab>.intro`; section texts from
- * `sections.<tab>.<id>.title` and `sections.<tab>.<id>.sub`.
+ * names from `tabs.<tab>`; section texts from `sections.<id>.title` and
+ * `sections.<id>.sub`. A section is named after its part, so a part shown on
+ * two tabs reads the same on both.
  */
 
 export type UnitKey = "deg" | "hours" | "mag" | "times" | "mm";
@@ -105,7 +107,7 @@ export type PanelItem = Field | ActionsItem | NoteItem;
 
 export interface PanelSection {
 	id: string;
-	/** Show a one-line subtitle (`sections.<tab>.<id>.sub`) under the title. */
+	/** Show a one-line subtitle (`sections.<id>.sub`) under the title. */
 	sub?: boolean;
 	items: readonly PanelItem[];
 }
@@ -114,8 +116,6 @@ export type TabId = "observe" | "scales" | "output";
 
 export interface PanelTab {
 	id: TabId;
-	/** Show a one-line introduction (`tabs.<id>.intro`) at the top. */
-	intro?: boolean;
 	/** Compact layout for long lists of scales. */
 	compact?: boolean;
 	sections: readonly PanelSection[];
@@ -124,7 +124,6 @@ export interface PanelTab {
 export const PANEL: readonly PanelTab[] = [
 	{
 		id: "observe",
-		intro: true,
 		sections: [
 			{
 				id: "plate",
@@ -220,9 +219,37 @@ export const PANEL: readonly PanelTab[] = [
 	},
 	{
 		id: "scales",
-		intro: true,
 		compact: true,
 		sections: [
+			{
+				id: "mater",
+				sub: true,
+				items: [
+					{
+						type: "choice",
+						key: "hourStyle",
+						options: ["roman", "0-23", "24", "none"],
+						note: true,
+					},
+					{
+						type: "choice",
+						key: "hourDiv",
+						options: [1, 2, 4, 6, 12],
+					},
+					{
+						type: "choice",
+						key: "degStyle",
+						options: ["360", "quad", "none"],
+					},
+					{ type: "check", key: "throne", note: true },
+					{ type: "check", key: "altScale", note: true },
+					{ type: "check", key: "calendar", note: true },
+					{ type: "check", key: "zodiacRing" },
+					{ type: "check", key: "hourArcs", note: true },
+					{ type: "check", key: "shadow", note: true },
+					{ type: "check", key: "sineQ", note: true },
+				],
+			},
 			{
 				id: "plate",
 				sub: true,
@@ -294,43 +321,6 @@ export const PANEL: readonly PanelTab[] = [
 						note: true,
 					},
 					{ type: "check", key: "bars" },
-				],
-			},
-			{
-				id: "limb",
-				sub: true,
-				items: [
-					{
-						type: "choice",
-						key: "hourStyle",
-						options: ["roman", "0-23", "24", "none"],
-						note: true,
-					},
-					{
-						type: "choice",
-						key: "hourDiv",
-						options: [1, 2, 4, 6, 12],
-					},
-					{
-						type: "choice",
-						key: "degStyle",
-						options: ["360", "quad", "none"],
-						note: true,
-						hint: true,
-					},
-					{ type: "check", key: "throne", note: true },
-				],
-			},
-			{
-				id: "back",
-				sub: true,
-				items: [
-					{ type: "check", key: "altScale", note: true },
-					{ type: "check", key: "calendar", note: true },
-					{ type: "check", key: "zodiacRing" },
-					{ type: "check", key: "hourArcs", note: true },
-					{ type: "check", key: "shadow", note: true },
-					{ type: "check", key: "sineQ", note: true },
 				],
 			},
 			{

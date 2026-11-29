@@ -150,7 +150,6 @@ input {
 	top: var(--bar-h);
 	overflow-x: hidden;
 	overflow-y: auto;
-	scrollbar-gutter: stable;
 	padding: 20px 22px 64px;
 }
 .lang-switch {
@@ -228,10 +227,9 @@ input {
 }
 
 /*
- * Changing pages: the front plate is pulled out towards the viewer and off
- * the screen, uncovering the next plate, which rises from the shade behind.
- * The plate goes round to the back of the stack, and its tab comes up again
- * from behind the edge, among the tabs at the back.
+ * Changing pages slides them sideways, in the order of the tabs: the page on
+ * show slides out away from the chosen tab, and the chosen page follows in
+ * from its side.
  */
 .pages {
 	display: grid;
@@ -241,89 +239,32 @@ input {
 	min-width: 0;
 }
 .page.leave {
-	z-index: 1;
-	background: var(--paper);
-	transform-origin: 50% 0;
 	pointer-events: none;
-	animation: page-leave 0.3s cubic-bezier(0.55, 0, 0.85, 0.35) forwards;
+	animation: page-leave 0.18s cubic-bezier(0.55, 0, 1, 0.45) both;
 }
-.page.rise {
-	transform-origin: 50% 0;
-	animation: page-rise 0.3s cubic-bezier(0.2, 0, 0.3, 1);
+.page.enter {
+	animation: page-enter 0.26s cubic-bezier(0, 0.55, 0.45, 1) 0.12s both;
+}
+.page.prev {
+	--slide: -1;
 }
 @keyframes page-leave {
 	to {
-		transform: perspective(900px) translate3d(0, 40px, 240px);
+		transform: translateX(calc(var(--slide, 1) * -32%));
 		opacity: 0;
 	}
 }
-@keyframes page-rise {
+@keyframes page-enter {
 	from {
-		transform: scale(0.97);
-		filter: brightness(0.82);
-	}
-}
-/* The tab leaves with its plate, then rises from behind the edge. */
-.ptab.cycle {
-	animation: tab-cycle 0.66s linear;
-}
-.ptab.cycle::before {
-	animation: tab-cycle-face 0.66s step-end;
-}
-@keyframes tab-cycle {
-	0% {
-		z-index: 2;
-		height: 36px;
-		color: var(--ink);
-		transform: none;
-		opacity: 1;
-		clip-path: inset(-20px);
-		animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.35);
-	}
-	45% {
-		z-index: 2;
-		height: 36px;
-		color: var(--ink);
-		transform: perspective(300px) translate3d(0, 24px, 60px);
+		transform: translateX(calc(var(--slide, 1) * 32%));
 		opacity: 0;
-		clip-path: inset(-20px);
 	}
-	45.1% {
-		z-index: 0;
-		height: 29px;
-		color: var(--graphite);
-		transform: translateY(100%);
-		opacity: 1;
-		clip-path: inset(-20px -20px 100% -20px);
-		animation-timing-function: cubic-bezier(0.2, 0, 0.3, 1);
-	}
-	100% {
-		z-index: 0;
-		height: 29px;
-		color: var(--graphite);
-		transform: none;
-		opacity: 1;
-		clip-path: inset(-20px -20px 0 -20px);
-	}
-}
-@keyframes tab-cycle-face {
-	0% {
-		border-bottom-color: transparent;
-		background: linear-gradient(#fff, var(--paper));
-	}
-	45% {
-		border-bottom-color: var(--ink);
-		background: linear-gradient(#efefec, #cdcdc8);
-	}
-}
-.ptab-intro {
-	margin: 0 0 14px;
-	font-size: 12.5px;
-	line-height: 1.7;
-	color: var(--graphite);
 }
 .psec {
 	border-top: 1px solid var(--ink);
+}
+.psec:first-child {
+	border-top: 0;
 }
 .psec:last-child {
 	border-bottom: 1px solid var(--ink);
@@ -373,6 +314,10 @@ input[type="datetime-local"] {
 	font-size: 14px;
 	width: 100%;
 	min-width: 0;
+}
+/* Safari centres the date in its field; keep it on the line's start. */
+input[type="datetime-local"]::-webkit-date-and-time-value {
+	text-align: left;
 }
 input[type="number"] {
 	text-align: right;
@@ -598,7 +543,7 @@ input[type="datetime-local"]:focus-visible {
 	white-space: nowrap;
 	color: var(--graphite);
 }
-.chip:focus-within,
+.chip:has(input:focus-visible),
 .lang-switch .key:focus-visible {
 	outline: 2px solid currentColor;
 	outline-offset: -4px;
@@ -775,9 +720,6 @@ input[type="datetime-local"]:focus-visible {
 	stroke-linejoin: round;
 	overflow: visible;
 }
-.icon .thin {
-	stroke-width: 0.8;
-}
 /* Turning the instrument over turns the icon over too. */
 .tool-flip .icon {
 	transition: transform 0.5s var(--ease);
@@ -796,10 +738,10 @@ input[type="datetime-local"]:focus-visible {
 	transform-origin: center;
 }
 .tool-separate[data-apart="true"] .sep-left {
-	transform: translateX(-3px);
+	transform: translateX(-2.5px);
 }
 .tool-separate[data-apart="true"] .sep-right {
-	transform: translateX(3px);
+	transform: translateX(2.5px);
 }
 .tool-separate[data-apart="true"] .sep-arrow {
 	transform: scaleX(-1);
@@ -891,13 +833,6 @@ input[type="datetime-local"]:focus-visible {
 	}
 	.tool-expand {
 		display: grid;
-	}
-	/* The label goes above, leaving the line to the field and its button. */
-	.row.datetime {
-		grid-template-columns: minmax(0, 1fr) auto;
-	}
-	.row.datetime > label {
-		grid-column: 1 / -1;
 	}
 	.readout {
 		padding: 0 12px 8px;
