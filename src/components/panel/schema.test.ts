@@ -87,6 +87,8 @@ describe("control panel schema", () => {
 					expect(t(`controls.${f.key}.hint`), f.key).toBeTypeOf("string");
 				if (f.note)
 					expect(t(`controls.${f.key}.note`), f.key).toBeTypeOf("string");
+				if (f.type === "choice" && f.captions)
+					expect(t(`controls.${f.key}.captions`), f.key).toBeTypeOf("object");
 				if (f.type === "number" && f.prefix)
 					expect(t(`controls.${f.key}.prefix`), f.key).toBeTypeOf("string");
 			}

@@ -121,7 +121,6 @@
 		},
 		"twilight": {
 			"label": "Twilight line",
-			"hint": "Civil, nautical and astronomical twilight: the Sun 6°, 12° and 18° below the horizon.",
 			"note": "dawn and dusk",
 			"options": {
 				"none": "Off",
@@ -129,7 +128,8 @@
 				"12": "−12°",
 				"18": "−18°",
 				"all": "All"
-			}
+			},
+			"captions": { "6": "Civil", "12": "Nautical", "18": "Astro." }
 		},
 		"unequal": { "label": "Unequal hour lines", "note": "daylight in twelve" },
 		"tropics": {

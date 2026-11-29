@@ -107,6 +107,11 @@ export function Control({ field, state, sun, onChange }: Props) {
 					: t(`controls.${key}.options.${v}`, {
 							defaultValue: field.degreeOptions ? `${v}°` : String(v),
 						});
+			const cols = { "--cols": field.columns ?? field.options.length };
+			const caption = (v: string | number) =>
+				field.captions
+					? t(`controls.${key}.captions.${v}`, { defaultValue: "" })
+					: "";
 			return (
 				<div className="row choice">
 					<span className="lab" id={`${id}-label`}>
@@ -114,11 +119,7 @@ export function Control({ field, state, sun, onChange }: Props) {
 					</span>
 					<div
 						className="bank chips"
-						style={
-							{
-								"--cols": field.columns ?? field.options.length,
-							} as CSSProperties
-						}
+						style={cols as CSSProperties}
 						role="radiogroup"
 						aria-labelledby={`${id}-label`}
 					>
@@ -135,12 +136,24 @@ export function Control({ field, state, sun, onChange }: Props) {
 									value={String(v)}
 									checked={v === value}
 									disabled={disabled}
+									aria-describedby={
+										caption(v) ? `${id}-caption-${v}` : undefined
+									}
 									onChange={() => set(v)}
 								/>
 								{optionLabel(v)}
 							</label>
 						))}
 					</div>
+					{field.captions && (
+						<div className="captions" style={cols as CSSProperties}>
+							{field.options.map((v) => (
+								<span key={v} id={`${id}-caption-${v}`}>
+									{caption(v)}
+								</span>
+							))}
+						</div>
+					)}
 					{hint}
 				</div>
 			);

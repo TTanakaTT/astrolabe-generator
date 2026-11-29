@@ -59,6 +59,11 @@ export interface ChoiceField extends FieldBase {
 	type: "choice";
 	options: readonly (string | number)[];
 	columns?: number;
+	/**
+	 * Words printed under some keys (`controls.<key>.captions.<value>`), e.g.
+	 * the names of the twilights.
+	 */
+	captions?: boolean;
 	/** Options without a translation are shown as the value followed by a degree sign. */
 	degreeOptions?: boolean;
 	/** Translation key for an option label, overriding `controls.<key>.options.<value>`. */
@@ -237,7 +242,7 @@ export const PANEL: readonly PanelTab[] = [
 						key: "twilight",
 						options: ["none", "6", "12", "18", "all"],
 						note: true,
-						hint: true,
+						captions: true,
 					},
 					{ type: "check", key: "unequal", note: true },
 					{ type: "check", key: "tropics", note: true },
