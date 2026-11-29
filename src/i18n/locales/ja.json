@@ -30,7 +30,7 @@
 	"tabs": {
 		"label": "設定の種類",
 		"move": {
-			"label": "動かす",
+			"label": "観測",
 			"intro": "重なっている順に、図盤・レテ・ルール、そして裏面のアリダードを動かします。"
 		},
 		"scales": {
@@ -60,7 +60,7 @@
 			"constants": { "title": "天文定数" }
 		},
 		"output": {
-			"text": { "title": "文字と線" },
+			"text": { "title": "表示" },
 			"export": { "title": "保存と印刷" }
 		}
 	},
@@ -73,17 +73,17 @@
 		"year": "年"
 	},
 	"presets": {
-		"tokyo": "東京",
-		"sapporo": "札幌",
-		"osaka": "大阪",
-		"fukuoka": "福岡",
-		"naha": "那覇",
-		"london": "ロンドン",
-		"paris": "パリ",
+		"honolulu": "ホノルル",
 		"newyork": "ニューヨーク",
+		"saopaulo": "サンパウロ",
+		"reykjavik": "レイキャビク",
+		"london": "ロンドン",
+		"capetown": "ケープタウン",
 		"cairo": "カイロ",
 		"baghdad": "バグダッド",
-		"samarkand": "サマルカンド",
+		"delhi": "デリー",
+		"singapore": "シンガポール",
+		"tokyo": "東京",
 		"sydney": "シドニー"
 	},
 	"controls": {
@@ -130,7 +130,7 @@
 		"plateLabels": { "label": "図盤の文字" },
 		"rete": { "label": "表面に重ねる" },
 		"reteStyle": {
-			"label": "描き方",
+			"label": "レテの表示方法",
 			"hint": "切り抜きにすると、レテの下にある図盤の線を隠します。",
 			"options": { "cut": "切り抜き", "line": "輪郭線" }
 		},

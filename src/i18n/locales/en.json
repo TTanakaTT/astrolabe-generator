@@ -30,7 +30,7 @@
 	"tabs": {
 		"label": "Settings",
 		"move": {
-			"label": "Move",
+			"label": "Observe",
 			"intro": "Set the parts in the order they are stacked: plate, rete, rule, then the alidade on the back."
 		},
 		"scales": {
@@ -69,7 +69,7 @@
 			"constants": { "title": "Astronomical constants" }
 		},
 		"output": {
-			"text": { "title": "Text & lines" },
+			"text": { "title": "Display" },
 			"export": { "title": "Save & print" }
 		}
 	},
@@ -82,17 +82,17 @@
 		"year": ""
 	},
 	"presets": {
-		"tokyo": "Tokyo",
-		"sapporo": "Sapporo",
-		"osaka": "Osaka",
-		"fukuoka": "Fukuoka",
-		"naha": "Naha",
-		"london": "London",
-		"paris": "Paris",
+		"honolulu": "Honolulu",
 		"newyork": "New York",
+		"saopaulo": "São Paulo",
+		"reykjavik": "Reykjavík",
+		"london": "London",
+		"capetown": "Cape Town",
 		"cairo": "Cairo",
 		"baghdad": "Baghdad",
-		"samarkand": "Samarkand",
+		"delhi": "Delhi",
+		"singapore": "Singapore",
+		"tokyo": "Tokyo",
 		"sydney": "Sydney"
 	},
 	"controls": {
@@ -142,7 +142,7 @@
 		"plateLabels": { "label": "Plate labels" },
 		"rete": { "label": "Overlay on the front" },
 		"reteStyle": {
-			"label": "Style",
+			"label": "Rete display",
 			"hint": "A cut-out rete hides the plate lines beneath it.",
 			"options": {
 				"cut": "Cut out",

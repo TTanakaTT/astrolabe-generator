@@ -134,7 +134,7 @@ export function Control({ field, state, sun, onChange }: Props) {
 									disabled={disabled}
 									onChange={() => set(v)}
 								/>
-								{optionLabel(v)}
+								<span className="chip-text">{optionLabel(v)}</span>
 							</label>
 						))}
 					</div>

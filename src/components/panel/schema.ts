@@ -4,7 +4,7 @@ import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
 /**
  * Declarative description of the control panel.
  *
- * The panel has three tabs. "Move" holds what you turn and set on the
+ * The panel has three tabs. "Observe" (id `move`) holds what you turn and set on the
  * instrument, part by part in the order they are stacked (plate, rete, rule,
  * then the alidade on the back). "Scales" chooses the lines and scales drawn on
  * each part. "Output" covers text and export.
@@ -122,7 +122,7 @@ export const PANEL: readonly PanelTab[] = [
 						type: "choice",
 						key: "preset",
 						options: PRESETS.map((p) => p.id),
-						columns: 4,
+						columns: 3,
 						optionKey: (v) => `presets.${v}`,
 					},
 					{
@@ -282,12 +282,6 @@ export const PANEL: readonly PanelTab[] = [
 						options: [1, 2, 5],
 						note: true,
 					},
-					{
-						type: "choice",
-						key: "reteStyle",
-						options: ["cut", "line"],
-						hint: true,
-					},
 					{ type: "check", key: "bars" },
 				],
 			},
@@ -379,6 +373,12 @@ export const PANEL: readonly PanelTab[] = [
 						unit: "times",
 						major: 0.5,
 						minor: 0.1,
+					},
+					{
+						type: "choice",
+						key: "reteStyle",
+						options: ["cut", "line"],
+						hint: true,
 					},
 					{ type: "choice", key: "drag", options: ["rete", "rule", "none"] },
 				],

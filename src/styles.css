@@ -493,24 +493,42 @@ input[type="datetime-local"]:focus-visible {
 	grid-template-columns: repeat(4, minmax(0, 1fr));
 	gap: 8px 6px;
 }
+/*
+ * Each key carries a radio mark: an empty ring, filled on the chosen key.
+ * The radio input itself is drawn as the mark.
+ */
 .chip {
-	position: relative;
-	display: block;
-	padding: 4px 2px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	min-width: 0;
+	padding: 4px 4px;
 	font-size: 12px;
 	line-height: 1.4;
-	text-align: center;
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
 	font-variant-numeric: tabular-nums;
 }
 .chip input {
-	position: absolute;
-	inset: 0;
-	opacity: 0;
+	-webkit-appearance: none;
+	appearance: none;
+	flex: none;
+	width: 8px;
+	height: 8px;
 	margin: 0;
+	border: 1px solid currentColor;
+	border-radius: 50%;
+	background: transparent;
 	cursor: pointer;
+}
+.chip input:checked {
+	background: currentColor;
+	box-shadow: 0 0 3px rgba(255, 255, 255, 0.6);
+}
+.chip-text {
+	min-width: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 .chip:focus-within,
 .lang-switch .key:focus-visible {
