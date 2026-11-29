@@ -10,6 +10,7 @@ export function LanguageSwitcher() {
 				<button
 					key={lng}
 					type="button"
+					className="push"
 					lang={lng}
 					aria-pressed={lng === active}
 					onClick={() => void i18n.changeLanguage(lng)}

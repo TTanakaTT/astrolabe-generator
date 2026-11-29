@@ -11,12 +11,12 @@
 		"en": "English",
 		"ja": "日本語"
 	},
-	"views": {
-		"label": "Face to show",
-		"front": "Front",
-		"plate": "Plate & limb",
-		"rete": "Rete",
-		"back": "Back"
+	"stage": {
+		"showBack": "Turn over to the back",
+		"showFront": "Turn over to the front",
+		"separate": "Take the rete off the plate",
+		"fullscreen": "Full screen",
+		"exitFullscreen": "Leave full screen"
 	},
 	"readout": {
 		"lst": "Sidereal time",
@@ -82,7 +82,6 @@
 		"year": ""
 	},
 	"presets": {
-		"none": "Choose a city",
 		"tokyo": "Tokyo",
 		"sapporo": "Sapporo",
 		"osaka": "Osaka",
@@ -265,7 +264,7 @@
 		"reset": "Reset"
 	},
 	"messages": {
-		"printNote": "Print at 100% scale. All faces share the same scale, so you can print the front, rete and back separately and stack them.",
+		"printNote": "Print at 100% scale. All faces share the same scale. With the rete taken off the plate, the plate and the rete are saved and printed separately, so you can cut them out and stack them.",
 		"copied": "Copied",
 		"copyFailed": "Could not copy",
 		"copyManual": "Copy from the address bar",

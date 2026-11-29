@@ -42,11 +42,10 @@ export interface NumberField extends FieldBase {
 	unit?: UnitKey;
 }
 
-export interface SelectField extends FieldBase {
-	type: "select";
+/** One of a few values, shown as a row of buttons. */
+export interface ChoiceField extends FieldBase {
+	type: "choice";
 	options: readonly (string | number)[];
-	/** Values are numbers rather than strings. */
-	numeric?: boolean;
 	/** Options without a translation are shown as the value followed by a degree sign. */
 	degreeOptions?: boolean;
 	/** Translation key for an option label, overriding `controls.<key>.options.<value>`. */
@@ -76,7 +75,7 @@ export interface NoteItem {
 export type Field =
 	| RangeField
 	| NumberField
-	| SelectField
+	| ChoiceField
 	| CheckField
 	| DateTimeField;
 export type PanelItem = Field | ActionsItem | NoteItem;
@@ -109,10 +108,10 @@ export const PANEL: readonly PanelTab[] = [
 				sub: true,
 				items: [
 					{
-						type: "select",
+						type: "choice",
 						key: "preset",
-						options: ["", ...PRESETS.map((p) => p.id)],
-						optionKey: (v) => `presets.${v || "none"}`,
+						options: PRESETS.map((p) => p.id),
+						optionKey: (v) => `presets.${v}`,
 					},
 					{
 						type: "range",
@@ -200,23 +199,21 @@ export const PANEL: readonly PanelTab[] = [
 				sub: true,
 				items: [
 					{
-						type: "select",
+						type: "choice",
 						key: "almStep",
-						numeric: true,
 						degreeOptions: true,
 						options: [1, 2, 3, 5, 6, 10, 15],
 						note: true,
 					},
 					{
-						type: "select",
+						type: "choice",
 						key: "aziStep",
-						numeric: true,
 						degreeOptions: true,
 						options: [0, 5, 10, 15, 30, 45],
 						note: true,
 					},
 					{
-						type: "select",
+						type: "choice",
 						key: "twilight",
 						options: ["none", "6", "12", "18", "all"],
 						note: true,
@@ -257,13 +254,12 @@ export const PANEL: readonly PanelTab[] = [
 						disabled: (s) => !s.starNames,
 					},
 					{
-						type: "select",
+						type: "choice",
 						key: "eclTick",
-						numeric: true,
 						options: [1, 2, 5],
 						note: true,
 					},
-					{ type: "select", key: "reteStyle", options: ["cut", "line"] },
+					{ type: "choice", key: "reteStyle", options: ["cut", "line"] },
 					{ type: "check", key: "bars" },
 				],
 			},
@@ -272,19 +268,18 @@ export const PANEL: readonly PanelTab[] = [
 				sub: true,
 				items: [
 					{
-						type: "select",
+						type: "choice",
 						key: "hourStyle",
 						options: ["roman", "0-23", "24", "none"],
 						note: true,
 					},
 					{
-						type: "select",
+						type: "choice",
 						key: "hourDiv",
-						numeric: true,
 						options: [1, 2, 4, 6, 12],
 					},
 					{
-						type: "select",
+						type: "choice",
 						key: "degStyle",
 						options: ["360", "quad", "none"],
 						note: true,
@@ -338,12 +333,12 @@ export const PANEL: readonly PanelTab[] = [
 				id: "text",
 				items: [
 					{
-						type: "select",
+						type: "choice",
 						key: "chartLang",
 						options: ["auto", "en", "ja", "la"],
 					},
-					{ type: "select", key: "zodiacStyle", options: ["name", "symbol"] },
-					{ type: "select", key: "font", options: ["serif", "sans"] },
+					{ type: "choice", key: "zodiacStyle", options: ["name", "symbol"] },
+					{ type: "choice", key: "font", options: ["serif", "sans"] },
 					{
 						type: "range",
 						key: "lw",
@@ -352,7 +347,7 @@ export const PANEL: readonly PanelTab[] = [
 						step: 0.05,
 						unit: "times",
 					},
-					{ type: "select", key: "drag", options: ["rete", "rule", "none"] },
+					{ type: "choice", key: "drag", options: ["rete", "rule", "none"] },
 				],
 			},
 			{

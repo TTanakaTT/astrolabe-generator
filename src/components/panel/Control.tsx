@@ -92,7 +92,7 @@ export function Control({ field, state, sun, onChange }: Props) {
 					{hint}
 				</div>
 			);
-		case "select": {
+		case "choice": {
 			const optionLabel = (v: string | number) =>
 				field.optionKey
 					? t(field.optionKey(v))
@@ -100,22 +100,34 @@ export function Control({ field, state, sun, onChange }: Props) {
 							defaultValue: field.degreeOptions ? `${v}°` : String(v),
 						});
 			return (
-				<div className="row">
-					<label htmlFor={id}>{label}</label>
-					<select
-						id={id}
-						value={String(value)}
-						disabled={disabled}
-						onChange={(e) =>
-							set(field.numeric ? parseFloat(e.target.value) : e.target.value)
-						}
+				<div className="row choice">
+					<span className="lab" id={`${id}-label`}>
+						{label}
+					</span>
+					<div
+						className="chips"
+						role="radiogroup"
+						aria-labelledby={`${id}-label`}
 					>
 						{field.options.map((v) => (
-							<option key={v} value={String(v)}>
+							<label
+								key={v}
+								className="push chip"
+								data-checked={v === value}
+								data-disabled={disabled}
+							>
+								<input
+									type="radio"
+									name={id}
+									value={String(v)}
+									checked={v === value}
+									disabled={disabled}
+									onChange={() => set(v)}
+								/>
 								{optionLabel(v)}
-							</option>
+							</label>
 						))}
-					</select>
+					</div>
 					{hint}
 				</div>
 			);

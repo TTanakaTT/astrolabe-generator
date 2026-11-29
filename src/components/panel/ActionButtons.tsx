@@ -49,7 +49,7 @@ export function ActionButtons({ item, handlers }: Props) {
 				<button
 					key={id}
 					type="button"
-					className={primary ? "btn primary" : "btn"}
+					className={primary ? "push btn primary" : "push btn"}
 					onClick={() => void run(id, busyKey)}
 				>
 					{t(labels[id] ?? `actions.${id}`)}

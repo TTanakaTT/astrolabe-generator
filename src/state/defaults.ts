@@ -2,6 +2,7 @@ import type { AstrolabeState } from "./types";
 
 export const DEFAULT_STATE: AstrolabeState = {
 	view: "front",
+	separated: false,
 	preset: "tokyo",
 	lat: 35.68,
 	lon: 139.69,

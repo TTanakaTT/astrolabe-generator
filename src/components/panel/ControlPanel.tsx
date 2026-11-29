@@ -121,6 +121,7 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
 							tabRefs.current[x.id] = el;
 						}}
 						type="button"
+						className="push"
 						role="tab"
 						id={`ptab-${x.id}`}
 						tabIndex={x.id === tab.id ? 0 : -1}

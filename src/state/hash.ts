@@ -28,6 +28,17 @@ export function stateToHash(st: AstrolabeState): string {
 /** Keys renamed since earlier versions, so that old links keep working. */
 const LEGACY_KEYS: Record<string, StateKey> = { lang: "chartLang" };
 
+/**
+ * Older versions had separate "plate" and "rete" views; both now open the
+ * front with the rete taken off the plate.
+ */
+function upgradeView(out: Record<string, unknown>): void {
+	if (out.view === "plate" || out.view === "rete") {
+		out.view = "front";
+		out.separated = true;
+	} else if (out.view !== "back") out.view = "front";
+}
+
 export function stateFromHash(hash: string): AstrolabeState {
 	const out: Record<string, unknown> = { ...freshState() };
 	const h = hash.replace(/^#/, "");
@@ -44,6 +55,7 @@ export function stateFromHash(hash: string): AstrolabeState {
 			if (Number.isFinite(x)) out[k] = x;
 		} else out[k] = v;
 	}
+	upgradeView(out);
 	return out as unknown as AstrolabeState;
 }
 

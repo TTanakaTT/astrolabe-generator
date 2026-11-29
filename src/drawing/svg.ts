@@ -74,3 +74,13 @@ export const ringPath = (cx: number, cy: number, r1: number, r2: number) =>
 	circlePath(cx, cy, r1) + circlePath(cx, cy, r2);
 
 export const rotate = (deg: number) => `rotate(${n(deg)})`;
+
+/**
+ * Prefix every id in a piece of SVG markup, and the references to them, so
+ * that a copy can sit in the same HTML document as the original without its
+ * clip paths resolving to the other copy.
+ */
+export const scopeIds = (markup: string, prefix: string) =>
+	markup
+		.replace(/\bid="([^"]+)"/g, `id="${prefix}$1"`)
+		.replace(/url\(#([^)]+)\)/g, `url(#${prefix}$1)`);
