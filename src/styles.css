@@ -20,7 +20,6 @@
 	--well:
 		inset 0 2px 3px rgba(0, 0, 0, 0.16), inset 0 0 0 1px rgba(0, 0, 0, 0.04),
 		0 1px 0 rgba(255, 255, 255, 0.9);
-	--well-bg: #f7f7f4;
 	--ease: cubic-bezier(0.65, 0, 0.35, 1);
 	--bar-h: 48px;
 	--ui:
@@ -123,7 +122,8 @@ select {
 	padding: 20px 22px 64px;
 }
 .lang-switch {
-	display: flex;
+	display: grid;
+	grid-template-columns: repeat(2, 76px);
 	margin: 0;
 	padding: 0;
 	border: 0;
@@ -131,7 +131,7 @@ select {
 	gap: 6px;
 }
 .lang-switch button {
-	padding: 3px 11px;
+	padding: 3px 4px;
 	font-size: 12px;
 }
 
@@ -198,20 +198,21 @@ select {
 	padding-bottom: 14px;
 }
 
-/* Text fields sit in a recessed well. */
+/* Text fields are written on a line, like a form on paper. */
 input[type="number"],
 input[type="datetime-local"] {
-	height: 34px;
-	border: 1px solid var(--ink);
-	border-radius: 10px;
-	background: var(--well-bg);
-	box-shadow: var(--well);
-	padding: 3px 9px;
-	font-size: 13px;
+	height: 30px;
+	border: 0;
+	border-bottom: 1.5px solid var(--ink);
+	border-radius: 0;
+	background: transparent;
+	padding: 2px 2px 1px;
+	font-size: 14px;
 	width: 100%;
 	min-width: 0;
 }
 input[type="number"] {
+	text-align: right;
 	font-variant-numeric: tabular-nums;
 }
 
@@ -289,6 +290,12 @@ button:focus-visible {
 	outline: 2px solid var(--ink);
 	outline-offset: 2px;
 }
+input[type="number"]:focus-visible,
+input[type="datetime-local"]:focus-visible {
+	outline: 0;
+	background: var(--wash);
+	box-shadow: 0 1.5px 0 var(--ink);
+}
 
 .row {
 	display: grid;
@@ -300,7 +307,8 @@ button:focus-visible {
 .row > .lab {
 	font-size: 13px;
 }
-.row.range {
+.row.range,
+.row.number {
 	grid-template-columns: 1fr 104px;
 }
 .row.range input[type="range"] {
@@ -340,18 +348,27 @@ button:focus-visible {
 	grid-template-columns: 1fr;
 	gap: 7px;
 }
-.chips {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 7px 6px;
+/*
+ * Option and action buttons all sit on one four-column grid, so every button
+ * on the panel has the same width.
+ */
+.chips,
+.buttons {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 8px 6px;
 }
 .chip {
 	position: relative;
-	display: inline-block;
-	padding: 4px 12px;
+	display: block;
+	padding: 4px 4px;
 	font-size: 12.5px;
 	line-height: 1.4;
+	text-align: center;
 	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-variant-numeric: tabular-nums;
 }
 .chip input {
 	position: absolute;
@@ -419,14 +436,14 @@ button:focus-visible {
 	margin: -6px 0 0 45px;
 }
 
-.buttons {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 10px 8px;
-}
 .btn {
-	padding: 7px 15px;
-	font-size: 13px;
+	padding: 5px 4px;
+	font-size: 12.5px;
+	line-height: 1.4;
+	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 .btn.primary {
 	background: var(--face-dark);

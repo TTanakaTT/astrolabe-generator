@@ -94,7 +94,7 @@
 		"baghdad": "Baghdad",
 		"samarkand": "Samarkand",
 		"sydney": "Sydney",
-		"equator": "On the equator"
+		"equator": "Equator"
 	},
 	"controls": {
 		"preset": { "label": "City" },
@@ -124,17 +124,18 @@
 		"aziStep": {
 			"label": "Azimuth lines",
 			"note": "direction",
-			"options": { "0": "None" }
+			"options": { "0": "Off" }
 		},
 		"twilight": {
 			"label": "Twilight line",
+			"hint": "Civil, nautical and astronomical twilight: the Sun 6°, 12° and 18° below the horizon.",
 			"note": "dawn and dusk",
 			"options": {
-				"none": "None",
-				"6": "Civil −6°",
-				"12": "Nautical −12°",
-				"18": "Astronomical −18°",
-				"all": "All three"
+				"none": "Off",
+				"6": "−6°",
+				"12": "−12°",
+				"18": "−18°",
+				"all": "All"
 			}
 		},
 		"unequal": { "label": "Unequal hour lines", "note": "daylight in twelve" },
@@ -146,9 +147,10 @@
 		"rete": { "label": "Overlay on the front" },
 		"reteStyle": {
 			"label": "Style",
+			"hint": "A cut-out rete hides the plate lines beneath it.",
 			"options": {
-				"cut": "Cut-out (hides lines below)",
-				"line": "Outline only"
+				"cut": "Cut out",
+				"line": "Outline"
 			}
 		},
 		"magLimit": { "label": "Stars down to" },
@@ -164,7 +166,7 @@
 		"eclTick": {
 			"label": "Ecliptic ticks",
 			"note": "the Sun's place",
-			"options": { "1": "Every 1°", "2": "Every 2°", "5": "Every 5°" }
+			"options": { "1": "1°", "2": "2°", "5": "5°" }
 		},
 		"bars": { "label": "Cross bars" },
 		"rule": { "label": "Overlay on the front" },
@@ -173,16 +175,16 @@
 			"label": "Hour scale",
 			"note": "time under the rule",
 			"options": {
-				"roman": "Roman I–XII twice",
-				"0-23": "0–23 h",
-				"24": "1–24 h",
-				"none": "None"
+				"roman": "I–XII ×2",
+				"0-23": "0–23",
+				"24": "1–24",
+				"none": "Off"
 			}
 		},
 		"hourDiv": {
 			"label": "Hour subdivision",
 			"options": {
-				"1": "None",
+				"1": "Off",
 				"2": "30 min",
 				"4": "15 min",
 				"6": "10 min",
@@ -191,11 +193,12 @@
 		},
 		"degStyle": {
 			"label": "Degree scale",
+			"hint": "0–360° counts from the top; 4 × 90° counts from the horizontal.",
 			"note": "turn in degrees",
 			"options": {
-				"360": "0–360° (0° at top)",
-				"quad": "4 × 90° (0° horizontal)",
-				"none": "None"
+				"360": "0–360°",
+				"quad": "4 × 90°",
+				"none": "Off"
 			}
 		},
 		"throne": {
@@ -231,7 +234,7 @@
 		"chartLang": {
 			"label": "Chart text",
 			"options": {
-				"auto": "Same as interface",
+				"auto": "Auto",
 				"en": "English",
 				"ja": "Japanese",
 				"la": "Latin"
@@ -239,15 +242,15 @@
 		},
 		"font": {
 			"label": "Typeface",
-			"options": { "serif": "Serif", "sans": "Sans-serif" }
+			"options": { "serif": "Serif", "sans": "Sans" }
 		},
 		"lw": { "label": "Line weight" },
 		"drag": {
-			"label": "Dragging the drawing",
+			"label": "Dragging turns",
 			"options": {
-				"rete": "Turns the rete",
-				"rule": "Turns the rule",
-				"none": "Does nothing"
+				"rete": "Rete",
+				"rule": "Rule",
+				"none": "Nothing"
 			}
 		},
 		"diameter": {
@@ -256,7 +259,7 @@
 		}
 	},
 	"actions": {
-		"now": "Use current time",
+		"now": "Now",
 		"svg": "Save SVG",
 		"png": "Save PNG",
 		"print": "Print",
@@ -266,8 +269,8 @@
 	"messages": {
 		"printNote": "Print at 100% scale. All faces share the same scale. With the rete taken off the plate, the plate and the rete are saved and printed separately, so you can cut them out and stack them.",
 		"copied": "Copied",
-		"copyFailed": "Could not copy",
-		"copyManual": "Copy from the address bar",
+		"copyFailed": "Copy failed",
+		"copyManual": "See URL bar",
 		"pngWorking": "Working…",
 		"pngFailed": "Could not create the PNG. Please save as SVG instead."
 	}

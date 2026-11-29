@@ -73,7 +73,7 @@ export function Control({ field, state, sun, onChange }: Props) {
 		}
 		case "number":
 			return (
-				<div className="row">
+				<div className="row number">
 					<label htmlFor={id}>{label}</label>
 					<span className="num">
 						<NumberInput

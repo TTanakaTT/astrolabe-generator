@@ -42,7 +42,7 @@ export interface NumberField extends FieldBase {
 	unit?: UnitKey;
 }
 
-/** One of a few values, shown as a row of buttons. */
+/** One of a few values, shown as buttons on the panel's four-column grid. */
 export interface ChoiceField extends FieldBase {
 	type: "choice";
 	options: readonly (string | number)[];
@@ -217,6 +217,7 @@ export const PANEL: readonly PanelTab[] = [
 						key: "twilight",
 						options: ["none", "6", "12", "18", "all"],
 						note: true,
+						hint: true,
 					},
 					{ type: "check", key: "unequal", note: true },
 					{ type: "check", key: "tropics", note: true },
@@ -259,7 +260,12 @@ export const PANEL: readonly PanelTab[] = [
 						options: [1, 2, 5],
 						note: true,
 					},
-					{ type: "choice", key: "reteStyle", options: ["cut", "line"] },
+					{
+						type: "choice",
+						key: "reteStyle",
+						options: ["cut", "line"],
+						hint: true,
+					},
 					{ type: "check", key: "bars" },
 				],
 			},
@@ -283,6 +289,7 @@ export const PANEL: readonly PanelTab[] = [
 						key: "degStyle",
 						options: ["360", "quad", "none"],
 						note: true,
+						hint: true,
 					},
 					{ type: "check", key: "throne", note: true },
 				],
