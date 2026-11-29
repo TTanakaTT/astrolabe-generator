@@ -274,16 +274,20 @@ input {
 .ptab.back {
 	animation: tab-back 0.34s linear;
 }
+/*
+ * The tab is cut off at the top of the rack's edge line (its bottom 1px), so
+ * the line stays drawn across the tab while it comes up.
+ */
 @keyframes tab-back {
 	0%,
 	25% {
-		transform: translateY(100%);
+		transform: translateY(calc(100% - 1px));
 		clip-path: inset(-12px -12px 100% -12px);
 		animation-timing-function: var(--lift);
 	}
 	100% {
 		transform: none;
-		clip-path: inset(-12px -12px 0 -12px);
+		clip-path: inset(-12px -12px 1px -12px);
 	}
 }
 .psec {
@@ -581,8 +585,7 @@ input[type="datetime-local"]:focus-visible {
 
 /*
  * Check boxes are slide switches. A dot is printed in the slot at the off
- * end, under the knob; switching on slides the knob away and uncovers it,
- * and the slot turns dark.
+ * end, under the knob; switching on slides the knob away and uncovers it.
  */
 .row.check input {
 	-webkit-appearance: none;
@@ -594,10 +597,17 @@ input[type="datetime-local"]:focus-visible {
 	margin: 0;
 	border: 1px solid var(--ink);
 	border-radius: 3px;
-	background: #e4e4e0;
-	box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+	/*
+	 * The slot is dark to the left of the knob and light to the right; the
+	 * boundary sits under the knob's middle and travels with it. The image is
+	 * twice the slot's width, so a position of p puts the boundary at
+	 * (1 − p) of the slot: 25% across when off, 75% when on.
+	 */
+	background:
+		linear-gradient(90deg, #262626 50%, #e4e4e0 50%) 75% 0 / 200% 100% no-repeat;
+	box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
 	cursor: pointer;
-	transition: background-color 0.25s var(--ease);
+	transition: background-position 0.25s var(--ease);
 }
 .row.check input::after {
 	content: "";
@@ -639,8 +649,7 @@ input[type="datetime-local"]:focus-visible {
 	transition: transform 0.25s var(--ease);
 }
 .row.check input:checked {
-	background-color: #262626;
-	box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
+	background-position: 25% 0;
 }
 .row.check input:checked::before {
 	transform: translateX(20px);
