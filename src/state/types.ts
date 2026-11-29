@@ -12,6 +12,8 @@ export interface AstrolabeState {
 	lon: number;
 	// Date, time and rete rotation
 	dt: string;
+	/** Keep the date and time at the present moment. */
+	followNow: boolean;
 	linkTime: boolean;
 	/** Local sidereal time in hours. */
 	lst: number;
@@ -25,7 +27,6 @@ export interface AstrolabeState {
 	tropics: boolean;
 	plateLabels: boolean;
 	// Rete
-	rete: boolean;
 	reteStyle: "cut" | "line";
 	magLimit: number;
 	starNames: boolean;
@@ -36,6 +37,11 @@ export interface AstrolabeState {
 	// Rule
 	rule: boolean;
 	ruleAngle: number;
+	/** Declination scale along the rule. */
+	ruleDec: boolean;
+	ruleShape: "straight" | "crank";
+	/** Pointed at both ends, or at one end only. */
+	ruleEnds: "both" | "one";
 	// Limb and throne
 	hourStyle: "roman" | "0-23" | "24" | "none";
 	hourDiv: number;
@@ -48,10 +54,9 @@ export interface AstrolabeState {
 	sineQ: boolean;
 	hourArcs: boolean;
 	shadow: boolean;
-	alidade: boolean;
 	alidadeAngle: number;
-	// Astronomical constants
-	epoch: number;
+	alidadeShape: "straight" | "crank";
+	// Astronomical constants (the epoch is the year of the date)
 	precess: boolean;
 	autoEps: boolean;
 	eps: number;

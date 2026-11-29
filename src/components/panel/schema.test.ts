@@ -19,13 +19,25 @@ const fields: Field[] = PANEL.flatMap((tab) =>
 );
 
 describe("control panel schema", () => {
-	it("shows every setting exactly once (the face and separation are chosen on the drawing)", () => {
+	// The face and separation are chosen on the drawing, and following the
+	// present moment is set by the date field and its button.
+	it("shows every setting exactly once", () => {
 		const keys = fields.map((f) => f.key);
 		expect(new Set(keys).size).toBe(keys.length);
 		const expected = (Object.keys(DEFAULT_STATE) as StateKey[]).filter(
-			(k) => k !== "view" && k !== "separated",
+			(k) => k !== "view" && k !== "separated" && k !== "followNow",
 		);
 		expect([...keys].sort()).toEqual([...expected].sort());
+	});
+
+	it("gives a part the same subtitle setting on every tab", () => {
+		const sub = new Map<string, boolean>();
+		for (const tab of PANEL)
+			for (const s of tab.sections) {
+				const seen = sub.get(s.id);
+				if (seen !== undefined) expect(Boolean(s.sub), s.id).toBe(seen);
+				sub.set(s.id, Boolean(s.sub));
+			}
 	});
 
 	it("lays every choice out as a full rectangle of keys", () => {
@@ -41,17 +53,11 @@ describe("control panel schema", () => {
 
 		it("has text for every tab and section", () => {
 			for (const tab of PANEL) {
-				expect(t(`tabs.${tab.id}.label`), tab.id).toBeTypeOf("string");
-				if (tab.intro)
-					expect(t(`tabs.${tab.id}.intro`), tab.id).toBeTypeOf("string");
+				expect(t(`tabs.${tab.id}`), tab.id).toBeTypeOf("string");
 				for (const s of tab.sections) {
-					expect(t(`sections.${tab.id}.${s.id}.title`), s.id).toBeTypeOf(
-						"string",
-					);
+					expect(t(`sections.${s.id}.title`), s.id).toBeTypeOf("string");
 					if (s.sub)
-						expect(t(`sections.${tab.id}.${s.id}.sub`), s.id).toBeTypeOf(
-							"string",
-						);
+						expect(t(`sections.${s.id}.sub`), s.id).toBeTypeOf("string");
 				}
 			}
 		});
@@ -61,10 +67,24 @@ describe("control panel schema", () => {
 				"showBack",
 				"showFront",
 				"separate",
+				"join",
 				"fullscreen",
 				"exitFullscreen",
 			])
 				expect(t(`stage.${key}`), key).toBeTypeOf("string");
+		});
+
+		it("has a label for every action button", () => {
+			for (const tab of PANEL)
+				for (const s of tab.sections)
+					for (const item of s.items) {
+						if (item.type !== "actions") continue;
+						for (const { id, busyKey } of item.actions) {
+							expect(t(`actions.${id}`), id).toBeTypeOf("string");
+							if (busyKey) expect(t(busyKey), busyKey).toBeTypeOf("string");
+						}
+					}
+			expect(t("actions.now"), "now").toBeTypeOf("string");
 		});
 
 		it("has a label for every option of a choice", () => {

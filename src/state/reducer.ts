@@ -9,6 +9,7 @@ export type Action =
 	| { type: "rotateRete"; delta: number }
 	| { type: "rotateRule"; delta: number }
 	| { type: "now" }
+	| { type: "tick" }
 	| { type: "reset" };
 
 /** Apply a single field change together with its side effects. */
@@ -26,6 +27,7 @@ function setField(
 		}
 	}
 	if (key === "lat" || key === "lon") next.preset = "";
+	if (key === "dt") next.followNow = false;
 	if (key === "lst") next.linkTime = false;
 	if (key === "ruleAngle") next.ruleSun = false;
 	return next;
@@ -48,7 +50,12 @@ function apply(st: AstrolabeState, action: Action): AstrolabeState {
 				ruleSun: false,
 			};
 		case "now":
-			return { ...st, dt: nowLocal(), linkTime: true };
+			return { ...st, dt: nowLocal(), followNow: true, linkTime: true };
+		case "tick": {
+			if (!st.followNow) return st;
+			const dt = nowLocal();
+			return dt === st.dt ? st : { ...st, dt };
+		}
 		case "reset":
 			return freshState();
 	}

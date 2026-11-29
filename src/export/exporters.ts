@@ -37,7 +37,7 @@ function partSvg(
 	ariaLabel?: string,
 ): string {
 	const size = exportSizeMm(st);
-	return serializeScene(partScene(scene, part, st), rot, {
+	return serializeScene(partScene(scene, part), rot, {
 		size: [`${n(size.w)}mm`, `${n(size.h)}mm`],
 		ariaLabel,
 	});
@@ -85,7 +85,7 @@ function savePartPng(
 	w = Math.round(w * k);
 	h = Math.round(h * k);
 
-	const svg = serializeScene(partScene(scene, part, st), rot, {
+	const svg = serializeScene(partScene(scene, part), rot, {
 		size: [String(w), String(h)],
 		background: true,
 	});

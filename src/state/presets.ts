@@ -1,24 +1,25 @@
-export interface CityPreset {
+export interface RegionPreset {
 	id: string;
 	lat: number;
 	lon: number;
 }
 
 /**
- * City presets spread around the world, listed from west to east. Display
- * names live in the locale files under `presets.<id>`.
+ * Regions with major observatories around the world, listed from west to
+ * east; each sits at one of its observatories. Display names live in the
+ * locale files under `presets.<id>`.
  */
-export const PRESETS: readonly CityPreset[] = [
-	{ id: "honolulu", lat: 21.31, lon: -157.86 },
-	{ id: "newyork", lat: 40.71, lon: -74.01 },
-	{ id: "saopaulo", lat: -23.55, lon: -46.63 },
-	{ id: "reykjavik", lat: 64.15, lon: -21.94 },
-	{ id: "london", lat: 51.51, lon: -0.13 },
-	{ id: "capetown", lat: -33.92, lon: 18.42 },
-	{ id: "cairo", lat: 30.04, lon: 31.24 },
-	{ id: "baghdad", lat: 33.31, lon: 44.37 },
-	{ id: "delhi", lat: 28.61, lon: 77.21 },
-	{ id: "singapore", lat: 1.35, lon: 103.82 },
-	{ id: "tokyo", lat: 35.68, lon: 139.69 },
+export const PRESETS: readonly RegionPreset[] = [
+	{ id: "hawaii", lat: 19.82, lon: -155.47 },
+	{ id: "california", lat: 33.36, lon: -116.86 },
+	{ id: "atacama", lat: -24.63, lon: -70.4 },
+	{ id: "canary", lat: 28.76, lon: -17.89 },
+	{ id: "london", lat: 51.48, lon: 0 },
+	{ id: "paris", lat: 48.84, lon: 2.34 },
+	{ id: "capetown", lat: -33.93, lon: 18.48 },
+	{ id: "petersburg", lat: 59.77, lon: 30.33 },
+	{ id: "samarkand", lat: 39.67, lon: 66.98 },
+	{ id: "nanjing", lat: 32.07, lon: 118.82 },
+	{ id: "tokyo", lat: 35.68, lon: 139.54 },
 	{ id: "sydney", lat: -33.87, lon: 151.21 },
 ];

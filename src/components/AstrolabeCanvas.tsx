@@ -28,8 +28,6 @@ interface Props {
 	ariaLabel: string;
 	/** Rete taken off the plate and shown beside it. */
 	separated: boolean;
-	/** Rete laid on the plate when the two are together. */
-	reteOnPlate: boolean;
 	/** What a drag turns, or null when dragging is disabled. */
 	dragTarget: "rete" | "rule" | null;
 	onRotate: (target: "rete" | "rule", delta: number) => void;
@@ -47,7 +45,6 @@ export function AstrolabeCanvas({
 	rotation,
 	ariaLabel,
 	separated,
-	reteOnPlate,
 	dragTarget,
 	onRotate,
 }: Props) {
@@ -120,11 +117,6 @@ export function AstrolabeCanvas({
 		.filter(Boolean)
 		.join(" ");
 
-	// A rete that is not laid on the front fades in as it comes off the plate;
-	// the rule lifts away first.
-	const reteOpacity = reteOnPlate ? 1 : t;
-	const ruleOpacity = 1 - t;
-
 	return (
 		<div
 			ref={boxRef}
@@ -146,12 +138,7 @@ export function AstrolabeCanvas({
 					<SvgMarkup markup={scene.base} />
 				</g>
 				{scene.rete !== null && (
-					<g
-						ref={reteLayer}
-						transform={translate(layout.rete)}
-						opacity={reteOpacity}
-						visibility={reteOpacity > 0 ? undefined : "hidden"}
-					>
+					<g ref={reteLayer} transform={translate(layout.rete)}>
 						<SvgMarkup
 							id="rete"
 							transform={rotate(rotation.rete)}
@@ -163,12 +150,7 @@ export function AstrolabeCanvas({
 					</g>
 				)}
 				{scene.rule !== null && (
-					<g
-						ref={ruleLayer}
-						transform={translate(layout.plate)}
-						opacity={ruleOpacity}
-						visibility={ruleOpacity > 0 ? undefined : "hidden"}
-					>
+					<g ref={ruleLayer} transform={translate(layout.plate)}>
 						<SvgMarkup
 							id="rule"
 							transform={rotate(rotation.rule)}

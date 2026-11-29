@@ -10,29 +10,31 @@ interface Props {
 	onExpand: () => void;
 }
 
-/** Mirror axis with two half-shapes; the filled half marks the face shown. */
+/**
+ * One arrow going round a flattened loop, as for turning something over; the
+ * loop is squashed so that it does not read as "reload". The icon mirrors
+ * itself when the face changes, so the arrow turns the other way to go back.
+ */
 function FlipIcon() {
 	return (
-		<svg viewBox="0 0 24 24" aria-hidden="true" className="icon">
-			<path d="M12 2.5v19" strokeDasharray="2 2.2" />
-			<path className="flip-front" d="M9.5 6v12.5H3z" />
-			<path className="flip-back" d="M14.5 6v12.5H21z" />
+		<svg viewBox="0 0 24 24" aria-hidden="true" className="icon icon-bold">
+			<path d="M14.3 6.7A9 5.5 0 1 1 7.5 7.2" />
+			<path d="M4.4 6.1l3.1 1.1-1.6 2.8" />
 		</svg>
 	);
 }
 
-/** A plate and a rete that slide apart when the rete is taken off. */
+/**
+ * Two discs with arrows saying what the button does: pointing apart while
+ * the discs overlap, towards each other once they are apart.
+ */
 function SeparateIcon() {
 	return (
 		<svg viewBox="0 0 24 24" aria-hidden="true" className="icon">
-			<g className="sep-plate">
-				<circle cx="12" cy="12" r="8" />
-				<path d="M12 4.5v15M4.5 12h15" className="thin" />
-			</g>
-			<g className="sep-rete">
-				<circle cx="12" cy="12" r="4.6" />
-				<circle cx="12" cy="9.6" r="1.1" className="dot" />
-			</g>
+			<circle className="sep-left" cx="9" cy="14.5" r="5" />
+			<circle className="sep-right" cx="15" cy="14.5" r="5" />
+			<path className="sep-arrow" d="M10 3.5H4.5M6.5 1.5l-2 2 2 2" />
+			<path className="sep-arrow" d="M14 3.5h5.5M17.5 1.5l2 2-2 2" />
 		</svg>
 	);
 }
@@ -51,7 +53,10 @@ function ExpandIcon({ expanded }: { expanded: boolean }) {
 	);
 }
 
-/** Round buttons laid over the drawing. */
+/**
+ * Flat buttons laid over the drawing. Their icons, labels and visibility
+ * follow the state, so they are not drawn as keys that latch down.
+ */
 export function StageControls({
 	view,
 	separated,
@@ -62,7 +67,7 @@ export function StageControls({
 }: Props) {
 	const { t } = useTranslation();
 	const flipLabel = t(view === "front" ? "stage.showBack" : "stage.showFront");
-	const separateLabel = t("stage.separate");
+	const separateLabel = t(separated ? "stage.join" : "stage.separate");
 	const expandLabel = t(expanded ? "stage.exitFullscreen" : "stage.fullscreen");
 	const separateShown = view === "front";
 
@@ -71,8 +76,7 @@ export function StageControls({
 			<div className="stage-tools stage-tools-start">
 				<button
 					type="button"
-					className="push tool tool-expand"
-					aria-pressed={expanded}
+					className="tool tool-expand"
 					aria-label={expandLabel}
 					title={expandLabel}
 					onClick={onExpand}
@@ -83,7 +87,7 @@ export function StageControls({
 			<div className="stage-tools stage-tools-end">
 				<button
 					type="button"
-					className="push tool tool-flip"
+					className="tool tool-flip"
 					data-face={view}
 					aria-label={flipLabel}
 					title={flipLabel}
@@ -93,11 +97,11 @@ export function StageControls({
 				</button>
 				<button
 					type="button"
-					className="push tool tool-separate"
+					className="tool tool-separate"
 					data-shown={separateShown}
+					data-apart={separated}
 					inert={!separateShown}
 					aria-hidden={!separateShown}
-					aria-pressed={separated}
 					aria-label={separateLabel}
 					title={separateLabel}
 					onClick={onSeparate}

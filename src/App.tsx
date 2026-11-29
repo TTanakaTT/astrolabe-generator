@@ -13,7 +13,6 @@ import { useExpanded } from "./hooks/useExpanded";
 import { usePrintSheet } from "./hooks/usePrintSheet";
 import { useScene } from "./hooks/useScene";
 import { computeSun, effectiveObliquity, reteAngle } from "./state/derive";
-import { writeHash } from "./state/hash";
 import type { ResolvedChartLang } from "./state/types";
 import { useAstrolabeState } from "./state/useAstrolabeState";
 
@@ -34,10 +33,8 @@ export function App() {
 
 	const separated = state.view === "front" && state.separated;
 	let dragTarget: "rete" | "rule" | null = null;
-	if (separated) {
+	if (state.view === "front") {
 		if (state.drag === "rete") dragTarget = "rete";
-	} else if (state.view === "front") {
-		if (state.drag === "rete" && state.rete) dragTarget = "rete";
 		if (state.drag === "rule" && state.rule) dragTarget = "rule";
 	}
 
@@ -53,19 +50,6 @@ export function App() {
 				await savePng(state, scene, rotation);
 			} catch {
 				alert(t("messages.pngFailed"));
-			}
-		},
-		print: () => {
-			window.print();
-		},
-		link: async () => {
-			writeHash(state);
-			if (!navigator.clipboard) return "messages.copyManual";
-			try {
-				await navigator.clipboard.writeText(location.href);
-				return "messages.copied";
-			} catch {
-				return "messages.copyFailed";
 			}
 		},
 		reset: () => {
@@ -108,7 +92,6 @@ export function App() {
 					rotation={rotation}
 					ariaLabel={svgLabel}
 					separated={separated}
-					reteOnPlate={state.rete}
 					dragTarget={dragTarget}
 					onRotate={(target, delta) =>
 						dispatch({

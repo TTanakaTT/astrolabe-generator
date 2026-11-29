@@ -24,6 +24,9 @@ interface Props {
 	actions: ActionHandlers;
 }
 
+const pageClass = (page: PanelTab, motion: string) =>
+	["page", page.compact ? "compact" : "", motion].filter(Boolean).join(" ");
+
 const TAB_STORAGE_KEY = "astrolabe.panelTab";
 
 function loadTab(): TabId {
@@ -44,40 +47,56 @@ function saveTab(id: TabId) {
 	}
 }
 
-/** Stage of turning to another page: lifting the old one, laying the new one. */
-type Turn = "lift" | "lay" | null;
+/** A plate being pulled out as another tab is chosen. */
+interface Leaving {
+	id: TabId;
+	/** Counts the changes, so that each one starts its own pull. */
+	n: number;
+}
 
+/** Name of the keyframes that bring a pulled-out tab back into the rack. */
+const TAB_BACK = "tab-back";
+
+/**
+ * The pages are metal plates stacked in a rack, each with an index tab; the
+ * plate on top stands raised. Choosing another tab pulls the top plate, tab
+ * and all, down out of the rack, uncovering the chosen plate lying under it,
+ * whose tab rises; then the pulled-out plate's tab comes back up into the
+ * rack behind. The plates move rigidly, as metal would.
+ */
 export function ControlPanel({ state, sun, onChange, actions }: Props) {
 	const { t } = useTranslation();
-	// The tab chosen, and the page on show; they differ while the page turns.
 	const [tabId, setTabId] = useState<TabId>(loadTab);
-	const [pageId, setPageId] = useState<TabId>(tabId);
-	const [turn, setTurn] = useState<Turn>(null);
+	const [leaving, setLeaving] = useState<Leaving | null>(null);
+	// The tab pulled out with its plate, until it is back in the rack.
+	const [pulled, setPulled] = useState<TabId | null>(null);
 	const tab = PANEL.find((x) => x.id === tabId) ?? PANEL[0];
-	const page = PANEL.find((x) => x.id === pageId) ?? PANEL[0];
-	const target = useRef(tabId);
+	const leavingPage = leaving && PANEL.find((x) => x.id === leaving.id);
+	const turns = useRef(0);
 
 	const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
 
 	const selectTab = (id: TabId) => {
+		if (id === tabId) return;
 		setTabId(id);
 		saveTab(id);
-		target.current = id;
-		if (prefersReducedMotion()) setPageId(id);
-		else if (id !== pageId && turn === null) setTurn("lift");
+		if (prefersReducedMotion()) return;
+		turns.current += 1;
+		setLeaving({ id: tabId, n: turns.current });
+		setPulled(tabId);
 	};
 
-	// The page is a rigid plate hinged at the top: it swings up edge-on, the
-	// next page takes its place and swings back down.
-	const onTurnEnd = (e: AnimationEvent<HTMLDivElement>) => {
-		if (e.target !== e.currentTarget) return;
-		if (turn === "lift") {
-			setPageId(target.current);
-			setTurn("lay");
-		} else {
-			// Another tab may have been chosen while the page was coming down.
-			setTurn(target.current === pageId ? null : "lift");
-		}
+	const onPulledOut = (e: AnimationEvent<HTMLDivElement>) => {
+		if (e.target === e.currentTarget) setLeaving(null);
+	};
+
+	const onTabAnimationEnd = (e: AnimationEvent<HTMLButtonElement>) => {
+		if (e.animationName === TAB_BACK) setPulled(null);
+	};
+
+	const tabClass = (id: TabId) => {
+		if (id !== pulled) return "ptab";
+		return leaving?.id === id ? "ptab out" : "ptab back";
 	};
 
 	// Arrow keys, Home and End move between tabs, as in the WAI-ARIA tabs pattern.
@@ -118,13 +137,15 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
 						state={state}
 						sun={sun}
 						onChange={onChange}
+						onNow={() => void actions.now()}
 					/>
 				);
 		}
 	};
 
-	const renderSection = (owner: PanelTab, section: PanelSection) => {
-		const base = `sections.${owner.id}.${section.id}`;
+	// Section texts belong to the part, so they read the same on every tab.
+	const renderSection = (section: PanelSection) => {
+		const base = `sections.${section.id}`;
 		return (
 			<section key={section.id} className="psec">
 				<h2>
@@ -137,7 +158,7 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
 	};
 
 	return (
-		<div>
+		<div className="rack">
 			<div
 				className="ptabs"
 				role="tablist"
@@ -151,31 +172,41 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
 							tabRefs.current[x.id] = el;
 						}}
 						type="button"
-						className="ptab"
+						className={tabClass(x.id)}
+						data-raised={x.id === tab.id || x.id === leaving?.id}
 						role="tab"
 						id={`ptab-${x.id}`}
 						tabIndex={x.id === tab.id ? 0 : -1}
 						aria-selected={x.id === tab.id}
 						aria-controls="ptabpanel"
 						onClick={() => selectTab(x.id)}
+						onAnimationEnd={onTabAnimationEnd}
 					>
-						{t(`tabs.${x.id}.label`)}
+						{t(`tabs.${x.id}`)}
 					</button>
 				))}
 			</div>
-			<div
-				id="ptabpanel"
-				role="tabpanel"
-				aria-labelledby={`ptab-${page.id}`}
-				className={["page", page.compact ? "compact" : "", turn ?? ""]
-					.filter(Boolean)
-					.join(" ")}
-				onAnimationEnd={onTurnEnd}
-			>
-				{page.intro && (
-					<p className="ptab-intro">{t(`tabs.${page.id}.intro`)}</p>
+			<div className="pages">
+				<div
+					key={tab.id}
+					id="ptabpanel"
+					role="tabpanel"
+					aria-labelledby={`ptab-${tab.id}`}
+					className={pageClass(tab, "")}
+				>
+					{tab.sections.map(renderSection)}
+				</div>
+				{leavingPage && leaving && (
+					<div
+						key={leaving.n}
+						className={pageClass(leavingPage, "out")}
+						aria-hidden="true"
+						inert
+						onAnimationEnd={onPulledOut}
+					>
+						{leavingPage.sections.map(renderSection)}
+					</div>
 				)}
-				{page.sections.map((section) => renderSection(page, section))}
 			</div>
 		</div>
 	);

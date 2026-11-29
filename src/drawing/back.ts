@@ -1,5 +1,7 @@
 import { isLeapYear, jdCal, sunLon } from "../astro/astronomy";
 import { cos, round2 as n, norm360, sin } from "../astro/math";
+import { chartYear } from "../state/derive";
+import { type ArmShape, armPath } from "./arm";
 import { RIM, ROUT, ZODIAC_SYMBOLS } from "./constants";
 import type { Geometry } from "./geometry";
 import { circ, line, text, textAt, tick } from "./svg";
@@ -58,7 +60,7 @@ export function backSvg(g: Geometry): string {
 
 	if (st.calendar) {
 		o += circ(0, 0, rC1, "t");
-		const y = Math.round(st.epoch);
+		const y = chartYear(st);
 		const ml = [
 			31,
 			isLeapYear(y) ? 29 : 28,
@@ -153,12 +155,21 @@ export function backSvg(g: Geometry): string {
 	return `<g id="back">${o}</g>`;
 }
 
-/** The alidade (sighting rule) on the back. */
-export function alidadeSvg(alt: number): string {
+/**
+ * The alidade (sighting rule) on the back, straight or cranked, with a sight
+ * vane on each arm.
+ */
+export function alidadeSvg(alt: number, shape: ArmShape): string {
 	const L = ROUT - RIM - 1;
-	const w = 6;
 	const sy = L * 0.6;
-	const d = `M0,${-L}L${w},${-L + 18}V${L - 18}L0,${L}L${-w},${L - 18}V${-L + 18}Z`;
+	const d = armPath({
+		length: L,
+		width: shape === "crank" ? 10 : 6,
+		taper: 18,
+		shape,
+		ends: "both",
+		crankHub: 11,
+	});
 	let o = `<path class="rb" d="${d}"/>${line(0, -L, 0, L, "t")}`;
 	for (const y of [-sy, sy])
 		o += `<rect class="n fw" x="-10" y="${n(y - 3)}" width="20" height="6"/>${circ(0, y, 1.3, "t")}`;

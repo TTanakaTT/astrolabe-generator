@@ -6,9 +6,10 @@ import type { AstrolabeState } from "./types";
 const sample: AstrolabeState = {
 	...DEFAULT_STATE,
 	dt: "2026-03-20T12:00",
+	followNow: false,
 	lat: -33.87,
 	lon: 151.21,
-	preset: "sydney",
+	preset: "parkes",
 	twilight: "all",
 	bars: false,
 	linkTime: false,
@@ -21,8 +22,30 @@ describe("URL hash", () => {
 	});
 
 	it("only stores values that differ from the defaults", () => {
-		const hash = stateToHash({ ...DEFAULT_STATE, dt: "2026-03-20T12:00" });
-		expect(hash).toBe("#dt=2026-03-20T12%3A00");
+		const hash = stateToHash({ ...DEFAULT_STATE, lat: 40, preset: "" });
+		expect(hash).toBe("#preset=&lat=40");
+	});
+
+	it("leaves the date out while it follows the present moment", () => {
+		expect(stateToHash({ ...DEFAULT_STATE, dt: "2026-03-20T12:00" })).toBe("#");
+		const st = stateFromHash("#");
+		expect(st.followNow).toBe(true);
+		expect(st.dt).not.toBe("");
+	});
+
+	it("stores a date that was set by hand", () => {
+		const hash = stateToHash({
+			...DEFAULT_STATE,
+			dt: "2026-03-20T12:00",
+			followNow: false,
+		});
+		expect(hash).toBe("#dt=2026-03-20T12%3A00&followNow=0");
+	});
+
+	it("opens older links, which always carried the date, at that date", () => {
+		const st = stateFromHash("#dt=2026-03-20T12%3A00&epoch=1900");
+		expect(st.dt).toBe("2026-03-20T12:00");
+		expect(st.followNow).toBe(false);
 	});
 
 	it("leaves out values that follow from other settings", () => {

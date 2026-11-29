@@ -4,8 +4,7 @@ import { buildPrintSheet, removePrintSheet } from "../export/exporters";
 import type { AstrolabeState } from "../state/types";
 
 /**
- * Prepare the printed pages whenever the browser prints, whether from the
- * Print button or from the browser's own menu.
+ * Prepare the printed pages whenever the browser prints from its own menu.
  */
 export function usePrintSheet(
 	state: AstrolabeState,

@@ -25,6 +25,50 @@ describe("buildScene", () => {
 	);
 });
 
+describe("rule", () => {
+	it("carries a declination scale from the plate's edge towards the pole", () => {
+		const rule = scene(st).rule ?? "";
+		const labels = [...rule.matchAll(/>([^<]+)<\/text>/g)].map((m) => m[1]);
+		expect(labels).toEqual([
+			"−20",
+			"−10",
+			"0",
+			"10",
+			"20",
+			"30",
+			"40",
+			"50",
+			"60",
+			"70",
+		]);
+		expect(scene({ ...st, ruleDec: false }).rule).not.toContain("<text");
+	});
+
+	it("is drawn in every shape, with or without the scale", () => {
+		const rules = new Set<string>();
+		for (const ruleShape of ["straight", "crank"] as const)
+			for (const ruleEnds of ["both", "one"] as const)
+				for (const ruleDec of [true, false]) {
+					const rule = scene({ ...st, ruleShape, ruleEnds, ruleDec }).rule;
+					expect(rule).not.toMatch(/NaN|undefined/);
+					rules.add(rule ?? "");
+				}
+		expect(rules.size).toBe(8);
+	});
+
+	it("draws a cranked alidade on the back", () => {
+		const back = (alidadeShape: AstrolabeState["alidadeShape"]) =>
+			scene({ ...st, view: "back", alidadeShape }).base;
+		expect(back("crank")).not.toBe(back("straight"));
+	});
+
+	it("numbers the scale for the southern sky on a southern plate", () => {
+		const rule = scene({ ...st, lat: -33.87 }).rule ?? "";
+		expect(rule).toContain(">20</text>");
+		expect(rule).toContain(">−70</text>");
+	});
+});
+
 describe("view parts", () => {
 	it("saves the back, the assembled front, or the plate and rete apart", () => {
 		expect(viewParts({ ...st, view: "back", separated: true })).toEqual([
@@ -34,24 +78,21 @@ describe("view parts", () => {
 		expect(viewParts({ ...st, separated: true })).toEqual(["plate", "rete"]);
 	});
 
-	it("builds the rete on the front even when it is not laid on the plate", () => {
-		const s = { ...st, rete: false };
-		const sc = scene(s);
-		expect(sc.rete).not.toBeNull();
-		expect(partScene(sc, "front", s).rete).toBeNull();
-		expect(partScene(sc, "rete", s).rete).toBe(sc.rete);
+	it("lays the rete on the assembled front", () => {
+		const sc = scene(st);
+		expect(partScene(sc, "front")).toBe(sc);
 	});
 
 	it("keeps the plate and the rete apart", () => {
 		const sc = scene(st);
-		const plate = partScene(sc, "plate", st);
+		const plate = partScene(sc, "plate");
 		expect(plate.base).toBe(sc.base);
 		expect([plate.rete, plate.uprightStars, plate.rule]).toEqual([
 			null,
 			null,
 			null,
 		]);
-		const rete = partScene(sc, "rete", st);
+		const rete = partScene(sc, "rete");
 		expect([rete.base, rete.defs, rete.rule]).toEqual(["", "", null]);
 		expect(rete.uprightStars).toBe(sc.uprightStars);
 	});

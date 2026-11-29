@@ -1,13 +1,13 @@
 name: Deploy to GitHub Pages
 
-# The site holds main at its root and a preview of every open pull request
-# into main at pr/<number>/. Any change to main or to such a pull request
-# rebuilds the whole site, so closed pull requests drop out on the next run.
+# The site shows the latest change: a push to main deploys main, and opening
+# or updating a pull request into main deploys that pull request in its
+# place. Closing a pull request deploys main again.
 #
 # Pull requests use pull_request_target so that the run belongs to main and
 # may deploy to the github-pages environment. The workflow file therefore
 # always comes from main, and only pull requests from branches of this
-# repository (not forks) are built.
+# repository (not forks) are deployed.
 
 on:
   push:
@@ -26,16 +26,18 @@ concurrency:
 
 jobs:
   build:
+    if: >-
+      github.event_name != 'pull_request_target' ||
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      previews: ${{ steps.prs.outputs.numbers }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.repository.default_branch }}
+          ref: >-
+            ${{ github.event_name == 'pull_request_target' &&
+            github.event.action != 'closed' &&
+            github.event.pull_request.head.sha ||
+            github.event.repository.default_branch }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -43,41 +45,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-
-      - name: List open pull requests into main from this repository
-        id: prs
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          numbers=$(gh pr list --repo "$GITHUB_REPOSITORY" --base main --state open --limit 50 \
-            --json number,isCrossRepository \
-            --jq '[.[] | select(.isCrossRepository | not) | .number | tostring] | join(" ")')
-          echo "Pull requests to preview: ${numbers:-none}"
-          echo "numbers=$numbers" >> "$GITHUB_OUTPUT"
-          # Fetch them here, where the token is at hand, without storing it in git's config.
-          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-          for n in $numbers; do
-            git -c "http.https://github.com/.extraheader=$auth" fetch --depth=1 origin "pull/$n/head:pr-$n"
-          done
-
-      # Runs without the token above; a pull request that fails to build is
-      # left out of the site instead of stopping the deploy.
-      - name: Build pull request previews
-        env:
-          NUMBERS: ${{ steps.prs.outputs.numbers }}
-        run: |
-          for n in $NUMBERS; do
-            echo "::group::Pull request #$n"
-            git worktree add "../pr-$n" "pr-$n"
-            if (cd "../pr-$n" && npm ci && npx vite build --outDir "$GITHUB_WORKSPACE/dist/pr/$n" --emptyOutDir); then
-              echo "Built pr/$n/"
-            else
-              echo "::warning::Pull request #$n did not build; its preview is skipped."
-              rm -rf "dist/pr/$n"
-            fi
-            echo "::endgroup::"
-          done
-
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -88,32 +55,9 @@ jobs:
     permissions:
       pages: write
       id-token: write
-    outputs:
-      page_url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
-
-  # Leave the preview link on the pull request (edited in place on later runs).
-  comment:
-    needs: [build, deploy]
-    if: >-
-      github.event_name == 'pull_request_target' &&
-      github.event.action != 'closed' &&
-      contains(format(' {0} ', needs.build.outputs.previews), format(' {0} ', github.event.pull_request.number))
-    runs-on: ubuntu-latest
-    permissions:
-      pull-requests: write
-    steps:
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          NUMBER: ${{ github.event.pull_request.number }}
-          SHA: ${{ github.event.pull_request.head.sha }}
-          URL: ${{ needs.deploy.outputs.page_url }}
-        run: |
-          body="Preview: ${URL}pr/${NUMBER}/ (built from ${SHA:0:7})"
-          gh pr comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --edit-last --body "$body" \
-            || gh pr comment "$NUMBER" --repo "$GITHUB_REPOSITORY" --body "$body"

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_STATE } from "./defaults";
 import { reducer } from "./reducer";
 
@@ -10,13 +10,13 @@ const base = reducer(
 const hoursApart = (a: number, b: number) => (((a - b) % 24) + 24) % 24;
 
 describe("reducer", () => {
-	it("fills in latitude and longitude from a preset city", () => {
+	it("fills in latitude and longitude from a preset region", () => {
 		const st = reducer(
 			{ ...base, preset: "" },
 			{ type: "set", key: "preset", value: "london" },
 		);
-		expect(st.lat).toBeCloseTo(51.5, 0);
-		expect(st.lon).toBeCloseTo(-0.1, 0);
+		expect(st.lat).toBeCloseTo(51.48, 2);
+		expect(st.lon).toBe(0);
 	});
 
 	it("clears the preset when the latitude is edited", () => {
@@ -35,6 +35,39 @@ describe("reducer", () => {
 		const st = reducer(base, { type: "rotateRete", delta: 30 });
 		expect(st.linkTime).toBe(false);
 		expect(hoursApart(st.lst, base.lst)).toBeCloseTo(2, 6);
+	});
+
+	describe("following the present moment", () => {
+		afterEach(() => {
+			vi.useRealTimers();
+		});
+
+		it("keeps the date at the present while following it", () => {
+			vi.useFakeTimers({ now: new Date(2026, 5, 1, 9, 30) });
+			const st = reducer({ ...base, followNow: true }, { type: "tick" });
+			expect(st.dt).toBe("2026-06-01T09:30");
+			expect(reducer(st, { type: "tick" })).toBe(st);
+		});
+
+		it("stops following once a date is entered", () => {
+			const st = reducer(
+				{ ...base, followNow: true },
+				{ type: "set", key: "dt", value: "2026-01-02T03:04" },
+			);
+			expect(st.followNow).toBe(false);
+			expect(reducer(st, { type: "tick" }).dt).toBe("2026-01-02T03:04");
+		});
+
+		it("follows the present again from the Now button", () => {
+			vi.useFakeTimers({ now: new Date(2026, 5, 1, 9, 30) });
+			const st = reducer(
+				{ ...base, followNow: false, linkTime: false },
+				{ type: "now" },
+			);
+			expect(st.followNow).toBe(true);
+			expect(st.linkTime).toBe(true);
+			expect(st.dt).toBe("2026-06-01T09:30");
+		});
 	});
 
 	it("stops following the Sun when the rule is turned by hand", () => {
