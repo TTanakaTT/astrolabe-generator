@@ -642,13 +642,17 @@ input[type="datetime-local"]:focus-visible {
 		center / 100% 8px no-repeat,
 		linear-gradient(#fff, #d6d6d2);
 	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-	transition: transform 0.25s var(--ease);
+	/*
+	 * Moved by left rather than transform: a transform is animated apart from
+	 * the page, so the knob would run ahead of or behind the slot's pattern.
+	 */
+	transition: left 0.25s var(--ease);
 }
 .row.check input:checked {
 	background-position: 25% 0;
 }
 .row.check input:checked::before {
-	transform: translateX(20px);
+	left: 21px;
 }
 .row.check > span {
 	padding-top: 1px;
