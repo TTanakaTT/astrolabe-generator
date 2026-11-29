@@ -3,7 +3,8 @@
 A web app that draws an astrolabe (plate, rete, rule and back) as black-and-white SVG line art from your latitude, date and scale settings.
 
 - Interface in English and Japanese
-- Export as SVG (true size in mm), PNG (300 dpi) or print
+- Export as SVG (true size in mm) or PNG (300 dpi)
+- The date and time follow the present moment until you set them
 - Settings are stored in the URL, so a link reproduces the same drawing
 
 ## Development

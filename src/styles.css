@@ -6,13 +6,10 @@
 	/* Raised and pressed surfaces for the controls. */
 	--face: linear-gradient(#fff, #ecece9);
 	--face-hover: linear-gradient(#fff, #f4f4f2);
-	--face-dark: linear-gradient(#3a3a3a, #111);
+	--face-sunk: linear-gradient(#e2e2de, #efefec);
 	--raised:
 		inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 1px rgba(0, 0, 0, 0.22),
 		0 3px 7px rgba(0, 0, 0, 0.16);
-	--raised-high:
-		inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 3px rgba(0, 0, 0, 0.22),
-		0 6px 14px rgba(0, 0, 0, 0.18);
 	--pressed:
 		inset 0 2px 4px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.4),
 		0 1px 0 rgba(255, 255, 255, 0.9);
@@ -61,20 +58,23 @@ input {
 	background: var(--face-hover);
 }
 .push:active {
+	background: var(--face-sunk);
 	box-shadow: var(--pressed);
 	transform: translateY(1px);
 }
-.push[aria-pressed="true"] {
-	background: var(--face-dark);
-	color: var(--paper);
-	box-shadow: var(--pressed);
-	transform: translateY(1px);
+.push:disabled {
+	opacity: 0.35;
+	background: var(--face);
+	box-shadow: none;
+	transform: none;
+	cursor: default;
 }
 
 /*
  * Keys in a bank (options, languages) are joined in one rounded block with a
- * hairline between them; the chosen key stays latched down. Every bank is a
- * full rectangle, and its keys share one width.
+ * hairline between them; the chosen key stays latched down, sunk in just as a
+ * key looks while it is being pressed. Every bank is a full rectangle, and its
+ * keys share one width.
  */
 .bank {
 	display: grid;
@@ -104,16 +104,11 @@ input {
 .key:hover {
 	background: var(--face-hover);
 }
-.key:active {
-	box-shadow: var(--pressed);
-}
+.key:active,
 .key[aria-pressed="true"],
 .key[data-checked="true"] {
-	background: var(--face-dark);
-	color: var(--paper);
-	box-shadow:
-		inset 0 2px 4px rgba(0, 0, 0, 0.7),
-		inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+	background: var(--face-sunk);
+	box-shadow: var(--pressed);
 }
 
 .app {
@@ -153,7 +148,9 @@ input {
 	height: calc(100vh - var(--bar-h));
 	position: sticky;
 	top: var(--bar-h);
+	overflow-x: hidden;
 	overflow-y: auto;
+	scrollbar-gutter: stable;
 	padding: 20px 22px 64px;
 }
 .lang-switch {
@@ -199,6 +196,7 @@ input {
 	letter-spacing: 0.06em;
 	color: var(--graphite);
 	cursor: pointer;
+	transition: height 0.24s var(--ease);
 }
 .ptab::before {
 	content: "";
@@ -230,33 +228,92 @@ input {
 }
 
 /*
- * Turning to another page: a rigid plate hinged at its top edge swings up
- * edge-on, and the next one swings down into place. No bending or easing
- * back, as befits metal.
+ * Changing pages: the front plate is pulled out towards the viewer and off
+ * the screen, uncovering the next plate, which rises from the shade behind.
+ * The plate goes round to the back of the stack, and its tab comes up again
+ * from behind the edge, among the tabs at the back.
  */
+.pages {
+	display: grid;
+}
 .page {
+	grid-area: 1 / 1;
+	min-width: 0;
+}
+.page.leave {
+	z-index: 1;
+	background: var(--paper);
 	transform-origin: 50% 0;
+	pointer-events: none;
+	animation: page-leave 0.3s cubic-bezier(0.55, 0, 0.85, 0.35) forwards;
 }
-.page.lift {
-	animation: page-lift 0.2s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+.page.rise {
+	transform-origin: 50% 0;
+	animation: page-rise 0.3s cubic-bezier(0.2, 0, 0.3, 1);
 }
-.page.lay {
-	animation: page-lay 0.26s cubic-bezier(0, 0.55, 0.45, 1);
-}
-@keyframes page-lift {
+@keyframes page-leave {
 	to {
-		transform: perspective(1200px) rotateX(88deg);
-		filter: brightness(0.7);
+		transform: perspective(900px) translate3d(0, 40px, 240px);
+		opacity: 0;
 	}
 }
-@keyframes page-lay {
+@keyframes page-rise {
 	from {
-		transform: perspective(1200px) rotateX(88deg);
-		filter: brightness(0.7);
+		transform: scale(0.97);
+		filter: brightness(0.82);
 	}
-	to {
+}
+/* The tab leaves with its plate, then rises from behind the edge. */
+.ptab.cycle {
+	animation: tab-cycle 0.66s linear;
+}
+.ptab.cycle::before {
+	animation: tab-cycle-face 0.66s step-end;
+}
+@keyframes tab-cycle {
+	0% {
+		z-index: 2;
+		height: 36px;
+		color: var(--ink);
 		transform: none;
-		filter: none;
+		opacity: 1;
+		clip-path: inset(-20px);
+		animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.35);
+	}
+	45% {
+		z-index: 2;
+		height: 36px;
+		color: var(--ink);
+		transform: perspective(300px) translate3d(0, 24px, 60px);
+		opacity: 0;
+		clip-path: inset(-20px);
+	}
+	45.1% {
+		z-index: 0;
+		height: 29px;
+		color: var(--graphite);
+		transform: translateY(100%);
+		opacity: 1;
+		clip-path: inset(-20px -20px 100% -20px);
+		animation-timing-function: cubic-bezier(0.2, 0, 0.3, 1);
+	}
+	100% {
+		z-index: 0;
+		height: 29px;
+		color: var(--graphite);
+		transform: none;
+		opacity: 1;
+		clip-path: inset(-20px -20px 0 -20px);
+	}
+}
+@keyframes tab-cycle-face {
+	0% {
+		border-bottom-color: transparent;
+		background: linear-gradient(#fff, var(--paper));
+	}
+	45% {
+		border-bottom-color: var(--ink);
+		background: linear-gradient(#efefec, #cdcdc8);
 	}
 }
 .ptab-intro {
@@ -320,6 +377,16 @@ input[type="datetime-local"] {
 input[type="number"] {
 	text-align: right;
 	font-variant-numeric: tabular-nums;
+}
+/*
+ * Phones zoom in on a field whose text is smaller than 16px when it takes
+ * focus, and stay zoomed in after it loses focus.
+ */
+@media (pointer: coarse) {
+	input[type="number"],
+	input[type="datetime-local"] {
+		font-size: 16px;
+	}
 }
 
 /* Sliders are faders read against a printed scale, without a number. */
@@ -447,6 +514,10 @@ input[type="datetime-local"]:focus-visible {
 .row.number {
 	grid-template-columns: 1fr 104px;
 }
+/* The date and time, with the button that brings it back to now beside it. */
+.row.datetime {
+	grid-template-columns: auto minmax(0, 1fr) auto;
+}
 .row .hint {
 	grid-column: 1 / -1;
 	color: var(--graphite);
@@ -481,13 +552,13 @@ input[type="datetime-local"]:focus-visible {
 	grid-template-columns: 1fr;
 	gap: 7px;
 }
-/* Action buttons stand on a four-column grid. */
 .chips {
 	grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
 }
+/* Action buttons share a row. */
 .buttons {
 	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
 	gap: 8px 6px;
 }
 .chip {
@@ -623,6 +694,9 @@ input[type="datetime-local"]:focus-visible {
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
+.row.datetime .btn {
+	padding: 4px 10px;
+}
 .note {
 	margin: 0;
 	font-size: 12px;
@@ -648,7 +722,10 @@ input[type="datetime-local"]:focus-visible {
 	min-width: 0;
 }
 
-/* Round buttons over the drawing */
+/*
+ * Buttons over the drawing are flat: their icons and labels change with the
+ * state, and the separate button comes and goes, so they are not keys.
+ */
 .stage-tools {
 	position: absolute;
 	top: 14px;
@@ -671,21 +748,22 @@ input[type="datetime-local"]:focus-visible {
 	width: 46px;
 	height: 46px;
 	padding: 0;
-	border-radius: 6px;
-	box-shadow: var(--raised-high);
+	border: 1px solid rgba(0, 0, 0, 0.14);
+	border-radius: 8px;
+	background: rgba(255, 255, 255, 0.88);
+	cursor: pointer;
 	transition:
-		box-shadow 0.15s,
 		transform 0.5s var(--ease),
 		opacity 0.5s var(--ease),
 		background 0.15s,
-		color 0.15s;
+		border-color 0.15s;
 }
-.tool[aria-pressed="true"] {
-	transform: none;
+.tool:hover {
+	border-color: rgba(0, 0, 0, 0.32);
+	background: var(--wash);
 }
-.tool:active,
-.tool[aria-pressed="true"]:active {
-	transform: translateY(1px);
+.tool:active {
+	background: #e6e6e6;
 }
 .icon {
 	width: 24px;
@@ -700,32 +778,31 @@ input[type="datetime-local"]:focus-visible {
 .icon .thin {
 	stroke-width: 0.8;
 }
-.icon .dot {
-	fill: currentColor;
-	stroke: none;
+/* Turning the instrument over turns the icon over too. */
+.tool-flip .icon {
+	transition: transform 0.5s var(--ease);
 }
-/* The filled half shows which face is up. */
-.flip-front,
-.flip-back {
-	transition: fill 0.4s var(--ease);
+.tool-flip[data-face="back"] .icon {
+	transform: scaleX(-1);
 }
-.tool-flip[data-face="front"] .flip-front,
-.tool-flip[data-face="back"] .flip-back {
-	fill: currentColor;
-}
-/* The rete slides off the plate in the icon too. */
-.sep-plate,
-.sep-rete {
+/* The halves part as the rete comes off, and the arrows turn round. */
+.sep-left,
+.sep-right,
+.sep-arrow {
 	transition: transform 1.1s var(--ease);
 }
-.sep-plate {
-	transform-origin: 12px 12px;
+.sep-arrow {
+	transform-box: fill-box;
+	transform-origin: center;
 }
-.tool-separate[aria-pressed="true"] .sep-plate {
-	transform: translateX(-4px) scale(0.78);
+.tool-separate[data-apart="true"] .sep-left {
+	transform: translateX(-3px);
 }
-.tool-separate[aria-pressed="true"] .sep-rete {
-	transform: translateX(7.5px);
+.tool-separate[data-apart="true"] .sep-right {
+	transform: translateX(3px);
+}
+.tool-separate[data-apart="true"] .sep-arrow {
+	transform: scaleX(-1);
 }
 /* The separate button only applies to the front; it sinks away on the back. */
 .tool-separate[data-shown="false"] {
@@ -815,6 +892,13 @@ input[type="datetime-local"]:focus-visible {
 	.tool-expand {
 		display: grid;
 	}
+	/* The label goes above, leaving the line to the field and its button. */
+	.row.datetime {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+	.row.datetime > label {
+		grid-column: 1 / -1;
+	}
 	.readout {
 		padding: 0 12px 8px;
 		font-size: 12px;
@@ -825,7 +909,8 @@ input[type="datetime-local"]:focus-visible {
 		height: auto;
 		position: static;
 		border-right: 0;
-		overflow: visible;
+		/* Keeps a page pulled out of the stack from widening the screen. */
+		overflow: clip;
 		padding: 22px 18px 56px;
 	}
 }

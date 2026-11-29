@@ -11,8 +11,19 @@ import type { AstrolabeState, SunPosition } from "./types";
 export const hemisphereSign = (st: AstrolabeState): 1 | -1 =>
 	st.lat < 0 ? -1 : 1;
 
+/**
+ * Year the stars, the obliquity and the calendar are worked out for: the year
+ * of the configured date, or the current year when no valid date is set.
+ */
+export function chartYear(st: AstrolabeState): number {
+	const d = new Date(st.dt);
+	return st.dt && !Number.isNaN(d.getTime())
+		? d.getFullYear()
+		: new Date().getFullYear();
+}
+
 export const effectiveObliquity = (st: AstrolabeState) =>
-	st.autoEps ? obliquity(st.epoch) : st.eps;
+	st.autoEps ? obliquity(chartYear(st)) : st.eps;
 
 function julianDate(st: AstrolabeState): number | null {
 	if (!st.dt) return null;

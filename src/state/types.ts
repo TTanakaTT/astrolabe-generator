@@ -12,6 +12,8 @@ export interface AstrolabeState {
 	lon: number;
 	// Date, time and rete rotation
 	dt: string;
+	/** Keep the date and time at the present moment. */
+	followNow: boolean;
 	linkTime: boolean;
 	/** Local sidereal time in hours. */
 	lst: number;
@@ -50,8 +52,7 @@ export interface AstrolabeState {
 	shadow: boolean;
 	alidade: boolean;
 	alidadeAngle: number;
-	// Astronomical constants
-	epoch: number;
+	// Astronomical constants (the epoch is the year of the date)
 	precess: boolean;
 	autoEps: boolean;
 	eps: number;

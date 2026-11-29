@@ -15,6 +15,7 @@
 		"showBack": "裏返して裏面を見る",
 		"showFront": "裏返して表面を見る",
 		"separate": "レテを図盤から外す",
+		"join": "レテを図盤に戻す",
 		"fullscreen": "全画面で表示",
 		"exitFullscreen": "全画面表示をやめる"
 	},
@@ -57,11 +58,14 @@
 			"rete": { "title": "レテ", "sub": "回転する星図" },
 			"limb": { "title": "縁と吊り環", "sub": "時刻と角度の目盛" },
 			"back": { "title": "裏面", "sub": "高度・暦・測量の目盛" },
-			"constants": { "title": "天文定数" }
+			"constants": {
+				"title": "天文定数",
+				"sub": "日時の年を元期として計算する"
+			}
 		},
 		"output": {
 			"display": { "title": "表示" },
-			"export": { "title": "保存と印刷" }
+			"export": { "title": "保存" }
 		}
 	},
 	"units": {
@@ -69,8 +73,7 @@
 		"hours": "時",
 		"mag": "等まで",
 		"times": "倍",
-		"mm": "mm",
-		"year": "年"
+		"mm": "mm"
 	},
 	"presets": {
 		"honolulu": "ホノルル",
@@ -188,9 +191,8 @@
 		"shadow": { "label": "影の方形", "note": "建物の高さを測る" },
 		"alidade": { "label": "裏面に描く" },
 		"alidadeAngle": { "label": "高度角" },
-		"epoch": { "label": "元期（西暦年）", "note": "星と暦の基準" },
 		"precess": { "label": "恒星の位置に歳差を反映する" },
-		"autoEps": { "label": "黄道傾斜角を元期から計算する" },
+		"autoEps": { "label": "黄道傾斜角を日時の年から計算する" },
 		"eps": { "label": "黄道傾斜角" },
 		"limitAuto": { "label": "外周を南回帰線にする" },
 		"limitDec": { "label": "外周の赤緯", "note": "これより南の星は載らない" },
@@ -224,15 +226,10 @@
 		"now": "現在時刻",
 		"svg": "SVG保存",
 		"png": "PNG保存",
-		"print": "印刷",
-		"link": "URLコピー",
 		"reset": "初期化"
 	},
 	"messages": {
-		"printNote": "印刷するときは倍率を100%にしてください。どの面も同じ縮尺で出力されます。レテを図盤から外した状態では、図盤とレテを別々のファイル・ページに出力するので、切り抜いて重ねられます。",
-		"copied": "コピー済み",
-		"copyFailed": "コピー失敗",
-		"copyManual": "URL欄から",
+		"saveNote": "SVGは出力する外径どおりの実寸（mm）で、PNGは300dpiで保存されます。印刷するときは倍率を100%にしてください。どの面も同じ縮尺で出力されます。レテを図盤から外した状態では、図盤とレテを別々のファイルに保存するので、切り抜いて重ねられます。",
 		"pngWorking": "作成中…",
 		"pngFailed": "PNGを作れませんでした。SVGで保存してください。"
 	}

@@ -19,11 +19,13 @@ const fields: Field[] = PANEL.flatMap((tab) =>
 );
 
 describe("control panel schema", () => {
-	it("shows every setting exactly once (the face and separation are chosen on the drawing)", () => {
+	// The face and separation are chosen on the drawing, and following the
+	// present moment is set by the date field and its button.
+	it("shows every setting exactly once", () => {
 		const keys = fields.map((f) => f.key);
 		expect(new Set(keys).size).toBe(keys.length);
 		const expected = (Object.keys(DEFAULT_STATE) as StateKey[]).filter(
-			(k) => k !== "view" && k !== "separated",
+			(k) => k !== "view" && k !== "separated" && k !== "followNow",
 		);
 		expect([...keys].sort()).toEqual([...expected].sort());
 	});
@@ -61,10 +63,24 @@ describe("control panel schema", () => {
 				"showBack",
 				"showFront",
 				"separate",
+				"join",
 				"fullscreen",
 				"exitFullscreen",
 			])
 				expect(t(`stage.${key}`), key).toBeTypeOf("string");
+		});
+
+		it("has a label for every action button", () => {
+			for (const tab of PANEL)
+				for (const s of tab.sections)
+					for (const item of s.items) {
+						if (item.type !== "actions") continue;
+						for (const { id, busyKey } of item.actions) {
+							expect(t(`actions.${id}`), id).toBeTypeOf("string");
+							if (busyKey) expect(t(busyKey), busyKey).toBeTypeOf("string");
+						}
+					}
+			expect(t("actions.now"), "now").toBeTypeOf("string");
 		});
 
 		it("has a label for every option of a choice", () => {

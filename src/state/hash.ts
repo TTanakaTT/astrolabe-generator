@@ -3,13 +3,14 @@ import type { AstrolabeState, StateKey } from "./types";
 
 /**
  * The state is stored in the URL fragment as `key=value` pairs, keeping only
- * values that differ from the defaults so that links stay short.
+ * values that differ from the defaults so that links stay short. The date is
+ * stored only when it is not following the present moment.
  */
 export function stateToHash(st: AstrolabeState): string {
 	const parts: string[] = [];
 	for (const k of Object.keys(DEFAULT_STATE) as StateKey[]) {
 		const v = st[k];
-		if (v === DEFAULT_STATE[k] && k !== "dt") continue;
+		if (k === "dt" ? st.followNow : v === DEFAULT_STATE[k]) continue;
 		if (k === "lst" && st.linkTime) continue;
 		if (k === "ruleAngle" && st.ruleSun) continue;
 		const raw =
@@ -56,6 +57,9 @@ export function stateFromHash(hash: string): AstrolabeState {
 		} else out[k] = v;
 	}
 	upgradeView(out);
+	// Older links always carried the date and had no notion of following the
+	// present moment; they open at the date they were made for.
+	if (/(^|&)dt=/.test(h) && !/(^|&)followNow=/.test(h)) out.followNow = false;
 	return out as unknown as AstrolabeState;
 }
 

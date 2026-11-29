@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ActionId, ActionsItem } from "./schema";
 
 /**
- * An action may return a translation key to flash on its button for a moment
- * (e.g. "Copied"), or a promise of one.
+ * An action may return a translation key to flash on its button for a moment,
+ * or a promise of one.
  */
 export type ActionHandler = () =>
 	| string
@@ -44,7 +44,10 @@ export function ActionButtons({ item, handlers }: Props) {
 	};
 
 	return (
-		<div className="buttons">
+		<div
+			className="buttons"
+			style={{ "--cols": item.actions.length } as CSSProperties}
+		>
 			{item.actions.map(({ id, busyKey }) => (
 				<button
 					key={id}

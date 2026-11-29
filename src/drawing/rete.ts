@@ -2,6 +2,7 @@ import { eclToEq, precess } from "../astro/astronomy";
 import { atan2, clamp, round2 as n, type Point } from "../astro/math";
 import { STARS } from "../astro/stars";
 import { starName } from "../i18n/chart";
+import { chartYear } from "../state/derive";
 import { R, R1, ZODIAC_SYMBOLS } from "./constants";
 import type { Geometry } from "./geometry";
 import { starLabelsSvg } from "./starLabels";
@@ -121,11 +122,10 @@ export function reteSvg(g: Geometry): Rete {
 
 	// Stars.
 	const stars: ReteStar[] = [];
+	const year = chartYear(st);
 	for (const S of STARS) {
 		if (S.mag > st.magLimit) continue;
-		const [ra, dec] = st.precess
-			? precess(S.ra, S.dec, st.epoch)
-			: [S.ra, S.dec];
+		const [ra, dec] = st.precess ? precess(S.ra, S.dec, year) : [S.ra, S.dec];
 		if (s * dec < lim + 1) continue;
 		const p = RP(ra, dec);
 		const r = Math.hypot(p[0], p[1]);

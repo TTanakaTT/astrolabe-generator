@@ -15,6 +15,7 @@
 		"showBack": "Turn over to the back",
 		"showFront": "Turn over to the front",
 		"separate": "Take the rete off the plate",
+		"join": "Put the rete back on the plate",
 		"fullscreen": "Full screen",
 		"exitFullscreen": "Leave full screen"
 	},
@@ -66,11 +67,14 @@
 				"title": "Back",
 				"sub": "Altitude, calendar and surveying scales"
 			},
-			"constants": { "title": "Astronomical constants" }
+			"constants": {
+				"title": "Astronomical constants",
+				"sub": "Worked out for the year of the date"
+			}
 		},
 		"output": {
 			"display": { "title": "Display" },
-			"export": { "title": "Save & print" }
+			"export": { "title": "Save" }
 		}
 	},
 	"units": {
@@ -78,8 +82,7 @@
 		"hours": "h",
 		"mag": "mag",
 		"times": "×",
-		"mm": "mm",
-		"year": ""
+		"mm": "mm"
 	},
 	"presets": {
 		"honolulu": "Honolulu",
@@ -215,9 +218,8 @@
 		"shadow": { "label": "Shadow square", "note": "heights of buildings" },
 		"alidade": { "label": "Draw on the back" },
 		"alidadeAngle": { "label": "Altitude" },
-		"epoch": { "label": "Epoch (year)", "note": "for stars and calendar" },
 		"precess": { "label": "Apply precession to star positions" },
-		"autoEps": { "label": "Compute obliquity from the epoch" },
+		"autoEps": { "label": "Compute obliquity from the year" },
 		"eps": { "label": "Obliquity of the ecliptic" },
 		"limitAuto": { "label": "Edge at the Tropic of Capricorn" },
 		"limitDec": {
@@ -254,15 +256,10 @@
 		"now": "Now",
 		"svg": "Save SVG",
 		"png": "Save PNG",
-		"print": "Print",
-		"link": "Copy link",
 		"reset": "Reset"
 	},
 	"messages": {
-		"printNote": "Print at 100% scale. All faces share the same scale. With the rete taken off the plate, the plate and the rete are saved and printed separately, so you can cut them out and stack them.",
-		"copied": "Copied",
-		"copyFailed": "Copy failed",
-		"copyManual": "See URL bar",
+		"saveNote": "SVG is saved at the output diameter in millimetres, and PNG at 300 dpi; print at 100% scale. All faces share the same scale. With the rete taken off the plate, the plate and the rete are saved as separate files, so you can cut them out and stack them.",
 		"pngWorking": "Working…",
 		"pngFailed": "Could not create the PNG. Please save as SVG instead."
 	}

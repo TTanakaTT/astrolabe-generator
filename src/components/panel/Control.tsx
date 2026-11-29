@@ -11,10 +11,12 @@ interface Props {
 	state: AstrolabeState;
 	sun: SunPosition | null;
 	onChange: (key: StateKey, value: AstrolabeState[StateKey]) => void;
+	/** Bring the date back to the present moment and follow it. */
+	onNow: () => void;
 }
 
 /** A single labelled control generated from the panel schema. */
-export function Control({ field, state, sun, onChange }: Props) {
+export function Control({ field, state, sun, onChange, onNow }: Props) {
 	const { t } = useTranslation();
 	const { key } = field;
 	const id = `c-${key}`;
@@ -176,7 +178,7 @@ export function Control({ field, state, sun, onChange }: Props) {
 			);
 		case "datetime":
 			return (
-				<div className="row">
+				<div className="row datetime">
 					<label htmlFor={id}>{label}</label>
 					<input
 						type="datetime-local"
@@ -186,6 +188,14 @@ export function Control({ field, state, sun, onChange }: Props) {
 						disabled={disabled}
 						onChange={(e) => set(e.target.value)}
 					/>
+					<button
+						type="button"
+						className="push btn"
+						disabled={disabled || state.followNow}
+						onClick={onNow}
+					>
+						{t("actions.now")}
+					</button>
 					{hint}
 				</div>
 			);

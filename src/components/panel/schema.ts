@@ -7,8 +7,7 @@ import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
  * The panel has three tabs. "Observe" holds what you turn and set on the
  * instrument, part by part in the order they are stacked (plate, rete, rule,
  * then the alidade on the back). "Scales" chooses the lines and scales drawn
- * on each part. "Output" covers how the drawing is shown, and saving and
- * printing it.
+ * on each part. "Output" covers how the drawing is shown and saving it.
  *
  * Labels come from the locale files: `controls.<key>.label`,
  * `controls.<key>.hint`, `controls.<key>.note`, `controls.<key>.prefix`,
@@ -17,7 +16,7 @@ import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
  * `sections.<tab>.<id>.title` and `sections.<tab>.<id>.sub`.
  */
 
-export type UnitKey = "deg" | "hours" | "mag" | "times" | "mm" | "year";
+export type UnitKey = "deg" | "hours" | "mag" | "times" | "mm";
 type DisabledFn = (st: AstrolabeState, sun: SunPosition | null) => boolean;
 
 interface FieldBase {
@@ -76,11 +75,15 @@ export interface CheckField extends FieldBase {
 	type: "check";
 }
 
+/**
+ * A date and time, with a button beside it that brings it back to the present
+ * moment. The button is disabled while the date follows the present.
+ */
 export interface DateTimeField extends FieldBase {
 	type: "datetime";
 }
 
-export type ActionId = "now" | "svg" | "png" | "print" | "link" | "reset";
+export type ActionId = "now" | "svg" | "png" | "reset";
 
 export interface ActionsItem {
 	type: "actions";
@@ -152,7 +155,6 @@ export const PANEL: readonly PanelTab[] = [
 					{ type: "check", key: "rete" },
 					{ type: "check", key: "linkTime" },
 					{ type: "datetime", key: "dt" },
-					{ type: "actions", actions: [{ id: "now" }] },
 					{
 						type: "number",
 						key: "lon",
@@ -333,16 +335,8 @@ export const PANEL: readonly PanelTab[] = [
 			},
 			{
 				id: "constants",
+				sub: true,
 				items: [
-					{
-						type: "number",
-						key: "epoch",
-						min: -3000,
-						max: 5000,
-						step: 1,
-						unit: "year",
-						note: true,
-					},
 					{ type: "check", key: "precess" },
 					{ type: "check", key: "autoEps" },
 					{
@@ -409,12 +403,10 @@ export const PANEL: readonly PanelTab[] = [
 						actions: [
 							{ id: "svg" },
 							{ id: "png", busyKey: "messages.pngWorking" },
-							{ id: "print" },
-							{ id: "link" },
 							{ id: "reset" },
 						],
 					},
-					{ type: "note", textKey: "messages.printNote" },
+					{ type: "note", textKey: "messages.saveNote" },
 				],
 			},
 		],

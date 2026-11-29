@@ -1,5 +1,6 @@
 import { isLeapYear, jdCal, sunLon } from "../astro/astronomy";
 import { cos, round2 as n, norm360, sin } from "../astro/math";
+import { chartYear } from "../state/derive";
 import { RIM, ROUT, ZODIAC_SYMBOLS } from "./constants";
 import type { Geometry } from "./geometry";
 import { circ, line, text, textAt, tick } from "./svg";
@@ -58,7 +59,7 @@ export function backSvg(g: Geometry): string {
 
 	if (st.calendar) {
 		o += circ(0, 0, rC1, "t");
-		const y = Math.round(st.epoch);
+		const y = chartYear(st);
 		const ml = [
 			31,
 			isLeapYear(y) ? 29 : 28,

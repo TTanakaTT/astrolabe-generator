@@ -120,10 +120,9 @@ export function AstrolabeCanvas({
 		.filter(Boolean)
 		.join(" ");
 
-	// A rete that is not laid on the front fades in as it comes off the plate;
-	// the rule lifts away first.
+	// A rete that is not laid on the front fades in as it comes off the plate.
+	// The rule stays pinned to the plate.
 	const reteOpacity = reteOnPlate ? 1 : t;
-	const ruleOpacity = 1 - t;
 
 	return (
 		<div
@@ -163,12 +162,7 @@ export function AstrolabeCanvas({
 					</g>
 				)}
 				{scene.rule !== null && (
-					<g
-						ref={ruleLayer}
-						transform={translate(layout.plate)}
-						opacity={ruleOpacity}
-						visibility={ruleOpacity > 0 ? undefined : "hidden"}
-					>
+					<g ref={ruleLayer} transform={translate(layout.plate)}>
 						<SvgMarkup
 							id="rule"
 							transform={rotate(rotation.rule)}
