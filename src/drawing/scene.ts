@@ -59,7 +59,7 @@ export function buildScene(
 	if (st.view === "back") {
 		if (st.throne) scene.base += throneSvg();
 		scene.base += backSvg(g);
-		if (st.alidade) scene.base += alidadeSvg(st.alidadeAngle);
+		scene.base += alidadeSvg(st.alidadeAngle);
 	} else {
 		if (st.throne) scene.base += throneSvg();
 		scene.base += limbSvg(g);

@@ -233,7 +233,7 @@
 			}
 		},
 		"throne": {
-			"label": "吊り環（クルシ）",
+			"label": "スローンとリング",
 			"note": "吊るして鉛直に保つ"
 		},
 		"altScale": {
@@ -258,9 +258,6 @@
 		"shadow": {
 			"label": "影の方形",
 			"note": "建物の高さを測る"
-		},
-		"alidade": {
-			"label": "裏面に描く"
 		},
 		"alidadeAngle": {
 			"label": "高度角"

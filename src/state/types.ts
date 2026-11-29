@@ -51,7 +51,6 @@ export interface AstrolabeState {
 	sineQ: boolean;
 	hourArcs: boolean;
 	shadow: boolean;
-	alidade: boolean;
 	alidadeAngle: number;
 	// Astronomical constants (the epoch is the year of the date)
 	precess: boolean;

@@ -202,7 +202,6 @@ export const PANEL: readonly PanelTab[] = [
 				id: "alidade",
 				sub: true,
 				items: [
-					{ type: "check", key: "alidade" },
 					{
 						type: "slider",
 						key: "alidadeAngle",

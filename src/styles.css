@@ -14,6 +14,9 @@
 		inset 0 2px 4px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.4),
 		0 1px 0 rgba(255, 255, 255, 0.9);
 	--ease: cubic-bezier(0.65, 0, 0.35, 1);
+	/* Gathering speed as it drops, and slowing to a stop as it is raised. */
+	--fall: cubic-bezier(0.55, 0, 1, 0.45);
+	--lift: cubic-bezier(0, 0.55, 0.45, 1);
 	--bar-h: 48px;
 	--ui:
 		"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic",
@@ -195,7 +198,8 @@ input {
 	letter-spacing: 0.06em;
 	color: var(--graphite);
 	cursor: pointer;
-	transition: height 0.24s var(--ease);
+	/* Lowered with its plate: the same fall as .page.sink. */
+	transition: height 0.16s var(--fall);
 }
 .ptab::before {
 	content: "";
@@ -213,12 +217,14 @@ input {
 .ptab:hover::before {
 	background: linear-gradient(#f7f7f5, #dadad6);
 }
-.ptab[aria-selected="true"] {
+.ptab[data-raised="true"] {
 	z-index: 1;
 	height: 36px;
 	color: var(--ink);
+	/* Raised with its plate: the same lift as .page.rise. */
+	transition: height 0.22s var(--lift);
 }
-.ptab[aria-selected="true"]::before {
+.ptab[data-raised="true"]::before {
 	border-bottom-color: transparent;
 	background: linear-gradient(#fff, var(--paper));
 	box-shadow:
@@ -227,37 +233,30 @@ input {
 }
 
 /*
- * Changing pages slides them sideways, in the order of the tabs: the page on
- * show slides out away from the chosen tab, and the chosen page follows in
- * from its side.
+ * Changing pages: the plate on show sinks into the rack, falling into the
+ * shade behind the others, and the chosen plate rises out of it into place.
+ * Each moves rigidly and stops dead, with no bending or bounce, as metal
+ * would; the index tabs sink and rise with their plates.
  */
-.pages {
-	display: grid;
-}
 .page {
-	grid-area: 1 / 1;
-	min-width: 0;
+	--drop: 28px;
 }
-.page.leave {
-	pointer-events: none;
-	animation: page-leave 0.18s cubic-bezier(0.55, 0, 1, 0.45) both;
+.page.sink {
+	animation: plate-sink 0.16s var(--fall) forwards;
 }
-.page.enter {
-	animation: page-enter 0.26s cubic-bezier(0, 0.55, 0.45, 1) 0.12s both;
+.page.rise {
+	animation: plate-rise 0.22s var(--lift);
 }
-.page.prev {
-	--slide: -1;
-}
-@keyframes page-leave {
+@keyframes plate-sink {
 	to {
-		transform: translateX(calc(var(--slide, 1) * -32%));
-		opacity: 0;
+		transform: translateY(var(--drop));
+		filter: brightness(0.78);
 	}
 }
-@keyframes page-enter {
+@keyframes plate-rise {
 	from {
-		transform: translateX(calc(var(--slide, 1) * 32%));
-		opacity: 0;
+		transform: translateY(var(--drop));
+		filter: brightness(0.78);
 	}
 }
 .psec {

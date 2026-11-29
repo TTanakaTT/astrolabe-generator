@@ -259,9 +259,6 @@
 			"label": "Shadow square",
 			"note": "heights of buildings"
 		},
-		"alidade": {
-			"label": "Draw on the back"
-		},
 		"alidadeAngle": {
 			"label": "Altitude"
 		},
