@@ -34,8 +34,7 @@ export function App() {
 	const separated = state.view === "front" && state.separated;
 	let dragTarget: "rete" | "rule" | null = null;
 	if (state.view === "front") {
-		// A rete taken off the plate is always shown; the rule stays on the plate.
-		if (state.drag === "rete" && (state.rete || separated)) dragTarget = "rete";
+		if (state.drag === "rete") dragTarget = "rete";
 		if (state.drag === "rule" && state.rule) dragTarget = "rule";
 	}
 
@@ -93,7 +92,6 @@ export function App() {
 					rotation={rotation}
 					ariaLabel={svgLabel}
 					separated={separated}
-					reteOnPlate={state.rete}
 					dragTarget={dragTarget}
 					onRotate={(target, delta) =>
 						dispatch({

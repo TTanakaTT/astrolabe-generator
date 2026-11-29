@@ -14,8 +14,8 @@ interface SceneInput {
 
 /**
  * Build the scene for the current settings. Sidereal time and the rule angle
- * only change rotations, and laying the rete on the plate or taking it off
- * only shows or moves parts, so they are reset before the inputs are
+ * only change rotations, and taking the rete off the plate only moves parts,
+ * so they are reset before the inputs are
  * serialized into the cache key; this keeps dragging and the separation
  * animation cheap.
  */
@@ -25,7 +25,7 @@ export function useScene(
 	sun: SunPosition | null,
 ): Scene {
 	const key = JSON.stringify({
-		state: { ...state, lst: 0, ruleAngle: 0, separated: false, rete: true },
+		state: { ...state, lst: 0, ruleAngle: 0, separated: false },
 		sun,
 	} satisfies SceneInput);
 	return useMemo(() => {

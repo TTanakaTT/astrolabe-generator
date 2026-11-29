@@ -35,25 +35,29 @@
 		"output": "Output"
 	},
 	"sections": {
-		"mater": {
-			"title": "Mater",
-			"sub": "The body that holds the plate and rete, with scales on its rim and back"
+		"materFront": {
+			"title": "Mater (front)",
+			"sub": "The body that holds the plate and rete. Its rim carries the scales for measuring"
 		},
 		"plate": {
 			"title": "Plate",
-			"sub": "The sky's grid for one latitude, swapped to suit the place"
+			"sub": "A disc engraved with lines of altitude and direction as seen from the ground. It differs with latitude"
 		},
 		"rete": {
 			"title": "Rete",
-			"sub": "A turning star map that lays the sky of a moment over the plate"
+			"sub": "A turning disc that carries the star map: the ecliptic and the bright stars"
 		},
 		"rule": {
 			"title": "Rule",
-			"sub": "Lay it across the Sun to read the time on the limb"
+			"sub": "Finds the time from the Sun's position"
+		},
+		"materBack": {
+			"title": "Mater (back)",
+			"sub": "Scales for reading the altitude measured with the alidade, the calendar and heights"
 		},
 		"alidade": {
 			"title": "Alidade",
-			"sub": "Sight a body through it on the back to measure its altitude"
+			"sub": "Measures altitude by sighting through two holes (the sights)"
 		},
 		"constants": {
 			"title": "Astronomical constants",
@@ -74,22 +78,22 @@
 		"mm": "mm"
 	},
 	"presets": {
-		"maunakea": "Mauna Kea",
-		"palomar": "Palomar",
-		"paranal": "Paranal",
-		"lapalma": "La Palma",
-		"greenwich": "Greenwich",
+		"hawaii": "Hawaii",
+		"california": "California",
+		"atacama": "Atacama",
+		"canary": "Canary Islands",
+		"london": "London",
 		"paris": "Paris",
-		"sutherland": "Sutherland",
-		"pulkovo": "Pulkovo",
+		"capetown": "Cape Town",
+		"petersburg": "St Petersburg",
 		"samarkand": "Samarkand",
-		"purplemountain": "Purple Mountain",
-		"mitaka": "Mitaka",
-		"parkes": "Parkes"
+		"nanjing": "Nanjing",
+		"tokyo": "Tokyo",
+		"sydney": "Sydney"
 	},
 	"controls": {
 		"preset": {
-			"label": "Observatory"
+			"label": "Region"
 		},
 		"lat": {
 			"label": "Latitude",
@@ -154,9 +158,6 @@
 		"plateLabels": {
 			"label": "Plate labels"
 		},
-		"rete": {
-			"label": "Overlay on the front"
-		},
 		"reteStyle": {
 			"label": "Rete display",
 			"hint": "A cut-out rete hides the plate lines beneath it.",
@@ -172,8 +173,7 @@
 			"label": "Star names"
 		},
 		"starUpright": {
-			"label": "Keep names upright",
-			"note": "off: they turn with the rete"
+			"label": "Keep names upright"
 		},
 		"zodiacStyle": {
 			"label": "Zodiac signs",
@@ -199,6 +199,10 @@
 		},
 		"ruleAngle": {
 			"label": "Angle"
+		},
+		"ruleDec": {
+			"label": "Declination scale",
+			"note": "reads a body's declination"
 		},
 		"hourStyle": {
 			"label": "Hour scale",

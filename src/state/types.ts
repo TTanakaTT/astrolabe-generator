@@ -27,7 +27,6 @@ export interface AstrolabeState {
 	tropics: boolean;
 	plateLabels: boolean;
 	// Rete
-	rete: boolean;
 	reteStyle: "cut" | "line";
 	magLimit: number;
 	starNames: boolean;
@@ -38,6 +37,8 @@ export interface AstrolabeState {
 	// Rule
 	rule: boolean;
 	ruleAngle: number;
+	/** Declination scale along the rule. */
+	ruleDec: boolean;
 	// Limb and throne
 	hourStyle: "roman" | "0-23" | "24" | "none";
 	hourDiv: number;

@@ -6,8 +6,9 @@ import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
  *
  * The panel has three tabs. "Observe" holds what you turn and set on the
  * instrument, and "Scales" the lines and scales drawn on it; both are divided
- * by part, in the order the parts are stacked (mater, plate, rete, rule, then
- * the alidade on the back). The astronomical constants come last on "Scales".
+ * by part, the front in the order the parts are stacked (mater, plate, rete,
+ * rule), then the back (mater, alidade). The astronomical constants come last
+ * on "Scales".
  * "Output" covers how the drawing is shown and saving it.
  *
  * Labels come from the locale files: `controls.<key>.label`,
@@ -151,7 +152,6 @@ export const PANEL: readonly PanelTab[] = [
 				id: "rete",
 				sub: true,
 				items: [
-					{ type: "check", key: "rete" },
 					{ type: "check", key: "linkTime" },
 					{ type: "datetime", key: "dt" },
 					{
@@ -222,7 +222,7 @@ export const PANEL: readonly PanelTab[] = [
 		compact: true,
 		sections: [
 			{
-				id: "mater",
+				id: "materFront",
 				sub: true,
 				items: [
 					{
@@ -242,12 +242,6 @@ export const PANEL: readonly PanelTab[] = [
 						options: ["360", "quad", "none"],
 					},
 					{ type: "check", key: "throne", note: true },
-					{ type: "check", key: "altScale", note: true },
-					{ type: "check", key: "calendar", note: true },
-					{ type: "check", key: "zodiacRing" },
-					{ type: "check", key: "hourArcs", note: true },
-					{ type: "check", key: "shadow", note: true },
-					{ type: "check", key: "sineQ", note: true },
 				],
 			},
 			{
@@ -311,7 +305,6 @@ export const PANEL: readonly PanelTab[] = [
 					{
 						type: "check",
 						key: "starUpright",
-						note: true,
 						disabled: (s) => !s.starNames,
 					},
 					{
@@ -321,6 +314,23 @@ export const PANEL: readonly PanelTab[] = [
 						note: true,
 					},
 					{ type: "check", key: "bars" },
+				],
+			},
+			{
+				id: "rule",
+				sub: true,
+				items: [{ type: "check", key: "ruleDec", note: true }],
+			},
+			{
+				id: "materBack",
+				sub: true,
+				items: [
+					{ type: "check", key: "altScale", note: true },
+					{ type: "check", key: "calendar", note: true },
+					{ type: "check", key: "zodiacRing" },
+					{ type: "check", key: "hourArcs", note: true },
+					{ type: "check", key: "shadow", note: true },
+					{ type: "check", key: "sineQ", note: true },
 				],
 			},
 			{

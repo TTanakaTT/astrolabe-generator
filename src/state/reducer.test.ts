@@ -10,10 +10,10 @@ const base = reducer(
 const hoursApart = (a: number, b: number) => (((a - b) % 24) + 24) % 24;
 
 describe("reducer", () => {
-	it("fills in latitude and longitude from a preset city", () => {
+	it("fills in latitude and longitude from a preset region", () => {
 		const st = reducer(
 			{ ...base, preset: "" },
-			{ type: "set", key: "preset", value: "greenwich" },
+			{ type: "set", key: "preset", value: "london" },
 		);
 		expect(st.lat).toBeCloseTo(51.48, 2);
 		expect(st.lon).toBe(0);

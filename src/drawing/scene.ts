@@ -66,10 +66,8 @@ export function buildScene(
 		const plate = plateSvg(g);
 		scene.defs += plate.defs;
 		scene.base += plate.svg;
-		// The rete is built even when it is not laid on the front, so that it
-		// can be shown when it is taken off the plate.
 		addRete();
-		if (st.rule) scene.rule = ruleSvg();
+		if (st.rule) scene.rule = ruleSvg(st.ruleDec ? g : null);
 	}
 	return scene;
 }
@@ -87,12 +85,11 @@ export function viewParts(st: AstrolabeState): Part[] {
 }
 
 /** The pieces of a scene that belong to one part. */
-export function partScene(scene: Scene, part: Part, st: AstrolabeState): Scene {
+export function partScene(scene: Scene, part: Part): Scene {
 	switch (part) {
 		case "back":
-			return scene;
 		case "front":
-			return st.rete ? scene : { ...scene, rete: null, uprightStars: null };
+			return scene;
 		case "plate":
 			return { ...scene, rete: null, uprightStars: null, rule: null };
 		case "rete":
