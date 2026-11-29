@@ -27,6 +27,12 @@ npm run verify     # format, lint, type check and tests in one go
 Pushing to `main` deploys to GitHub Pages via `.github/workflows/deploy.yml`.
 In the repository settings, set **Pages → Source** to **GitHub Actions**.
 
+Every open pull request into `main` from a branch of this repository also gets a preview at
+`pr/<number>/` under the Pages URL; the workflow comments the link on the pull request and drops
+the preview once the pull request is closed. The workflow runs from `main`
+(`pull_request_target`), so changes to it take effect after they are merged. Pull requests from
+forks are not built.
+
 ## Project structure
 
 ```

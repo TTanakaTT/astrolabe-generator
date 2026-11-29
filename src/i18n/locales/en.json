@@ -11,12 +11,12 @@
 		"en": "English",
 		"ja": "日本語"
 	},
-	"views": {
-		"label": "Face to show",
-		"front": "Front",
-		"plate": "Plate & limb",
-		"rete": "Rete",
-		"back": "Back"
+	"stage": {
+		"showBack": "Turn over to the back",
+		"showFront": "Turn over to the front",
+		"separate": "Take the rete off the plate",
+		"fullscreen": "Full screen",
+		"exitFullscreen": "Leave full screen"
 	},
 	"readout": {
 		"lst": "Sidereal time",
@@ -29,8 +29,8 @@
 	},
 	"tabs": {
 		"label": "Settings",
-		"move": {
-			"label": "Move",
+		"observe": {
+			"label": "Observe",
 			"intro": "Set the parts in the order they are stacked: plate, rete, rule, then the alidade on the back."
 		},
 		"scales": {
@@ -40,7 +40,7 @@
 		"output": { "label": "Output" }
 	},
 	"sections": {
-		"move": {
+		"observe": {
 			"plate": {
 				"title": "Plate",
 				"sub": "One per latitude, swapped to suit the place"
@@ -69,7 +69,7 @@
 			"constants": { "title": "Astronomical constants" }
 		},
 		"output": {
-			"text": { "title": "Text & lines" },
+			"display": { "title": "Display" },
 			"export": { "title": "Save & print" }
 		}
 	},
@@ -82,35 +82,27 @@
 		"year": ""
 	},
 	"presets": {
-		"none": "Choose a city",
-		"tokyo": "Tokyo",
-		"sapporo": "Sapporo",
-		"osaka": "Osaka",
-		"fukuoka": "Fukuoka",
-		"naha": "Naha",
-		"london": "London",
-		"paris": "Paris",
+		"honolulu": "Honolulu",
 		"newyork": "New York",
+		"saopaulo": "São Paulo",
+		"reykjavik": "Reykjavík",
+		"london": "London",
+		"capetown": "Cape Town",
 		"cairo": "Cairo",
 		"baghdad": "Baghdad",
-		"samarkand": "Samarkand",
-		"sydney": "Sydney",
-		"equator": "On the equator"
+		"delhi": "Delhi",
+		"singapore": "Singapore",
+		"tokyo": "Tokyo",
+		"sydney": "Sydney"
 	},
 	"controls": {
 		"preset": { "label": "City" },
-		"lat": {
-			"label": "Latitude",
-			"hint": "North is positive, south negative. The drawing is mirrored for the southern hemisphere."
-		},
+		"lat": { "label": "Latitude", "prefix": "N" },
 		"lon": {
 			"label": "Longitude",
 			"hint": "At the same clock time, the sky's orientation shifts with longitude."
 		},
-		"dt": {
-			"label": "Date & time",
-			"hint": "Entered in your device's time zone."
-		},
+		"dt": { "label": "Date & time" },
 		"linkTime": { "label": "Turn to the date and time" },
 		"lst": {
 			"label": "Turn (sidereal time)",
@@ -125,18 +117,19 @@
 		"aziStep": {
 			"label": "Azimuth lines",
 			"note": "direction",
-			"options": { "0": "None" }
+			"options": { "0": "Off" }
 		},
 		"twilight": {
 			"label": "Twilight line",
 			"note": "dawn and dusk",
 			"options": {
-				"none": "None",
-				"6": "Civil −6°",
-				"12": "Nautical −12°",
-				"18": "Astronomical −18°",
-				"all": "All three"
-			}
+				"none": "Off",
+				"6": "−6°",
+				"12": "−12°",
+				"18": "−18°",
+				"all": "All"
+			},
+			"captions": { "6": "Civil", "12": "Nautical", "18": "Astro." }
 		},
 		"unequal": { "label": "Unequal hour lines", "note": "daylight in twelve" },
 		"tropics": {
@@ -146,10 +139,11 @@
 		"plateLabels": { "label": "Plate labels" },
 		"rete": { "label": "Overlay on the front" },
 		"reteStyle": {
-			"label": "Style",
+			"label": "Rete display",
+			"hint": "A cut-out rete hides the plate lines beneath it.",
 			"options": {
-				"cut": "Cut-out (hides lines below)",
-				"line": "Outline only"
+				"cut": "Cut out",
+				"line": "Outline"
 			}
 		},
 		"magLimit": { "label": "Stars down to" },
@@ -165,7 +159,7 @@
 		"eclTick": {
 			"label": "Ecliptic ticks",
 			"note": "the Sun's place",
-			"options": { "1": "Every 1°", "2": "Every 2°", "5": "Every 5°" }
+			"options": { "1": "1°", "2": "2°", "5": "5°" }
 		},
 		"bars": { "label": "Cross bars" },
 		"rule": { "label": "Overlay on the front" },
@@ -174,16 +168,16 @@
 			"label": "Hour scale",
 			"note": "time under the rule",
 			"options": {
-				"roman": "Roman I–XII twice",
-				"0-23": "0–23 h",
-				"24": "1–24 h",
-				"none": "None"
+				"roman": "I–XII ×2",
+				"0-23": "0–23",
+				"24": "1–24",
+				"none": "Off"
 			}
 		},
 		"hourDiv": {
 			"label": "Hour subdivision",
 			"options": {
-				"1": "None",
+				"1": "Off",
 				"2": "30 min",
 				"4": "15 min",
 				"6": "10 min",
@@ -192,11 +186,12 @@
 		},
 		"degStyle": {
 			"label": "Degree scale",
+			"hint": "0–360° counts from the top; 4 × 90° counts from the horizontal.",
 			"note": "turn in degrees",
 			"options": {
-				"360": "0–360° (0° at top)",
-				"quad": "4 × 90° (0° horizontal)",
-				"none": "None"
+				"360": "0–360°",
+				"quad": "4 × 90°",
+				"none": "Off"
 			}
 		},
 		"throne": {
@@ -232,7 +227,6 @@
 		"chartLang": {
 			"label": "Chart text",
 			"options": {
-				"auto": "Same as interface",
 				"en": "English",
 				"ja": "Japanese",
 				"la": "Latin"
@@ -240,15 +234,15 @@
 		},
 		"font": {
 			"label": "Typeface",
-			"options": { "serif": "Serif", "sans": "Sans-serif" }
+			"options": { "serif": "Serif", "sans": "Sans" }
 		},
 		"lw": { "label": "Line weight" },
 		"drag": {
-			"label": "Dragging the drawing",
+			"label": "Dragging turns",
 			"options": {
-				"rete": "Turns the rete",
-				"rule": "Turns the rule",
-				"none": "Does nothing"
+				"rete": "Rete",
+				"rule": "Rule",
+				"none": "Nothing"
 			}
 		},
 		"diameter": {
@@ -257,7 +251,7 @@
 		}
 	},
 	"actions": {
-		"now": "Use current time",
+		"now": "Now",
 		"svg": "Save SVG",
 		"png": "Save PNG",
 		"print": "Print",
@@ -265,10 +259,10 @@
 		"reset": "Reset"
 	},
 	"messages": {
-		"printNote": "Print at 100% scale. All faces share the same scale, so you can print the front, rete and back separately and stack them.",
+		"printNote": "Print at 100% scale. All faces share the same scale. With the rete taken off the plate, the plate and the rete are saved and printed separately, so you can cut them out and stack them.",
 		"copied": "Copied",
-		"copyFailed": "Could not copy",
-		"copyManual": "Copy from the address bar",
+		"copyFailed": "Copy failed",
+		"copyManual": "See URL bar",
 		"pngWorking": "Working…",
 		"pngFailed": "Could not create the PNG. Please save as SVG instead."
 	}

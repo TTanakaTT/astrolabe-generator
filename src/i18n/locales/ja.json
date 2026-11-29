@@ -11,12 +11,12 @@
 		"en": "English",
 		"ja": "日本語"
 	},
-	"views": {
-		"label": "表示する面",
-		"front": "表面",
-		"plate": "図盤と縁",
-		"rete": "レテ",
-		"back": "裏面"
+	"stage": {
+		"showBack": "裏返して裏面を見る",
+		"showFront": "裏返して表面を見る",
+		"separate": "レテを図盤から外す",
+		"fullscreen": "全画面で表示",
+		"exitFullscreen": "全画面表示をやめる"
 	},
 	"readout": {
 		"lst": "恒星時",
@@ -29,8 +29,8 @@
 	},
 	"tabs": {
 		"label": "設定の種類",
-		"move": {
-			"label": "動かす",
+		"observe": {
+			"label": "観測",
 			"intro": "重なっている順に、図盤・レテ・ルール、そして裏面のアリダードを動かします。"
 		},
 		"scales": {
@@ -40,7 +40,7 @@
 		"output": { "label": "出力" }
 	},
 	"sections": {
-		"move": {
+		"observe": {
 			"plate": {
 				"title": "図盤",
 				"sub": "観測地の緯度ごとに1枚作り、差し替えて使う"
@@ -60,7 +60,7 @@
 			"constants": { "title": "天文定数" }
 		},
 		"output": {
-			"text": { "title": "文字と線" },
+			"display": { "title": "表示" },
 			"export": { "title": "保存と印刷" }
 		}
 	},
@@ -73,35 +73,27 @@
 		"year": "年"
 	},
 	"presets": {
-		"none": "選んでください",
-		"tokyo": "東京",
-		"sapporo": "札幌",
-		"osaka": "大阪",
-		"fukuoka": "福岡",
-		"naha": "那覇",
-		"london": "ロンドン",
-		"paris": "パリ",
+		"honolulu": "ホノルル",
 		"newyork": "ニューヨーク",
+		"saopaulo": "サンパウロ",
+		"reykjavik": "レイキャビク",
+		"london": "ロンドン",
+		"capetown": "ケープタウン",
 		"cairo": "カイロ",
 		"baghdad": "バグダッド",
-		"samarkand": "サマルカンド",
-		"sydney": "シドニー",
-		"equator": "赤道上"
+		"delhi": "デリー",
+		"singapore": "シンガポール",
+		"tokyo": "東京",
+		"sydney": "シドニー"
 	},
 	"controls": {
 		"preset": { "label": "都市から選ぶ" },
-		"lat": {
-			"label": "緯度",
-			"hint": "北緯は正、南緯は負。南半球では図が左右反転します。"
-		},
+		"lat": { "label": "緯度", "prefix": "北緯" },
 		"lon": {
 			"label": "経度",
 			"hint": "同じ時刻でも、経度が違えば空の向きがずれます。"
 		},
-		"dt": {
-			"label": "日時",
-			"hint": "お使いの端末のタイムゾーンで入力します。"
-		},
+		"dt": { "label": "日時" },
 		"linkTime": { "label": "日時から回す" },
 		"lst": {
 			"label": "回転（恒星時）",
@@ -116,26 +108,28 @@
 		"aziStep": {
 			"label": "方位線の間隔",
 			"note": "方角",
-			"options": { "0": "描かない" }
+			"options": { "0": "なし" }
 		},
 		"twilight": {
 			"label": "薄明線",
 			"note": "夜明け・日暮れ",
 			"options": {
-				"none": "描かない",
-				"6": "市民薄明 −6°",
-				"12": "航海薄明 −12°",
-				"18": "天文薄明 −18°",
-				"all": "3種類すべて"
-			}
+				"none": "なし",
+				"6": "−6°",
+				"12": "−12°",
+				"18": "−18°",
+				"all": "すべて"
+			},
+			"captions": { "6": "市民薄明", "12": "航海薄明", "18": "天文薄明" }
 		},
 		"unequal": { "label": "不定時法の時刻線", "note": "昼を12等分した時刻" },
 		"tropics": { "label": "回帰線と赤道", "note": "夏至・冬至・春秋分の太陽" },
 		"plateLabels": { "label": "図盤の文字" },
 		"rete": { "label": "表面に重ねる" },
 		"reteStyle": {
-			"label": "描き方",
-			"options": { "cut": "切り抜き（下の線を隠す）", "line": "輪郭線だけ" }
+			"label": "レテの表示方法",
+			"hint": "切り抜きにすると、レテの下にある図盤の線を隠します。",
+			"options": { "cut": "切り抜き", "line": "輪郭線" }
 		},
 		"magLimit": { "label": "載せる恒星" },
 		"starNames": { "label": "恒星名" },
@@ -145,12 +139,12 @@
 		},
 		"zodiacStyle": {
 			"label": "黄道十二宮の書き方",
-			"options": { "name": "名前で書く", "symbol": "記号で書く" }
+			"options": { "name": "名前", "symbol": "記号" }
 		},
 		"eclTick": {
 			"label": "黄道の目盛",
 			"note": "太陽の位置",
-			"options": { "1": "1°ごと", "2": "2°ごと", "5": "5°ごと" }
+			"options": { "1": "1°", "2": "2°", "5": "5°" }
 		},
 		"bars": { "label": "十字の補強バー" },
 		"rule": { "label": "表面に重ねる" },
@@ -159,16 +153,16 @@
 			"label": "時刻目盛",
 			"note": "ルールで時刻を読む",
 			"options": {
-				"roman": "ローマ数字 I–XII を2周",
+				"roman": "I–XII×2",
 				"0-23": "0–23時",
 				"24": "1–24時",
-				"none": "描かない"
+				"none": "なし"
 			}
 		},
 		"hourDiv": {
 			"label": "時刻目盛の分割",
 			"options": {
-				"1": "分割しない",
+				"1": "なし",
 				"2": "30分",
 				"4": "15分",
 				"6": "10分",
@@ -177,11 +171,12 @@
 		},
 		"degStyle": {
 			"label": "角度目盛",
+			"hint": "0–360°は上から、90°×4は水平から数えます。",
 			"note": "回転を度で読む",
 			"options": {
-				"360": "0–360°（上が0°）",
-				"quad": "90°×4（水平が0°）",
-				"none": "描かない"
+				"360": "0–360°",
+				"quad": "90°×4",
+				"none": "なし"
 			}
 		},
 		"throne": { "label": "吊り環（クルシ）", "note": "吊るして鉛直に保つ" },
@@ -202,7 +197,6 @@
 		"chartLang": {
 			"label": "図の文字",
 			"options": {
-				"auto": "画面の言語に合わせる",
 				"en": "英語",
 				"ja": "日本語",
 				"la": "ラテン語"
@@ -210,15 +204,15 @@
 		},
 		"font": {
 			"label": "書体",
-			"options": { "serif": "明朝・セリフ", "sans": "ゴシック・サンセリフ" }
+			"options": { "serif": "明朝", "sans": "ゴシック" }
 		},
 		"lw": { "label": "線の太さ" },
 		"drag": {
-			"label": "図をドラッグすると",
+			"label": "ドラッグで回すもの",
 			"options": {
-				"rete": "レテが回る",
-				"rule": "ルールが回る",
-				"none": "何もしない"
+				"rete": "レテ",
+				"rule": "ルール",
+				"none": "なし"
 			}
 		},
 		"diameter": {
@@ -227,18 +221,18 @@
 		}
 	},
 	"actions": {
-		"now": "現在時刻にする",
-		"svg": "SVGを保存",
-		"png": "PNGを保存",
-		"print": "印刷する",
-		"link": "リンクをコピー",
-		"reset": "初期値に戻す"
+		"now": "現在時刻",
+		"svg": "SVG保存",
+		"png": "PNG保存",
+		"print": "印刷",
+		"link": "URLコピー",
+		"reset": "初期化"
 	},
 	"messages": {
-		"printNote": "印刷するときは倍率を100%にしてください。どの面も同じ縮尺で出力されるので、表面・レテ・裏面を別々に印刷して重ねられます。",
-		"copied": "コピーしました",
-		"copyFailed": "コピーできませんでした",
-		"copyManual": "アドレス欄からコピーしてください",
+		"printNote": "印刷するときは倍率を100%にしてください。どの面も同じ縮尺で出力されます。レテを図盤から外した状態では、図盤とレテを別々のファイル・ページに出力するので、切り抜いて重ねられます。",
+		"copied": "コピー済み",
+		"copyFailed": "コピー失敗",
+		"copyManual": "URL欄から",
 		"pngWorking": "作成中…",
 		"pngFailed": "PNGを作れませんでした。SVGで保存してください。"
 	}

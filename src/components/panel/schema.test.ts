@@ -19,13 +19,21 @@ const fields: Field[] = PANEL.flatMap((tab) =>
 );
 
 describe("control panel schema", () => {
-	it("shows every setting exactly once (the view is chosen above the drawing)", () => {
+	it("shows every setting exactly once (the face and separation are chosen on the drawing)", () => {
 		const keys = fields.map((f) => f.key);
 		expect(new Set(keys).size).toBe(keys.length);
 		const expected = (Object.keys(DEFAULT_STATE) as StateKey[]).filter(
-			(k) => k !== "view",
+			(k) => k !== "view" && k !== "separated",
 		);
 		expect([...keys].sort()).toEqual([...expected].sort());
+	});
+
+	it("lays every choice out as a full rectangle of keys", () => {
+		for (const f of fields) {
+			if (f.type !== "choice") continue;
+			const cols = f.columns ?? f.options.length;
+			expect(f.options.length % cols, f.key).toBe(0);
+		}
 	});
 
 	describe.each(Object.keys(LOCALES))("%s locale", (lng) => {
@@ -48,6 +56,30 @@ describe("control panel schema", () => {
 			}
 		});
 
+		it("has text for the buttons on the drawing", () => {
+			for (const key of [
+				"showBack",
+				"showFront",
+				"separate",
+				"fullscreen",
+				"exitFullscreen",
+			])
+				expect(t(`stage.${key}`), key).toBeTypeOf("string");
+		});
+
+		it("has a label for every option of a choice", () => {
+			for (const f of fields) {
+				if (f.type !== "choice") continue;
+				for (const v of f.options) {
+					const label = f.optionKey
+						? t(f.optionKey(v))
+						: (t(`controls.${f.key}.options.${v}`) ??
+							(f.degreeOptions ? v : undefined));
+					expect(label, `${f.key}=${v}`).toBeDefined();
+				}
+			}
+		});
+
 		it("has a label, and any hint or note asked for, for every control", () => {
 			for (const f of fields) {
 				expect(t(`controls.${f.key}.label`), f.key).toBeTypeOf("string");
@@ -55,6 +87,10 @@ describe("control panel schema", () => {
 					expect(t(`controls.${f.key}.hint`), f.key).toBeTypeOf("string");
 				if (f.note)
 					expect(t(`controls.${f.key}.note`), f.key).toBeTypeOf("string");
+				if (f.type === "choice" && f.captions)
+					expect(t(`controls.${f.key}.captions`), f.key).toBeTypeOf("object");
+				if (f.type === "number" && f.prefix)
+					expect(t(`controls.${f.key}.prefix`), f.key).toBeTypeOf("string");
 			}
 		});
 	});

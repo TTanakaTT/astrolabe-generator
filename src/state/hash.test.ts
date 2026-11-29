@@ -36,4 +36,19 @@ describe("URL hash", () => {
 		expect(st.chartLang).toBe("la");
 		expect(st.lat).toBe(DEFAULT_STATE.lat);
 	});
+
+	it("opens the old plate and rete views as the front with the rete taken off", () => {
+		for (const view of ["plate", "rete"]) {
+			const st = stateFromHash(`#view=${view}`);
+			expect(st.view).toBe("front");
+			expect(st.separated).toBe(true);
+		}
+		expect(stateFromHash("#view=back").view).toBe("back");
+		expect(stateFromHash("#view=sideways").view).toBe("front");
+	});
+
+	it("round-trips the separated front", () => {
+		const st = { ...sample, separated: true };
+		expect(stateFromHash(stateToHash(st))).toEqual(st);
+	});
 });

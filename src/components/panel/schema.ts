@@ -4,14 +4,16 @@ import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
 /**
  * Declarative description of the control panel.
  *
- * The panel has three tabs. "Move" holds what you turn and set on the
+ * The panel has three tabs. "Observe" holds what you turn and set on the
  * instrument, part by part in the order they are stacked (plate, rete, rule,
- * then the alidade on the back). "Scales" chooses the lines and scales drawn on
- * each part. "Output" covers text and export.
+ * then the alidade on the back). "Scales" chooses the lines and scales drawn
+ * on each part. "Output" covers how the drawing is shown, and saving and
+ * printing it.
  *
- * Labels come from the locale files: `controls.<key>.label`, `controls.<key>.hint`,
- * `controls.<key>.note` and `controls.<key>.options.<value>`; tab texts from
- * `tabs.<tab>.label` and `tabs.<tab>.intro`; section texts from
+ * Labels come from the locale files: `controls.<key>.label`,
+ * `controls.<key>.hint`, `controls.<key>.note`, `controls.<key>.prefix`,
+ * `controls.<key>.options.<value>` and `controls.<key>.captions.<value>`; tab
+ * texts from `tabs.<tab>.label` and `tabs.<tab>.intro`; section texts from
  * `sections.<tab>.<id>.title` and `sections.<tab>.<id>.sub`.
  */
 
@@ -26,12 +28,18 @@ interface FieldBase {
 	disabled?: DisabledFn;
 }
 
-export interface RangeField extends FieldBase {
-	type: "range";
+/**
+ * A slider read against a printed scale. The exact value is not shown: the
+ * scale has a labelled tick every `major` and a short tick every `minor`.
+ */
+export interface SliderField extends FieldBase {
+	type: "slider";
 	min: number;
 	max: number;
 	step: number;
 	unit?: UnitKey;
+	major: number;
+	minor: number;
 }
 
 export interface NumberField extends FieldBase {
@@ -40,13 +48,24 @@ export interface NumberField extends FieldBase {
 	max: number;
 	step: number;
 	unit?: UnitKey;
+	/** Text before the field (`controls.<key>.prefix`), e.g. "N" for latitude. */
+	prefix?: boolean;
 }
 
-export interface SelectField extends FieldBase {
-	type: "select";
+/**
+ * One of a few values, shown as a block of joined keys. The block is a full
+ * rectangle: `columns` keys per row (all options in one row by default), and
+ * the number of options is a multiple of it.
+ */
+export interface ChoiceField extends FieldBase {
+	type: "choice";
 	options: readonly (string | number)[];
-	/** Values are numbers rather than strings. */
-	numeric?: boolean;
+	columns?: number;
+	/**
+	 * Words printed under some keys (`controls.<key>.captions.<value>`), e.g.
+	 * the names of the twilights.
+	 */
+	captions?: boolean;
 	/** Options without a translation are shown as the value followed by a degree sign. */
 	degreeOptions?: boolean;
 	/** Translation key for an option label, overriding `controls.<key>.options.<value>`. */
@@ -65,7 +84,7 @@ export type ActionId = "now" | "svg" | "png" | "print" | "link" | "reset";
 
 export interface ActionsItem {
 	type: "actions";
-	actions: readonly { id: ActionId; primary?: boolean; busyKey?: string }[];
+	actions: readonly { id: ActionId; busyKey?: string }[];
 }
 
 export interface NoteItem {
@@ -74,9 +93,9 @@ export interface NoteItem {
 }
 
 export type Field =
-	| RangeField
+	| SliderField
 	| NumberField
-	| SelectField
+	| ChoiceField
 	| CheckField
 	| DateTimeField;
 export type PanelItem = Field | ActionsItem | NoteItem;
@@ -88,7 +107,7 @@ export interface PanelSection {
 	items: readonly PanelItem[];
 }
 
-export type TabId = "move" | "scales" | "output";
+export type TabId = "observe" | "scales" | "output";
 
 export interface PanelTab {
 	id: TabId;
@@ -101,7 +120,7 @@ export interface PanelTab {
 
 export const PANEL: readonly PanelTab[] = [
 	{
-		id: "move",
+		id: "observe",
 		intro: true,
 		sections: [
 			{
@@ -109,19 +128,20 @@ export const PANEL: readonly PanelTab[] = [
 				sub: true,
 				items: [
 					{
-						type: "select",
+						type: "choice",
 						key: "preset",
-						options: ["", ...PRESETS.map((p) => p.id)],
-						optionKey: (v) => `presets.${v || "none"}`,
+						options: PRESETS.map((p) => p.id),
+						columns: 3,
+						optionKey: (v) => `presets.${v}`,
 					},
 					{
-						type: "range",
+						type: "number",
 						key: "lat",
 						min: -89.5,
 						max: 89.5,
 						step: 0.01,
 						unit: "deg",
-						hint: true,
+						prefix: true,
 					},
 				],
 			},
@@ -131,10 +151,10 @@ export const PANEL: readonly PanelTab[] = [
 				items: [
 					{ type: "check", key: "rete" },
 					{ type: "check", key: "linkTime" },
-					{ type: "datetime", key: "dt", hint: true },
+					{ type: "datetime", key: "dt" },
 					{ type: "actions", actions: [{ id: "now" }] },
 					{
-						type: "range",
+						type: "number",
 						key: "lon",
 						min: -180,
 						max: 180,
@@ -144,12 +164,14 @@ export const PANEL: readonly PanelTab[] = [
 						disabled: (s) => !s.linkTime,
 					},
 					{
-						type: "range",
+						type: "slider",
 						key: "lst",
 						min: 0,
 						max: 24,
 						step: 0.01,
 						unit: "hours",
+						major: 6,
+						minor: 1,
 						hint: true,
 						disabled: (s) => s.linkTime,
 					},
@@ -163,12 +185,14 @@ export const PANEL: readonly PanelTab[] = [
 					{ type: "check", key: "rule" },
 					{ type: "check", key: "ruleSun" },
 					{
-						type: "range",
+						type: "slider",
 						key: "ruleAngle",
 						min: 0,
 						max: 360,
 						step: 0.1,
 						unit: "deg",
+						major: 90,
+						minor: 15,
 						disabled: (s, sun) => s.ruleSun && sun !== null,
 					},
 				],
@@ -179,12 +203,14 @@ export const PANEL: readonly PanelTab[] = [
 				items: [
 					{ type: "check", key: "alidade" },
 					{
-						type: "range",
+						type: "slider",
 						key: "alidadeAngle",
 						min: -90,
 						max: 90,
 						step: 0.1,
 						unit: "deg",
+						major: 30,
+						minor: 10,
 					},
 				],
 			},
@@ -200,38 +226,39 @@ export const PANEL: readonly PanelTab[] = [
 				sub: true,
 				items: [
 					{
-						type: "select",
+						type: "choice",
 						key: "almStep",
-						numeric: true,
 						degreeOptions: true,
-						options: [1, 2, 3, 5, 6, 10, 15],
+						options: [1, 2, 3, 5, 10, 15],
 						note: true,
 					},
 					{
-						type: "select",
+						type: "choice",
 						key: "aziStep",
-						numeric: true,
 						degreeOptions: true,
 						options: [0, 5, 10, 15, 30, 45],
 						note: true,
 					},
 					{
-						type: "select",
+						type: "choice",
 						key: "twilight",
 						options: ["none", "6", "12", "18", "all"],
 						note: true,
+						captions: true,
 					},
 					{ type: "check", key: "unequal", note: true },
 					{ type: "check", key: "tropics", note: true },
 					{ type: "check", key: "plateLabels" },
 					{ type: "check", key: "limitAuto" },
 					{
-						type: "range",
+						type: "slider",
 						key: "limitDec",
 						min: -70,
 						max: -5,
 						step: 0.5,
 						unit: "deg",
+						major: 10,
+						minor: 5,
 						note: true,
 						disabled: (s) => s.limitAuto,
 					},
@@ -242,12 +269,14 @@ export const PANEL: readonly PanelTab[] = [
 				sub: true,
 				items: [
 					{
-						type: "range",
+						type: "slider",
 						key: "magLimit",
 						min: 0,
 						max: 4,
 						step: 0.1,
 						unit: "mag",
+						major: 1,
+						minor: 0.5,
 					},
 					{ type: "check", key: "starNames" },
 					{
@@ -257,13 +286,11 @@ export const PANEL: readonly PanelTab[] = [
 						disabled: (s) => !s.starNames,
 					},
 					{
-						type: "select",
+						type: "choice",
 						key: "eclTick",
-						numeric: true,
 						options: [1, 2, 5],
 						note: true,
 					},
-					{ type: "select", key: "reteStyle", options: ["cut", "line"] },
 					{ type: "check", key: "bars" },
 				],
 			},
@@ -272,22 +299,22 @@ export const PANEL: readonly PanelTab[] = [
 				sub: true,
 				items: [
 					{
-						type: "select",
+						type: "choice",
 						key: "hourStyle",
 						options: ["roman", "0-23", "24", "none"],
 						note: true,
 					},
 					{
-						type: "select",
+						type: "choice",
 						key: "hourDiv",
-						numeric: true,
 						options: [1, 2, 4, 6, 12],
 					},
 					{
-						type: "select",
+						type: "choice",
 						key: "degStyle",
 						options: ["360", "quad", "none"],
 						note: true,
+						hint: true,
 					},
 					{ type: "check", key: "throne", note: true },
 				],
@@ -319,7 +346,7 @@ export const PANEL: readonly PanelTab[] = [
 					{ type: "check", key: "precess" },
 					{ type: "check", key: "autoEps" },
 					{
-						type: "range",
+						type: "number",
 						key: "eps",
 						min: 21,
 						max: 25,
@@ -335,24 +362,34 @@ export const PANEL: readonly PanelTab[] = [
 		id: "output",
 		sections: [
 			{
-				id: "text",
+				id: "display",
 				items: [
 					{
-						type: "select",
+						type: "choice",
 						key: "chartLang",
-						options: ["auto", "en", "ja", "la"],
+						// "Follow the interface" is stored as "auto" when the chosen
+						// language matches the interface (see chartLangChoice).
+						options: ["en", "ja", "la"],
 					},
-					{ type: "select", key: "zodiacStyle", options: ["name", "symbol"] },
-					{ type: "select", key: "font", options: ["serif", "sans"] },
+					{ type: "choice", key: "zodiacStyle", options: ["name", "symbol"] },
+					{ type: "choice", key: "font", options: ["serif", "sans"] },
 					{
-						type: "range",
+						type: "slider",
 						key: "lw",
 						min: 0.4,
 						max: 2.5,
 						step: 0.05,
 						unit: "times",
+						major: 0.5,
+						minor: 0.1,
 					},
-					{ type: "select", key: "drag", options: ["rete", "rule", "none"] },
+					{
+						type: "choice",
+						key: "reteStyle",
+						options: ["cut", "line"],
+						hint: true,
+					},
+					{ type: "choice", key: "drag", options: ["rete", "rule", "none"] },
 				],
 			},
 			{
@@ -370,7 +407,7 @@ export const PANEL: readonly PanelTab[] = [
 					{
 						type: "actions",
 						actions: [
-							{ id: "svg", primary: true },
+							{ id: "svg" },
 							{ id: "png", busyKey: "messages.pngWorking" },
 							{ id: "print" },
 							{ id: "link" },

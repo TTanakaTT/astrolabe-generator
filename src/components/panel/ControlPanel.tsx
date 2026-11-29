@@ -1,5 +1,11 @@
-import { type KeyboardEvent, useRef, useState } from "react";
+import {
+	type AnimationEvent,
+	type KeyboardEvent,
+	useRef,
+	useState,
+} from "react";
 import { useTranslation } from "react-i18next";
+import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
 import { ActionButtons, type ActionHandlers } from "./ActionButtons";
 import { Control } from "./Control";
@@ -38,16 +44,40 @@ function saveTab(id: TabId) {
 	}
 }
 
+/** Stage of turning to another page: lifting the old one, laying the new one. */
+type Turn = "lift" | "lay" | null;
+
 export function ControlPanel({ state, sun, onChange, actions }: Props) {
 	const { t } = useTranslation();
+	// The tab chosen, and the page on show; they differ while the page turns.
 	const [tabId, setTabId] = useState<TabId>(loadTab);
+	const [pageId, setPageId] = useState<TabId>(tabId);
+	const [turn, setTurn] = useState<Turn>(null);
 	const tab = PANEL.find((x) => x.id === tabId) ?? PANEL[0];
+	const page = PANEL.find((x) => x.id === pageId) ?? PANEL[0];
+	const target = useRef(tabId);
 
 	const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
 
 	const selectTab = (id: TabId) => {
 		setTabId(id);
 		saveTab(id);
+		target.current = id;
+		if (prefersReducedMotion()) setPageId(id);
+		else if (id !== pageId && turn === null) setTurn("lift");
+	};
+
+	// The page is a rigid plate hinged at the top: it swings up edge-on, the
+	// next page takes its place and swings back down.
+	const onTurnEnd = (e: AnimationEvent<HTMLDivElement>) => {
+		if (e.target !== e.currentTarget) return;
+		if (turn === "lift") {
+			setPageId(target.current);
+			setTurn("lay");
+		} else {
+			// Another tab may have been chosen while the page was coming down.
+			setTurn(target.current === pageId ? null : "lift");
+		}
 	};
 
 	// Arrow keys, Home and End move between tabs, as in the WAI-ARIA tabs pattern.
@@ -121,6 +151,7 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
 							tabRefs.current[x.id] = el;
 						}}
 						type="button"
+						className="ptab"
 						role="tab"
 						id={`ptab-${x.id}`}
 						tabIndex={x.id === tab.id ? 0 : -1}
@@ -135,11 +166,16 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
 			<div
 				id="ptabpanel"
 				role="tabpanel"
-				aria-labelledby={`ptab-${tab.id}`}
-				className={tab.compact ? "compact" : undefined}
+				aria-labelledby={`ptab-${page.id}`}
+				className={["page", page.compact ? "compact" : "", turn ?? ""]
+					.filter(Boolean)
+					.join(" ")}
+				onAnimationEnd={onTurnEnd}
 			>
-				{tab.intro && <p className="ptab-intro">{t(`tabs.${tab.id}.intro`)}</p>}
-				{tab.sections.map((section) => renderSection(tab, section))}
+				{page.intro && (
+					<p className="ptab-intro">{t(`tabs.${page.id}.intro`)}</p>
+				)}
+				{page.sections.map((section) => renderSection(page, section))}
 			</div>
 		</div>
 	);

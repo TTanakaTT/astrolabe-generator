@@ -1,9 +1,11 @@
-export type View = "front" | "plate" | "rete" | "back";
+export type View = "front" | "back";
 export type ChartLang = "auto" | "en" | "ja" | "la";
 export type ResolvedChartLang = Exclude<ChartLang, "auto">;
 
 export interface AstrolabeState {
 	view: View;
+	/** Show the plate and the rete apart, side by side (front only). */
+	separated: boolean;
 	// Location
 	preset: string;
 	lat: number;

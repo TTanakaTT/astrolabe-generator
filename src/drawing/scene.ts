@@ -60,20 +60,44 @@ export function buildScene(
 		if (st.throne) scene.base += throneSvg();
 		scene.base += backSvg(g);
 		if (st.alidade) scene.base += alidadeSvg(st.alidadeAngle);
-	} else if (st.view === "rete") {
-		addRete();
 	} else {
 		if (st.throne) scene.base += throneSvg();
 		scene.base += limbSvg(g);
 		const plate = plateSvg(g);
 		scene.defs += plate.defs;
 		scene.base += plate.svg;
-		if (st.view === "front") {
-			if (st.rete) addRete();
-			if (st.rule) scene.rule = ruleSvg();
-		}
+		// The rete is built even when it is not laid on the front, so that it
+		// can be shown when it is taken off the plate.
+		addRete();
+		if (st.rule) scene.rule = ruleSvg();
 	}
 	return scene;
+}
+
+/** A drawing saved or printed on its own. */
+export type Part = "front" | "plate" | "rete" | "back";
+
+/**
+ * The drawings that make up the current view: the back, the assembled front,
+ * or the plate and the rete apart.
+ */
+export function viewParts(st: AstrolabeState): Part[] {
+	if (st.view === "back") return ["back"];
+	return st.separated ? ["plate", "rete"] : ["front"];
+}
+
+/** The pieces of a scene that belong to one part. */
+export function partScene(scene: Scene, part: Part, st: AstrolabeState): Scene {
+	switch (part) {
+		case "back":
+			return scene;
+		case "front":
+			return st.rete ? scene : { ...scene, rete: null, uprightStars: null };
+		case "plate":
+			return { ...scene, rete: null, uprightStars: null, rule: null };
+		case "rete":
+			return { ...scene, defs: "", base: "", rule: null };
+	}
 }
 
 export const viewBoxAttr = `${VIEW_BOX.x} ${VIEW_BOX.y} ${VIEW_BOX.w} ${VIEW_BOX.h}`;

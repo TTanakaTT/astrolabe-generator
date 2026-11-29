@@ -1,7 +1,9 @@
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { clamp } from "../../astro/math";
 import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
 import { NumberInput } from "./NumberInput";
+import { scaleTicks } from "./scale";
 import type { Field } from "./schema";
 
 interface Props {
@@ -33,26 +35,14 @@ export function Control({ field, state, sun, onChange }: Props) {
 	const set = (v: AstrolabeState[StateKey]) => onChange(key, v);
 
 	switch (field.type) {
-		case "range": {
+		case "slider": {
 			const num = value as number;
+			const unit =
+				field.unit && field.unit !== "mag" ? t(`units.${field.unit}`) : "";
+			const ticks = scaleTicks(field.min, field.max, field.major, field.minor);
 			return (
-				<div className="row range">
-					<label htmlFor={`${id}-n`}>{label}</label>
-					<span className="num">
-						<NumberInput
-							id={`${id}-n`}
-							value={num}
-							min={field.min}
-							max={field.max}
-							step={field.step}
-							disabled={disabled}
-							live
-							onCommit={set}
-						/>
-						<span className="unit">
-							{field.unit ? t(`units.${field.unit}`) : ""}
-						</span>
-					</span>
+				<div className="row slider" data-disabled={disabled}>
+					<label htmlFor={id}>{label}</label>
 					<input
 						type="range"
 						id={id}
@@ -61,21 +51,37 @@ export function Control({ field, state, sun, onChange }: Props) {
 						step={field.step}
 						value={num}
 						disabled={disabled}
-						aria-label={labelText}
+						aria-valuetext={`${+num.toFixed(2)}${field.unit ? t(`units.${field.unit}`) : ""}`}
 						onChange={(e) => {
 							const v = parseFloat(e.target.value);
 							if (Number.isFinite(v)) set(clamp(v, field.min, field.max));
 						}}
 					/>
+					<div className="scale" aria-hidden="true">
+						{ticks.map((tick) => (
+							<span
+								key={tick.value}
+								className={tick.major ? "tick major" : "tick"}
+								style={{ left: `${tick.at * 100}%` }}
+							>
+								{tick.major && (
+									<span className="tick-label">{`${tick.value}${unit}`}</span>
+								)}
+							</span>
+						))}
+					</div>
 					{hint}
 				</div>
 			);
 		}
 		case "number":
 			return (
-				<div className="row">
+				<div className="row number">
 					<label htmlFor={id}>{label}</label>
 					<span className="num">
+						{field.prefix && (
+							<span className="unit">{t(`controls.${key}.prefix`)}</span>
+						)}
 						<NumberInput
 							id={id}
 							value={value as number}
@@ -92,30 +98,60 @@ export function Control({ field, state, sun, onChange }: Props) {
 					{hint}
 				</div>
 			);
-		case "select": {
+		case "choice": {
 			const optionLabel = (v: string | number) =>
 				field.optionKey
 					? t(field.optionKey(v))
 					: t(`controls.${key}.options.${v}`, {
 							defaultValue: field.degreeOptions ? `${v}°` : String(v),
 						});
+			const cols = { "--cols": field.columns ?? field.options.length };
+			const caption = (v: string | number) =>
+				field.captions
+					? t(`controls.${key}.captions.${v}`, { defaultValue: "" })
+					: "";
 			return (
-				<div className="row">
-					<label htmlFor={id}>{label}</label>
-					<select
-						id={id}
-						value={String(value)}
-						disabled={disabled}
-						onChange={(e) =>
-							set(field.numeric ? parseFloat(e.target.value) : e.target.value)
-						}
+				<div className="row choice">
+					<span className="lab" id={`${id}-label`}>
+						{label}
+					</span>
+					<div
+						className="bank chips"
+						style={cols as CSSProperties}
+						role="radiogroup"
+						aria-labelledby={`${id}-label`}
 					>
 						{field.options.map((v) => (
-							<option key={v} value={String(v)}>
+							<label
+								key={v}
+								className="key chip"
+								data-checked={v === value}
+								data-disabled={disabled}
+							>
+								<input
+									type="radio"
+									name={id}
+									value={String(v)}
+									checked={v === value}
+									disabled={disabled}
+									aria-describedby={
+										caption(v) ? `${id}-caption-${v}` : undefined
+									}
+									onChange={() => set(v)}
+								/>
 								{optionLabel(v)}
-							</option>
+							</label>
 						))}
-					</select>
+					</div>
+					{field.captions && (
+						<div className="captions" style={cols as CSSProperties}>
+							{field.options.map((v) => (
+								<span key={v} id={`${id}-caption-${v}`}>
+									{caption(v)}
+								</span>
+							))}
+						</div>
+					)}
 					{hint}
 				</div>
 			);

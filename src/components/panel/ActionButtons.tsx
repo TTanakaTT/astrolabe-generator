@@ -45,11 +45,11 @@ export function ActionButtons({ item, handlers }: Props) {
 
 	return (
 		<div className="buttons">
-			{item.actions.map(({ id, primary, busyKey }) => (
+			{item.actions.map(({ id, busyKey }) => (
 				<button
 					key={id}
 					type="button"
-					className={primary ? "btn primary" : "btn"}
+					className="push btn"
 					onClick={() => void run(id, busyKey)}
 				>
 					{t(labels[id] ?? `actions.${id}`)}

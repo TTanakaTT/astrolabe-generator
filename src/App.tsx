@@ -5,35 +5,40 @@ import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import type { ActionHandlers } from "./components/panel/ActionButtons";
 import { ControlPanel } from "./components/panel/ControlPanel";
 import { Readout } from "./components/Readout";
-import { ViewTabs } from "./components/ViewTabs";
-import { printDrawing, savePng, saveSvg } from "./export/exporters";
+import { StageControls } from "./components/StageControls";
+import { savePng, saveSvg } from "./export/exporters";
+import { useChartLang } from "./hooks/useChartLang";
 import { useDocumentMeta } from "./hooks/useDocumentMeta";
+import { useExpanded } from "./hooks/useExpanded";
+import { usePrintSheet } from "./hooks/usePrintSheet";
 import { useScene } from "./hooks/useScene";
-import { currentLanguage } from "./i18n";
 import { computeSun, effectiveObliquity, reteAngle } from "./state/derive";
 import { writeHash } from "./state/hash";
+import type { ResolvedChartLang } from "./state/types";
 import { useAstrolabeState } from "./state/useAstrolabeState";
 
 export function App() {
-	const { t, i18n } = useTranslation();
+	const { t } = useTranslation();
 	useDocumentMeta();
 
 	const [state, dispatch] = useAstrolabeState();
+	const [expanded, toggleExpanded] = useExpanded();
 	const sun = useMemo(() => computeSun(state), [state]);
-	const chartLang =
-		state.chartLang === "auto"
-			? currentLanguage(i18n.resolvedLanguage)
-			: state.chartLang;
+	const [chartLang, pickChartLang] = useChartLang(state.chartLang, (value) =>
+		dispatch({ type: "set", key: "chartLang", value }),
+	);
 	const scene = useScene(state, chartLang, sun);
 	const rotation = { rete: reteAngle(state), rule: state.ruleAngle };
 	const svgLabel = t("app.svgLabel");
+	usePrintSheet(state, scene, rotation);
 
+	const separated = state.view === "front" && state.separated;
 	let dragTarget: "rete" | "rule" | null = null;
-	if (state.view === "front") {
+	if (separated) {
+		if (state.drag === "rete") dragTarget = "rete";
+	} else if (state.view === "front") {
 		if (state.drag === "rete" && state.rete) dragTarget = "rete";
 		if (state.drag === "rule" && state.rule) dragTarget = "rule";
-	} else if (state.view === "rete" && state.drag === "rete") {
-		dragTarget = "rete";
 	}
 
 	const actions: ActionHandlers = {
@@ -51,7 +56,7 @@ export function App() {
 			}
 		},
 		print: () => {
-			printDrawing(state);
+			window.print();
 		},
 		link: async () => {
 			writeHash(state);
@@ -69,22 +74,41 @@ export function App() {
 	};
 
 	return (
-		<div className="app">
+		<div className={expanded ? "app expanded" : "app"}>
 			<header className="topbar">
 				<h1>{t("app.title")}</h1>
 				<LanguageSwitcher />
 			</header>
 			<section className="stage" aria-label={t("app.drawing")}>
-				<ViewTabs
+				<StageControls
 					view={state.view}
-					onChange={(view) =>
-						dispatch({ type: "set", key: "view", value: view })
+					separated={state.separated}
+					expanded={expanded}
+					onFlip={() =>
+						dispatch({
+							type: "set",
+							key: "view",
+							value: state.view === "front" ? "back" : "front",
+						})
 					}
+					onSeparate={() =>
+						dispatch({
+							type: "set",
+							key: "separated",
+							value: !state.separated,
+						})
+					}
+					onExpand={toggleExpanded}
 				/>
 				<AstrolabeCanvas
+					// Turning the instrument over starts afresh rather than
+					// animating the other face's layout.
+					key={state.view}
 					scene={scene}
 					rotation={rotation}
 					ariaLabel={svgLabel}
+					separated={separated}
+					reteOnPlate={state.rete}
 					dragTarget={dragTarget}
 					onRotate={(target, delta) =>
 						dispatch({
@@ -97,9 +121,13 @@ export function App() {
 			</section>
 			<aside className="panel">
 				<ControlPanel
-					state={state}
+					state={{ ...state, chartLang }}
 					sun={sun}
-					onChange={(key, value) => dispatch({ type: "set", key, value })}
+					onChange={(key, value) =>
+						key === "chartLang"
+							? pickChartLang(value as ResolvedChartLang)
+							: dispatch({ type: "set", key, value })
+					}
 					actions={actions}
 				/>
 				<p className="colophon">{t("app.colophon")}</p>
