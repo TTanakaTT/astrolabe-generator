@@ -183,14 +183,11 @@ input {
 	gap: 4px;
 	height: 36px;
 	padding: 0 8px;
-	margin: 0 0 18px;
-	border-bottom: 1px solid var(--ink);
 }
 .ptab {
 	position: relative;
 	z-index: 0;
 	height: 29px;
-	margin-bottom: -1px;
 	padding: 2px 6px 0;
 	border: 0;
 	background: none;
@@ -217,7 +214,7 @@ input {
 	background: linear-gradient(#f7f7f5, #dadad6);
 }
 .ptab[data-raised="true"] {
-	z-index: 1;
+	z-index: 2;
 	height: 36px;
 	color: var(--ink);
 	/* Rises as its plate is uncovered. */
@@ -247,8 +244,19 @@ input {
 	margin-top: -8px;
 	padding-top: 8px;
 }
+/*
+ * The plates lie in front of the tabs at the back: the page area is opaque
+ * and carries the rack's edge line, so a tab below the line is hidden behind
+ * it. The raised tab stands in front, joining its plate across the line.
+ */
 .pages {
+	position: relative;
+	z-index: 1;
 	display: grid;
+	margin-top: -1px;
+	padding-top: 18px;
+	border-top: 1px solid var(--ink);
+	background: var(--paper);
 }
 .page {
 	grid-area: 1 / 1;
@@ -264,7 +272,7 @@ input {
 	animation: plate-out 0.32s var(--fall) forwards;
 }
 .ptab.out {
-	z-index: 2;
+	z-index: 3;
 }
 @keyframes plate-out {
 	to {
@@ -274,20 +282,15 @@ input {
 .ptab.back {
 	animation: tab-back 0.34s linear;
 }
-/*
- * The tab is cut off at the top of the rack's edge line (its bottom 1px), so
- * the line stays drawn across the tab while it comes up.
- */
+/* The tab comes back up from behind the plates. */
 @keyframes tab-back {
 	0%,
 	25% {
-		transform: translateY(calc(100% - 1px));
-		clip-path: inset(-12px -12px 100% -12px);
+		transform: translateY(100%);
 		animation-timing-function: var(--lift);
 	}
 	100% {
 		transform: none;
-		clip-path: inset(-12px -12px 1px -12px);
 	}
 }
 .psec {
@@ -584,8 +587,9 @@ input[type="datetime-local"]:focus-visible {
 }
 
 /*
- * Check boxes are slide switches. A dot is printed in the slot at the off
- * end, under the knob; switching on slides the knob away and uncovers it.
+ * Check boxes are slide switches. The slot is dark to the left of the knob
+ * and light to the right, with a white dot in the dark part; both travel
+ * with the knob, so the dot comes into view as the switch is turned on.
  */
 .row.check input {
 	-webkit-appearance: none;
@@ -598,28 +602,20 @@ input[type="datetime-local"]:focus-visible {
 	border: 1px solid var(--ink);
 	border-radius: 3px;
 	/*
-	 * The slot is dark to the left of the knob and light to the right; the
-	 * boundary sits under the knob's middle and travels with it. The image is
-	 * twice the slot's width, so a position of p puts the boundary at
-	 * (1 − p) of the slot: 25% across when off, 75% when on.
+	 * One pattern twice the slot's width, moved with the knob: its dark half
+	 * ends under the knob's middle, and the dot sits 20px left of that. A
+	 * position of p puts the boundary at (1 − p) of the slot: 25% across when
+	 * off (the dot out of the slot), 75% when on.
 	 */
 	background:
-		linear-gradient(90deg, #262626 50%, #e4e4e0 50%) 75% 0 / 200% 100% no-repeat;
+		radial-gradient(circle at 20px 50%, #fff 2.6px, transparent 3.2px),
+		linear-gradient(90deg, #262626 50%, #e4e4e0 50%);
+	background-size: 200% 100%;
+	background-position: 75% 0;
+	background-repeat: no-repeat;
 	box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
 	cursor: pointer;
 	transition: background-position 0.25s var(--ease);
-}
-.row.check input::after {
-	content: "";
-	position: absolute;
-	top: 50%;
-	left: 7px;
-	width: 6px;
-	height: 6px;
-	margin-top: -3px;
-	border-radius: 50%;
-	background: #fff;
-	box-shadow: 0 0 3px rgba(255, 255, 255, 0.7);
 }
 .row.check input::before {
 	content: "";
