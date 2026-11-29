@@ -475,7 +475,7 @@ input[type="datetime-local"]:focus-visible {
 .row.check {
 	display: flex;
 	align-items: flex-start;
-	gap: 20px;
+	gap: 10px;
 	font-size: 13px;
 	cursor: pointer;
 }
@@ -493,42 +493,25 @@ input[type="datetime-local"]:focus-visible {
 	grid-template-columns: repeat(4, minmax(0, 1fr));
 	gap: 8px 6px;
 }
-/*
- * Each key carries a radio mark: an empty ring, filled on the chosen key.
- * The radio input itself is drawn as the mark.
- */
 .chip {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 5px;
+	position: relative;
+	display: block;
 	min-width: 0;
 	padding: 4px 4px;
 	font-size: 12px;
 	line-height: 1.4;
-	font-variant-numeric: tabular-nums;
-}
-.chip input {
-	-webkit-appearance: none;
-	appearance: none;
-	flex: none;
-	width: 8px;
-	height: 8px;
-	margin: 0;
-	border: 1px solid currentColor;
-	border-radius: 50%;
-	background: transparent;
-	cursor: pointer;
-}
-.chip input:checked {
-	background: currentColor;
-	box-shadow: 0 0 3px rgba(255, 255, 255, 0.6);
-}
-.chip-text {
-	min-width: 0;
+	text-align: center;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
+	font-variant-numeric: tabular-nums;
+}
+.chip input {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	margin: 0;
+	cursor: pointer;
 }
 .chip:focus-within,
 .lang-switch .key:focus-visible {
@@ -541,8 +524,9 @@ input[type="datetime-local"]:focus-visible {
 }
 
 /*
- * Check boxes are slide switches. A dot printed beside the right end marks
- * the on side, and the slot also turns dark when on.
+ * Check boxes are slide switches. A dot is printed in the slot at the off
+ * end, under the knob; switching on slides the knob away and uncovers it,
+ * and the slot turns dark.
  */
 .row.check input {
 	-webkit-appearance: none;
@@ -563,18 +547,20 @@ input[type="datetime-local"]:focus-visible {
 	content: "";
 	position: absolute;
 	top: 50%;
-	right: -8px;
-	width: 5px;
-	height: 5px;
-	margin-top: -2.5px;
+	left: 7px;
+	width: 6px;
+	height: 6px;
+	margin-top: -3px;
 	border-radius: 50%;
-	background: var(--ink);
+	background: #fff;
+	box-shadow: 0 0 3px rgba(255, 255, 255, 0.7);
 }
 .row.check input::before {
 	content: "";
 	position: absolute;
 	top: 1px;
 	left: 1px;
+	z-index: 1;
 	box-sizing: border-box;
 	width: 18px;
 	height: 16px;
@@ -611,7 +597,7 @@ input[type="datetime-local"]:focus-visible {
 	color: var(--graphite);
 	font-size: 12px;
 	line-height: 1.5;
-	margin: -6px 0 0 62px;
+	margin: -6px 0 0 52px;
 }
 
 .btn {

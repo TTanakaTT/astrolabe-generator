@@ -81,6 +81,9 @@ export function Control({ field, state, sun, onChange }: Props) {
 				<div className="row number">
 					<label htmlFor={id}>{label}</label>
 					<span className="num">
+						{field.prefix && (
+							<span className="unit prefix">{t(`controls.${key}.prefix`)}</span>
+						)}
 						<NumberInput
 							id={id}
 							value={value as number}
@@ -134,7 +137,7 @@ export function Control({ field, state, sun, onChange }: Props) {
 									disabled={disabled}
 									onChange={() => set(v)}
 								/>
-								<span className="chip-text">{optionLabel(v)}</span>
+								{optionLabel(v)}
 							</label>
 						))}
 					</div>

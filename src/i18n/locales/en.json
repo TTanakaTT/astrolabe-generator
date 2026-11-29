@@ -97,10 +97,7 @@
 	},
 	"controls": {
 		"preset": { "label": "City" },
-		"lat": {
-			"label": "Latitude",
-			"hint": "North is positive, south negative. The drawing is mirrored for the southern hemisphere."
-		},
+		"lat": { "label": "Latitude", "prefix": "N" },
 		"lon": {
 			"label": "Longitude",
 			"hint": "At the same clock time, the sky's orientation shifts with longitude."

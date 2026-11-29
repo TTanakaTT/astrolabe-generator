@@ -46,6 +46,8 @@ export interface NumberField extends FieldBase {
 	max: number;
 	step: number;
 	unit?: UnitKey;
+	/** Text before the field (`controls.<key>.prefix`), e.g. "N" for latitude. */
+	prefix?: boolean;
 }
 
 /**
@@ -132,7 +134,7 @@ export const PANEL: readonly PanelTab[] = [
 						max: 89.5,
 						step: 0.01,
 						unit: "deg",
-						hint: true,
+						prefix: true,
 					},
 				],
 			},
