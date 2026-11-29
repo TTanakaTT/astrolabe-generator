@@ -19,7 +19,7 @@ import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
  * two tabs reads the same on both.
  */
 
-export type UnitKey = "deg" | "hours" | "mag" | "times" | "mm";
+export type UnitKey = "deg" | "hours" | "mag" | "mm";
 type DisabledFn = (st: AstrolabeState, sun: SunPosition | null) => boolean;
 
 interface FieldBase {
@@ -161,7 +161,6 @@ export const PANEL: readonly PanelTab[] = [
 						max: 180,
 						step: 0.01,
 						unit: "deg",
-						hint: true,
 						disabled: (s) => !s.linkTime,
 					},
 					{
@@ -173,10 +172,9 @@ export const PANEL: readonly PanelTab[] = [
 						unit: "hours",
 						major: 6,
 						minor: 1,
-						hint: true,
 						disabled: (s) => s.linkTime,
 					},
-					{ type: "check", key: "showSun", note: true },
+					{ type: "check", key: "showSun" },
 				],
 			},
 			{
@@ -228,7 +226,6 @@ export const PANEL: readonly PanelTab[] = [
 						type: "choice",
 						key: "hourStyle",
 						options: ["roman", "0-23", "24", "none"],
-						note: true,
 					},
 					{
 						type: "choice",
@@ -240,7 +237,7 @@ export const PANEL: readonly PanelTab[] = [
 						key: "degStyle",
 						options: ["360", "quad", "none"],
 					},
-					{ type: "check", key: "throne", note: true },
+					{ type: "check", key: "throne" },
 				],
 			},
 			{
@@ -252,20 +249,17 @@ export const PANEL: readonly PanelTab[] = [
 						key: "almStep",
 						degreeOptions: true,
 						options: [1, 2, 3, 5, 10, 15],
-						note: true,
 					},
 					{
 						type: "choice",
 						key: "aziStep",
 						degreeOptions: true,
 						options: [0, 5, 10, 15, 30, 45],
-						note: true,
 					},
 					{
 						type: "choice",
 						key: "twilight",
 						options: ["none", "6", "12", "18", "all"],
-						note: true,
 						captions: true,
 					},
 					{ type: "check", key: "unequal", note: true },
@@ -281,7 +275,6 @@ export const PANEL: readonly PanelTab[] = [
 						unit: "deg",
 						major: 10,
 						minor: 5,
-						note: true,
 						disabled: (s) => s.limitAuto,
 					},
 				],
@@ -310,7 +303,6 @@ export const PANEL: readonly PanelTab[] = [
 						type: "choice",
 						key: "eclTick",
 						options: [1, 2, 5],
-						note: true,
 					},
 					{ type: "check", key: "bars" },
 				],
@@ -321,15 +313,15 @@ export const PANEL: readonly PanelTab[] = [
 				items: [
 					{ type: "choice", key: "ruleShape", options: ["straight", "crank"] },
 					{ type: "choice", key: "ruleEnds", options: ["both", "one"] },
-					{ type: "check", key: "ruleDec", note: true },
+					{ type: "check", key: "ruleDec" },
 				],
 			},
 			{
 				id: "materBack",
 				sub: true,
 				items: [
-					{ type: "check", key: "altScale", note: true },
-					{ type: "check", key: "calendar", note: true },
+					{ type: "check", key: "altScale" },
+					{ type: "check", key: "calendar" },
 					{ type: "check", key: "zodiacRing" },
 					{ type: "check", key: "hourArcs", note: true },
 					{ type: "check", key: "shadow", note: true },
@@ -387,7 +379,6 @@ export const PANEL: readonly PanelTab[] = [
 						min: 0.4,
 						max: 2.5,
 						step: 0.05,
-						unit: "times",
 						major: 0.5,
 						minor: 0.1,
 					},
@@ -395,7 +386,6 @@ export const PANEL: readonly PanelTab[] = [
 						type: "choice",
 						key: "reteStyle",
 						options: ["cut", "line"],
-						hint: true,
 					},
 					{ type: "choice", key: "drag", options: ["rete", "rule", "none"] },
 				],
