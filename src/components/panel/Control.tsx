@@ -43,34 +43,32 @@ export function Control({ field, state, sun, onChange }: Props) {
 			return (
 				<div className="row slider" data-disabled={disabled}>
 					<label htmlFor={id}>{label}</label>
-					<div className="dial">
-						<input
-							type="range"
-							id={id}
-							min={field.min}
-							max={field.max}
-							step={field.step}
-							value={num}
-							disabled={disabled}
-							aria-valuetext={`${+num.toFixed(2)}${field.unit ? t(`units.${field.unit}`) : ""}`}
-							onChange={(e) => {
-								const v = parseFloat(e.target.value);
-								if (Number.isFinite(v)) set(clamp(v, field.min, field.max));
-							}}
-						/>
-						<div className="scale" aria-hidden="true">
-							{ticks.map((tick) => (
-								<span
-									key={tick.value}
-									className={tick.major ? "tick major" : "tick"}
-									style={{ left: `${tick.at * 100}%` }}
-								>
-									{tick.major && (
-										<span className="tick-label">{`${tick.value}${unit}`}</span>
-									)}
-								</span>
-							))}
-						</div>
+					<input
+						type="range"
+						id={id}
+						min={field.min}
+						max={field.max}
+						step={field.step}
+						value={num}
+						disabled={disabled}
+						aria-valuetext={`${+num.toFixed(2)}${field.unit ? t(`units.${field.unit}`) : ""}`}
+						onChange={(e) => {
+							const v = parseFloat(e.target.value);
+							if (Number.isFinite(v)) set(clamp(v, field.min, field.max));
+						}}
+					/>
+					<div className="scale" aria-hidden="true">
+						{ticks.map((tick) => (
+							<span
+								key={tick.value}
+								className={tick.major ? "tick major" : "tick"}
+								style={{ left: `${tick.at * 100}%` }}
+							>
+								{tick.major && (
+									<span className="tick-label">{`${tick.value}${unit}`}</span>
+								)}
+							</span>
+						))}
 					</div>
 					{hint}
 				</div>
@@ -82,7 +80,7 @@ export function Control({ field, state, sun, onChange }: Props) {
 					<label htmlFor={id}>{label}</label>
 					<span className="num">
 						{field.prefix && (
-							<span className="unit prefix">{t(`controls.${key}.prefix`)}</span>
+							<span className="unit">{t(`controls.${key}.prefix`)}</span>
 						)}
 						<NumberInput
 							id={id}

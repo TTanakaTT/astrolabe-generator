@@ -29,7 +29,7 @@
 	},
 	"tabs": {
 		"label": "Settings",
-		"move": {
+		"observe": {
 			"label": "Observe",
 			"intro": "Set the parts in the order they are stacked: plate, rete, rule, then the alidade on the back."
 		},
@@ -40,7 +40,7 @@
 		"output": { "label": "Output" }
 	},
 	"sections": {
-		"move": {
+		"observe": {
 			"plate": {
 				"title": "Plate",
 				"sub": "One per latitude, swapped to suit the place"
@@ -69,7 +69,7 @@
 			"constants": { "title": "Astronomical constants" }
 		},
 		"output": {
-			"text": { "title": "Display" },
+			"display": { "title": "Display" },
 			"export": { "title": "Save & print" }
 		}
 	},

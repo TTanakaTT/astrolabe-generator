@@ -4,14 +4,16 @@ import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
 /**
  * Declarative description of the control panel.
  *
- * The panel has three tabs. "Observe" (id `move`) holds what you turn and set on the
+ * The panel has three tabs. "Observe" holds what you turn and set on the
  * instrument, part by part in the order they are stacked (plate, rete, rule,
- * then the alidade on the back). "Scales" chooses the lines and scales drawn on
- * each part. "Output" covers text and export.
+ * then the alidade on the back). "Scales" chooses the lines and scales drawn
+ * on each part. "Output" covers how the drawing is shown, and saving and
+ * printing it.
  *
- * Labels come from the locale files: `controls.<key>.label`, `controls.<key>.hint`,
- * `controls.<key>.note` and `controls.<key>.options.<value>`; tab texts from
- * `tabs.<tab>.label` and `tabs.<tab>.intro`; section texts from
+ * Labels come from the locale files: `controls.<key>.label`,
+ * `controls.<key>.hint`, `controls.<key>.note`, `controls.<key>.prefix`,
+ * `controls.<key>.options.<value>` and `controls.<key>.captions.<value>`; tab
+ * texts from `tabs.<tab>.label` and `tabs.<tab>.intro`; section texts from
  * `sections.<tab>.<id>.title` and `sections.<tab>.<id>.sub`.
  */
 
@@ -105,7 +107,7 @@ export interface PanelSection {
 	items: readonly PanelItem[];
 }
 
-export type TabId = "move" | "scales" | "output";
+export type TabId = "observe" | "scales" | "output";
 
 export interface PanelTab {
 	id: TabId;
@@ -118,7 +120,7 @@ export interface PanelTab {
 
 export const PANEL: readonly PanelTab[] = [
 	{
-		id: "move",
+		id: "observe",
 		intro: true,
 		sections: [
 			{
@@ -360,7 +362,7 @@ export const PANEL: readonly PanelTab[] = [
 		id: "output",
 		sections: [
 			{
-				id: "text",
+				id: "display",
 				items: [
 					{
 						type: "choice",

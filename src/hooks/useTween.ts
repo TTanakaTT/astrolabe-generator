@@ -1,14 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import { prefersReducedMotion } from "./reducedMotion";
 
 const easeInOut = (k: number) =>
 	k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
-
-function prefersReducedMotion(): boolean {
-	return (
-		typeof matchMedia === "function" &&
-		matchMedia("(prefers-reduced-motion: reduce)").matches
-	);
-}
 
 /**
  * A number that moves smoothly to `target`, taking `duration` milliseconds

@@ -5,6 +5,7 @@ import {
 	useState,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
 import { ActionButtons, type ActionHandlers } from "./ActionButtons";
 import { Control } from "./Control";
@@ -41,13 +42,6 @@ function saveTab(id: TabId) {
 	} catch {
 		// Ignore: remembering the tab is only a convenience.
 	}
-}
-
-function prefersReducedMotion(): boolean {
-	return (
-		typeof matchMedia === "function" &&
-		matchMedia("(prefers-reduced-motion: reduce)").matches
-	);
 }
 
 /** Stage of turning to another page: lifting the old one, laying the new one. */

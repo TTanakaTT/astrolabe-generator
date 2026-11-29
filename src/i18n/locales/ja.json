@@ -29,7 +29,7 @@
 	},
 	"tabs": {
 		"label": "設定の種類",
-		"move": {
+		"observe": {
 			"label": "観測",
 			"intro": "重なっている順に、図盤・レテ・ルール、そして裏面のアリダードを動かします。"
 		},
@@ -40,7 +40,7 @@
 		"output": { "label": "出力" }
 	},
 	"sections": {
-		"move": {
+		"observe": {
 			"plate": {
 				"title": "図盤",
 				"sub": "観測地の緯度ごとに1枚作り、差し替えて使う"
@@ -60,7 +60,7 @@
 			"constants": { "title": "天文定数" }
 		},
 		"output": {
-			"text": { "title": "表示" },
+			"display": { "title": "表示" },
 			"export": { "title": "保存と印刷" }
 		}
 	},

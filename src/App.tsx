@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { AstrolabeCanvas } from "./components/AstrolabeCanvas";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
@@ -7,37 +7,26 @@ import { ControlPanel } from "./components/panel/ControlPanel";
 import { Readout } from "./components/Readout";
 import { StageControls } from "./components/StageControls";
 import { savePng, saveSvg } from "./export/exporters";
+import { useChartLang } from "./hooks/useChartLang";
 import { useDocumentMeta } from "./hooks/useDocumentMeta";
 import { useExpanded } from "./hooks/useExpanded";
 import { usePrintSheet } from "./hooks/usePrintSheet";
 import { useScene } from "./hooks/useScene";
-import { currentLanguage } from "./i18n";
-import { chartLangChoice, resolveChartLang } from "./state/chartLang";
 import { computeSun, effectiveObliquity, reteAngle } from "./state/derive";
 import { writeHash } from "./state/hash";
 import type { ResolvedChartLang } from "./state/types";
 import { useAstrolabeState } from "./state/useAstrolabeState";
 
 export function App() {
-	const { t, i18n } = useTranslation();
+	const { t } = useTranslation();
 	useDocumentMeta();
 
 	const [state, dispatch] = useAstrolabeState();
 	const [expanded, toggleExpanded] = useExpanded();
 	const sun = useMemo(() => computeSun(state), [state]);
-	const uiLang = currentLanguage(i18n.resolvedLanguage);
-	const chartLang = resolveChartLang(state.chartLang, uiLang);
-
-	// When the interface switches language, a chart in the old interface
-	// language follows it (for example English chosen while the interface
-	// was Japanese, then the interface switched to English and back).
-	const prevUiLang = useRef(uiLang);
-	useEffect(() => {
-		const prev = prevUiLang.current;
-		prevUiLang.current = uiLang;
-		if (prev !== uiLang && state.chartLang === prev)
-			dispatch({ type: "set", key: "chartLang", value: "auto" });
-	}, [uiLang, state.chartLang, dispatch]);
+	const [chartLang, pickChartLang] = useChartLang(state.chartLang, (value) =>
+		dispatch({ type: "set", key: "chartLang", value }),
+	);
 	const scene = useScene(state, chartLang, sun);
 	const rotation = { rete: reteAngle(state), rule: state.ruleAngle };
 	const svgLabel = t("app.svgLabel");
@@ -135,14 +124,9 @@ export function App() {
 					state={{ ...state, chartLang }}
 					sun={sun}
 					onChange={(key, value) =>
-						dispatch({
-							type: "set",
-							key,
-							value:
-								key === "chartLang"
-									? chartLangChoice(value as ResolvedChartLang, uiLang)
-									: value,
-						})
+						key === "chartLang"
+							? pickChartLang(value as ResolvedChartLang)
+							: dispatch({ type: "set", key, value })
 					}
 					actions={actions}
 				/>
