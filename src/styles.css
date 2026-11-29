@@ -198,7 +198,6 @@ input {
 	letter-spacing: 0.06em;
 	color: var(--graphite);
 	cursor: pointer;
-	/* Lowered with its plate: the same fall as .page.sink. */
 	transition: height 0.16s var(--fall);
 }
 .ptab::before {
@@ -221,8 +220,8 @@ input {
 	z-index: 1;
 	height: 36px;
 	color: var(--ink);
-	/* Raised with its plate: the same lift as .page.rise. */
-	transition: height 0.22s var(--lift);
+	/* Raised with its plate: the same lift as .page.in. */
+	transition: height 0.36s var(--lift);
 }
 .ptab[data-raised="true"]::before {
 	border-bottom-color: transparent;
@@ -233,30 +232,54 @@ input {
 }
 
 /*
- * Changing pages: the plate on show sinks into the rack, falling into the
- * shade behind the others, and the chosen plate rises out of it into place.
- * Each moves rigidly and stops dead, with no bending or bounce, as metal
- * would; the index tabs sink and rise with their plates.
+ * Changing pages: the plate on show is pulled down out of the rack together
+ * with its tab, gathering speed; the chosen plate rises from below and comes
+ * to a stop in place, its tab rising with it; and towards the end the
+ * pulled-out plate's tab comes back up behind the edge, among the tabs at the
+ * back. Each plate moves rigidly, with no bending or bounce, as metal would.
+ *
+ * The rack clips what drops below it, so a plate pulled out does not lengthen
+ * the page; a little room above keeps the raised tab's shade.
  */
-.page {
-	--drop: 28px;
+.rack {
+	--pull: 100svh;
+	overflow-y: clip;
+	margin-top: -8px;
+	padding-top: 8px;
 }
-.page.sink {
-	animation: plate-sink 0.16s var(--fall) forwards;
+.page.out,
+.ptab.out {
+	animation: plate-out 0.3s var(--fall) forwards;
 }
-.page.rise {
-	animation: plate-rise 0.22s var(--lift);
+.ptab.out {
+	z-index: 2;
 }
-@keyframes plate-sink {
+.page.in {
+	animation: plate-in 0.36s var(--lift);
+}
+@keyframes plate-out {
 	to {
-		transform: translateY(var(--drop));
-		filter: brightness(0.78);
+		transform: translateY(var(--pull));
 	}
 }
-@keyframes plate-rise {
+@keyframes plate-in {
 	from {
-		transform: translateY(var(--drop));
-		filter: brightness(0.78);
+		transform: translateY(var(--pull));
+	}
+}
+.ptab.back {
+	animation: tab-back 0.6s linear;
+}
+@keyframes tab-back {
+	0%,
+	60% {
+		transform: translateY(100%);
+		clip-path: inset(-12px -12px 100% -12px);
+		animation-timing-function: var(--lift);
+	}
+	100% {
+		transform: none;
+		clip-path: inset(-12px -12px 0 -12px);
 	}
 }
 .psec {
@@ -720,6 +743,9 @@ input[type="datetime-local"]:focus-visible {
 	overflow: visible;
 }
 /* Turning the instrument over turns the icon over too. */
+.icon-bold {
+	stroke-width: 1.9;
+}
 .tool-flip .icon {
 	transition: transform 0.5s var(--ease);
 }

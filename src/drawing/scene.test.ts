@@ -44,6 +44,24 @@ describe("rule", () => {
 		expect(scene({ ...st, ruleDec: false }).rule).not.toContain("<text");
 	});
 
+	it("is drawn in every shape, with or without the scale", () => {
+		const rules = new Set<string>();
+		for (const ruleShape of ["straight", "crank"] as const)
+			for (const ruleEnds of ["both", "one"] as const)
+				for (const ruleDec of [true, false]) {
+					const rule = scene({ ...st, ruleShape, ruleEnds, ruleDec }).rule;
+					expect(rule).not.toMatch(/NaN|undefined/);
+					rules.add(rule ?? "");
+				}
+		expect(rules.size).toBe(8);
+	});
+
+	it("draws a cranked alidade on the back", () => {
+		const back = (alidadeShape: AstrolabeState["alidadeShape"]) =>
+			scene({ ...st, view: "back", alidadeShape }).base;
+		expect(back("crank")).not.toBe(back("straight"));
+	});
+
 	it("numbers the scale for the southern sky on a southern plate", () => {
 		const rule = scene({ ...st, lat: -33.87 }).rule ?? "";
 		expect(rule).toContain(">20</text>");

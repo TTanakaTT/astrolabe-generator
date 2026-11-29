@@ -39,6 +39,9 @@ export interface AstrolabeState {
 	ruleAngle: number;
 	/** Declination scale along the rule. */
 	ruleDec: boolean;
+	ruleShape: "straight" | "crank";
+	/** Pointed at both ends, or at one end only. */
+	ruleEnds: "both" | "one";
 	// Limb and throne
 	hourStyle: "roman" | "0-23" | "24" | "none";
 	hourDiv: number;
@@ -52,6 +55,7 @@ export interface AstrolabeState {
 	hourArcs: boolean;
 	shadow: boolean;
 	alidadeAngle: number;
+	alidadeShape: "straight" | "crank";
 	// Astronomical constants (the epoch is the year of the date)
 	precess: boolean;
 	autoEps: boolean;

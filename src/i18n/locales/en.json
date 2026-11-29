@@ -204,6 +204,20 @@
 			"label": "Declination scale",
 			"note": "reads a body's declination"
 		},
+		"ruleShape": {
+			"label": "Shape",
+			"options": {
+				"straight": "Straight",
+				"crank": "Cranked"
+			}
+		},
+		"ruleEnds": {
+			"label": "Points",
+			"options": {
+				"both": "Both ends",
+				"one": "One end"
+			}
+		},
 		"hourStyle": {
 			"label": "Hour scale",
 			"note": "time under the rule",
@@ -261,6 +275,13 @@
 		},
 		"alidadeAngle": {
 			"label": "Altitude"
+		},
+		"alidadeShape": {
+			"label": "Shape",
+			"options": {
+				"straight": "Straight",
+				"crank": "Cranked"
+			}
 		},
 		"precess": {
 			"label": "Apply precession to star positions"

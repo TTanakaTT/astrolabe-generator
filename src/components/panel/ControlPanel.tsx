@@ -47,14 +47,18 @@ function saveTab(id: TabId) {
 	}
 }
 
-/** Stage of changing plates: the one on show sinks, the chosen one rises. */
-type Turn = "sink" | "rise" | null;
+/** Stage of changing plates: pulling the one on show out, putting the next in. */
+type Turn = "out" | "in" | null;
+
+/** Name of the keyframes that bring a pulled-out tab back into the rack. */
+const TAB_BACK = "tab-back";
 
 /**
  * The pages are metal plates in a rack, each with an index tab; the plate in
- * use stands raised. Choosing another tab lowers the plate on show into the
- * rack together with its tab, then raises the chosen plate and its tab into
- * place. The plates move rigidly and stop dead, as metal would.
+ * use stands raised. Choosing another tab pulls the plate on show, tab and
+ * all, down out of the rack; the chosen plate then rises from below into
+ * place, and towards the end the pulled-out plate's tab comes back up into
+ * the rack behind. The plates move rigidly and stop dead, as metal would.
  */
 export function ControlPanel({ state, sun, onChange, actions }: Props) {
 	const { t } = useTranslation();
@@ -62,31 +66,47 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
 	const [tabId, setTabId] = useState<TabId>(loadTab);
 	const [pageId, setPageId] = useState<TabId>(tabId);
 	const [turn, setTurn] = useState<Turn>(null);
+	// The tab pulled out with its plate, until it is back in the rack.
+	const [pulled, setPulled] = useState<TabId | null>(null);
 	const tab = PANEL.find((x) => x.id === tabId) ?? PANEL[0];
 	const page = PANEL.find((x) => x.id === pageId) ?? PANEL[0];
 	const target = useRef(tabId);
-	// The tab standing raised with its plate; none while a plate is sinking.
-	const raised = turn === "sink" ? null : pageId;
 
 	const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
+
+	const pullOut = () => {
+		setPulled(pageId);
+		setTurn("out");
+	};
 
 	const selectTab = (id: TabId) => {
 		setTabId(id);
 		saveTab(id);
 		target.current = id;
 		if (prefersReducedMotion()) setPageId(id);
-		else if (id !== pageId && turn === null) setTurn("sink");
+		else if (id !== pageId && turn === null) pullOut();
 	};
 
 	const onTurnEnd = (e: AnimationEvent<HTMLDivElement>) => {
 		if (e.target !== e.currentTarget) return;
-		if (turn === "sink") {
+		if (turn === "out") {
 			setPageId(target.current);
-			setTurn("rise");
+			setTurn("in");
+		} else if (target.current === pageId) {
+			setTurn(null);
 		} else {
-			// Another tab may have been chosen while the plate was rising.
-			setTurn(target.current === pageId ? null : "sink");
+			// Another tab was chosen while the plate was going in.
+			pullOut();
 		}
+	};
+
+	const onTabAnimationEnd = (e: AnimationEvent<HTMLButtonElement>) => {
+		if (e.animationName === TAB_BACK) setPulled(null);
+	};
+
+	const tabClass = (id: TabId) => {
+		if (id !== pulled) return "ptab";
+		return turn === "out" ? "ptab out" : "ptab back";
 	};
 
 	// Arrow keys, Home and End move between tabs, as in the WAI-ARIA tabs pattern.
@@ -148,7 +168,7 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
 	};
 
 	return (
-		<div>
+		<div className="rack">
 			<div
 				className="ptabs"
 				role="tablist"
@@ -162,14 +182,15 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
 							tabRefs.current[x.id] = el;
 						}}
 						type="button"
-						className="ptab"
-						data-raised={x.id === raised}
+						className={tabClass(x.id)}
+						data-raised={x.id === pageId}
 						role="tab"
 						id={`ptab-${x.id}`}
 						tabIndex={x.id === tab.id ? 0 : -1}
 						aria-selected={x.id === tab.id}
 						aria-controls="ptabpanel"
 						onClick={() => selectTab(x.id)}
+						onAnimationEnd={onTabAnimationEnd}
 					>
 						{t(`tabs.${x.id}`)}
 					</button>

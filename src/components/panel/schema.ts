@@ -318,7 +318,11 @@ export const PANEL: readonly PanelTab[] = [
 			{
 				id: "rule",
 				sub: true,
-				items: [{ type: "check", key: "ruleDec", note: true }],
+				items: [
+					{ type: "choice", key: "ruleShape", options: ["straight", "crank"] },
+					{ type: "choice", key: "ruleEnds", options: ["both", "one"] },
+					{ type: "check", key: "ruleDec", note: true },
+				],
 			},
 			{
 				id: "materBack",
@@ -330,6 +334,17 @@ export const PANEL: readonly PanelTab[] = [
 					{ type: "check", key: "hourArcs", note: true },
 					{ type: "check", key: "shadow", note: true },
 					{ type: "check", key: "sineQ", note: true },
+				],
+			},
+			{
+				id: "alidade",
+				sub: true,
+				items: [
+					{
+						type: "choice",
+						key: "alidadeShape",
+						options: ["straight", "crank"],
+					},
 				],
 			},
 			{

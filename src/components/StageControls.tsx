@@ -11,17 +11,15 @@ interface Props {
 }
 
 /**
- * Two arrows going round, as for turning something over: Lucide's
- * "refresh-cw" (ISC licence, lucide.dev). It mirrors itself when the face
- * changes, so the arrows turn the other way to go back.
+ * One arrow going round a flattened loop, as for turning something over; the
+ * loop is squashed so that it does not read as "reload". The icon mirrors
+ * itself when the face changes, so the arrow turns the other way to go back.
  */
 function FlipIcon() {
 	return (
-		<svg viewBox="0 0 24 24" aria-hidden="true" className="icon">
-			<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
-			<path d="M21 3v5h-5" />
-			<path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
-			<path d="M8 16H3v5" />
+		<svg viewBox="0 0 24 24" aria-hidden="true" className="icon icon-bold">
+			<path d="M14.3 6.7A9 5.5 0 1 1 7.5 7.2" />
+			<path d="M4.4 6.1l3.1 1.1-1.6 2.8" />
 		</svg>
 	);
 }

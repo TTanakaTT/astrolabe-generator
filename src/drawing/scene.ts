@@ -59,7 +59,7 @@ export function buildScene(
 	if (st.view === "back") {
 		if (st.throne) scene.base += throneSvg();
 		scene.base += backSvg(g);
-		scene.base += alidadeSvg(st.alidadeAngle);
+		scene.base += alidadeSvg(st.alidadeAngle, st.alidadeShape);
 	} else {
 		if (st.throne) scene.base += throneSvg();
 		scene.base += limbSvg(g);
@@ -67,7 +67,7 @@ export function buildScene(
 		scene.defs += plate.defs;
 		scene.base += plate.svg;
 		addRete();
-		if (st.rule) scene.rule = ruleSvg(st.ruleDec ? g : null);
+		if (st.rule) scene.rule = ruleSvg(st, st.ruleDec ? g : null);
 	}
 	return scene;
 }

@@ -204,6 +204,20 @@
 			"label": "赤緯目盛",
 			"note": "天体の赤緯を読む"
 		},
+		"ruleShape": {
+			"label": "形",
+			"options": {
+				"straight": "直線",
+				"crank": "クランク"
+			}
+		},
+		"ruleEnds": {
+			"label": "指す先端",
+			"options": {
+				"both": "両端",
+				"one": "片端"
+			}
+		},
 		"hourStyle": {
 			"label": "時刻目盛",
 			"note": "ルールで時刻を読む",
@@ -261,6 +275,13 @@
 		},
 		"alidadeAngle": {
 			"label": "高度角"
+		},
+		"alidadeShape": {
+			"label": "形",
+			"options": {
+				"straight": "直線",
+				"crank": "クランク"
+			}
 		},
 		"precess": {
 			"label": "恒星の位置に歳差を反映する"
