@@ -26,12 +26,18 @@ interface FieldBase {
 	disabled?: DisabledFn;
 }
 
-export interface RangeField extends FieldBase {
-	type: "range";
+/**
+ * A slider read against a printed scale. The exact value is not shown: the
+ * scale has a labelled tick every `major` and a short tick every `minor`.
+ */
+export interface SliderField extends FieldBase {
+	type: "slider";
 	min: number;
 	max: number;
 	step: number;
 	unit?: UnitKey;
+	major: number;
+	minor: number;
 }
 
 export interface NumberField extends FieldBase {
@@ -64,7 +70,7 @@ export type ActionId = "now" | "svg" | "png" | "print" | "link" | "reset";
 
 export interface ActionsItem {
 	type: "actions";
-	actions: readonly { id: ActionId; primary?: boolean; busyKey?: string }[];
+	actions: readonly { id: ActionId; busyKey?: string }[];
 }
 
 export interface NoteItem {
@@ -73,7 +79,7 @@ export interface NoteItem {
 }
 
 export type Field =
-	| RangeField
+	| SliderField
 	| NumberField
 	| ChoiceField
 	| CheckField
@@ -114,7 +120,7 @@ export const PANEL: readonly PanelTab[] = [
 						optionKey: (v) => `presets.${v}`,
 					},
 					{
-						type: "range",
+						type: "number",
 						key: "lat",
 						min: -89.5,
 						max: 89.5,
@@ -133,7 +139,7 @@ export const PANEL: readonly PanelTab[] = [
 					{ type: "datetime", key: "dt", hint: true },
 					{ type: "actions", actions: [{ id: "now" }] },
 					{
-						type: "range",
+						type: "number",
 						key: "lon",
 						min: -180,
 						max: 180,
@@ -143,12 +149,14 @@ export const PANEL: readonly PanelTab[] = [
 						disabled: (s) => !s.linkTime,
 					},
 					{
-						type: "range",
+						type: "slider",
 						key: "lst",
 						min: 0,
 						max: 24,
 						step: 0.01,
 						unit: "hours",
+						major: 6,
+						minor: 1,
 						hint: true,
 						disabled: (s) => s.linkTime,
 					},
@@ -162,12 +170,14 @@ export const PANEL: readonly PanelTab[] = [
 					{ type: "check", key: "rule" },
 					{ type: "check", key: "ruleSun" },
 					{
-						type: "range",
+						type: "slider",
 						key: "ruleAngle",
 						min: 0,
 						max: 360,
 						step: 0.1,
 						unit: "deg",
+						major: 90,
+						minor: 15,
 						disabled: (s, sun) => s.ruleSun && sun !== null,
 					},
 				],
@@ -178,12 +188,14 @@ export const PANEL: readonly PanelTab[] = [
 				items: [
 					{ type: "check", key: "alidade" },
 					{
-						type: "range",
+						type: "slider",
 						key: "alidadeAngle",
 						min: -90,
 						max: 90,
 						step: 0.1,
 						unit: "deg",
+						major: 30,
+						minor: 10,
 					},
 				],
 			},
@@ -224,12 +236,14 @@ export const PANEL: readonly PanelTab[] = [
 					{ type: "check", key: "plateLabels" },
 					{ type: "check", key: "limitAuto" },
 					{
-						type: "range",
+						type: "slider",
 						key: "limitDec",
 						min: -70,
 						max: -5,
 						step: 0.5,
 						unit: "deg",
+						major: 10,
+						minor: 5,
 						note: true,
 						disabled: (s) => s.limitAuto,
 					},
@@ -240,12 +254,14 @@ export const PANEL: readonly PanelTab[] = [
 				sub: true,
 				items: [
 					{
-						type: "range",
+						type: "slider",
 						key: "magLimit",
 						min: 0,
 						max: 4,
 						step: 0.1,
 						unit: "mag",
+						major: 1,
+						minor: 0.5,
 					},
 					{ type: "check", key: "starNames" },
 					{
@@ -321,7 +337,7 @@ export const PANEL: readonly PanelTab[] = [
 					{ type: "check", key: "precess" },
 					{ type: "check", key: "autoEps" },
 					{
-						type: "range",
+						type: "number",
 						key: "eps",
 						min: 21,
 						max: 25,
@@ -342,17 +358,21 @@ export const PANEL: readonly PanelTab[] = [
 					{
 						type: "choice",
 						key: "chartLang",
-						options: ["auto", "en", "ja", "la"],
+						// "Follow the interface" is stored as "auto" when the chosen
+						// language matches the interface (see chartLangChoice).
+						options: ["en", "ja", "la"],
 					},
 					{ type: "choice", key: "zodiacStyle", options: ["name", "symbol"] },
 					{ type: "choice", key: "font", options: ["serif", "sans"] },
 					{
-						type: "range",
+						type: "slider",
 						key: "lw",
 						min: 0.4,
 						max: 2.5,
 						step: 0.05,
 						unit: "times",
+						major: 0.5,
+						minor: 0.1,
 					},
 					{ type: "choice", key: "drag", options: ["rete", "rule", "none"] },
 				],
@@ -372,7 +392,7 @@ export const PANEL: readonly PanelTab[] = [
 					{
 						type: "actions",
 						actions: [
-							{ id: "svg", primary: true },
+							{ id: "svg" },
 							{ id: "png", busyKey: "messages.pngWorking" },
 							{ id: "print" },
 							{ id: "link" },

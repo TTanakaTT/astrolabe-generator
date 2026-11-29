@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { AstrolabeCanvas } from "./components/AstrolabeCanvas";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
@@ -12,8 +12,10 @@ import { useExpanded } from "./hooks/useExpanded";
 import { usePrintSheet } from "./hooks/usePrintSheet";
 import { useScene } from "./hooks/useScene";
 import { currentLanguage } from "./i18n";
+import { chartLangChoice, resolveChartLang } from "./state/chartLang";
 import { computeSun, effectiveObliquity, reteAngle } from "./state/derive";
 import { writeHash } from "./state/hash";
+import type { ResolvedChartLang } from "./state/types";
 import { useAstrolabeState } from "./state/useAstrolabeState";
 
 export function App() {
@@ -23,10 +25,19 @@ export function App() {
 	const [state, dispatch] = useAstrolabeState();
 	const [expanded, toggleExpanded] = useExpanded();
 	const sun = useMemo(() => computeSun(state), [state]);
-	const chartLang =
-		state.chartLang === "auto"
-			? currentLanguage(i18n.resolvedLanguage)
-			: state.chartLang;
+	const uiLang = currentLanguage(i18n.resolvedLanguage);
+	const chartLang = resolveChartLang(state.chartLang, uiLang);
+
+	// When the interface switches language, a chart in the old interface
+	// language follows it (for example English chosen while the interface
+	// was Japanese, then the interface switched to English and back).
+	const prevUiLang = useRef(uiLang);
+	useEffect(() => {
+		const prev = prevUiLang.current;
+		prevUiLang.current = uiLang;
+		if (prev !== uiLang && state.chartLang === prev)
+			dispatch({ type: "set", key: "chartLang", value: "auto" });
+	}, [uiLang, state.chartLang, dispatch]);
 	const scene = useScene(state, chartLang, sun);
 	const rotation = { rete: reteAngle(state), rule: state.ruleAngle };
 	const svgLabel = t("app.svgLabel");
@@ -121,9 +132,18 @@ export function App() {
 			</section>
 			<aside className="panel">
 				<ControlPanel
-					state={state}
+					state={{ ...state, chartLang }}
 					sun={sun}
-					onChange={(key, value) => dispatch({ type: "set", key, value })}
+					onChange={(key, value) =>
+						dispatch({
+							type: "set",
+							key,
+							value:
+								key === "chartLang"
+									? chartLangChoice(value as ResolvedChartLang, uiLang)
+									: value,
+						})
+					}
 					actions={actions}
 				/>
 				<p className="colophon">{t("app.colophon")}</p>

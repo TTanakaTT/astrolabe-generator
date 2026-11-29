@@ -8,11 +8,6 @@ interface Props {
 	max: number;
 	step: number;
 	disabled?: boolean;
-	/**
-	 * Commit on every keystroke (used next to sliders). Otherwise the value is
-	 * committed on the native change event (Enter, blur or the spin buttons).
-	 */
-	live?: boolean;
 	onCommit: (value: number) => void;
 }
 
@@ -26,7 +21,6 @@ export function NumberInput({
 	max,
 	step,
 	disabled,
-	live,
 	onCommit,
 }: Props) {
 	const ref = useRef<HTMLInputElement>(null);
@@ -37,16 +31,17 @@ export function NumberInput({
 		if (Number.isFinite(v)) onCommit(clamp(v, min, max));
 	};
 
-	// React's onChange fires on every input; the native change event is needed for deferred commits.
+	// The value is committed on the native change event (Enter, blur or the
+	// spin buttons); React's onChange fires on every keystroke instead.
 	const commitRef = useRef(commitText);
 	commitRef.current = commitText;
 	useEffect(() => {
 		const el = ref.current;
-		if (!el || live) return;
+		if (!el) return;
 		const onChange = () => commitRef.current(el.value);
 		el.addEventListener("change", onChange);
 		return () => el.removeEventListener("change", onChange);
-	}, [live]);
+	}, []);
 
 	return (
 		<input
@@ -59,10 +54,7 @@ export function NumberInput({
 			disabled={disabled}
 			value={draft ?? format(value)}
 			onFocus={(e) => setDraft(e.target.value)}
-			onChange={(e) => {
-				setDraft(e.target.value);
-				if (live) commitText(e.target.value);
-			}}
+			onChange={(e) => setDraft(e.target.value)}
 			onBlur={() => setDraft(null)}
 		/>
 	);

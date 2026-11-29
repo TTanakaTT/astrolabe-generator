@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { clamp } from "../../astro/math";
 import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
 import { NumberInput } from "./NumberInput";
+import { scaleTicks } from "./scale";
 import type { Field } from "./schema";
 
 interface Props {
@@ -33,40 +34,43 @@ export function Control({ field, state, sun, onChange }: Props) {
 	const set = (v: AstrolabeState[StateKey]) => onChange(key, v);
 
 	switch (field.type) {
-		case "range": {
+		case "slider": {
 			const num = value as number;
+			const unit =
+				field.unit && field.unit !== "mag" ? t(`units.${field.unit}`) : "";
+			const ticks = scaleTicks(field.min, field.max, field.major, field.minor);
 			return (
-				<div className="row range">
-					<label htmlFor={`${id}-n`}>{label}</label>
-					<span className="num">
-						<NumberInput
-							id={`${id}-n`}
-							value={num}
+				<div className="row slider" data-disabled={disabled}>
+					<label htmlFor={id}>{label}</label>
+					<div className="dial">
+						<input
+							type="range"
+							id={id}
 							min={field.min}
 							max={field.max}
 							step={field.step}
+							value={num}
 							disabled={disabled}
-							live
-							onCommit={set}
+							aria-valuetext={`${+num.toFixed(2)}${field.unit ? t(`units.${field.unit}`) : ""}`}
+							onChange={(e) => {
+								const v = parseFloat(e.target.value);
+								if (Number.isFinite(v)) set(clamp(v, field.min, field.max));
+							}}
 						/>
-						<span className="unit">
-							{field.unit ? t(`units.${field.unit}`) : ""}
-						</span>
-					</span>
-					<input
-						type="range"
-						id={id}
-						min={field.min}
-						max={field.max}
-						step={field.step}
-						value={num}
-						disabled={disabled}
-						aria-label={labelText}
-						onChange={(e) => {
-							const v = parseFloat(e.target.value);
-							if (Number.isFinite(v)) set(clamp(v, field.min, field.max));
-						}}
-					/>
+						<div className="scale" aria-hidden="true">
+							{ticks.map((tick) => (
+								<span
+									key={tick.value}
+									className={tick.major ? "tick major" : "tick"}
+									style={{ left: `${tick.at * 100}%` }}
+								>
+									{tick.major && (
+										<span className="tick-label">{`${tick.value}${unit}`}</span>
+									)}
+								</span>
+							))}
+						</div>
+					</div>
 					{hint}
 				</div>
 			);
@@ -105,14 +109,14 @@ export function Control({ field, state, sun, onChange }: Props) {
 						{label}
 					</span>
 					<div
-						className="chips"
+						className="bank chips"
 						role="radiogroup"
 						aria-labelledby={`${id}-label`}
 					>
 						{field.options.map((v) => (
 							<label
 								key={v}
-								className="push chip"
+								className="key chip"
 								data-checked={v === value}
 								data-disabled={disabled}
 							>

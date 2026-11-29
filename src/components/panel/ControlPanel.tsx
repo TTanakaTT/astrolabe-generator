@@ -109,7 +109,7 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
 	return (
 		<div>
 			<div
-				className="ptabs"
+				className="bank ptabs"
 				role="tablist"
 				aria-label={t("tabs.label")}
 				onKeyDown={onTabKeyDown}
@@ -121,7 +121,7 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
 							tabRefs.current[x.id] = el;
 						}}
 						type="button"
-						className="push"
+						className="key"
 						role="tab"
 						id={`ptab-${x.id}`}
 						tabIndex={x.id === tab.id ? 0 : -1}

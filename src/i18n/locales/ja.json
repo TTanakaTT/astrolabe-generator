@@ -204,7 +204,6 @@
 		"chartLang": {
 			"label": "図の文字",
 			"options": {
-				"auto": "自動",
 				"en": "英語",
 				"ja": "日本語",
 				"la": "ラテン語"
