@@ -279,6 +279,10 @@ input {
 .ptab {
 	text-shadow: 0 1px 0 rgba(255, 246, 214, 0.75);
 }
+/* Fields and buttons drop the shadow of their own accord. */
+.page :is(input, button) {
+	text-shadow: inherit;
+}
 .page {
 	--edge:
 		inset 0 1px 0 rgba(255, 248, 222, 0.8),
@@ -316,7 +320,7 @@ input {
 }
 .page.out,
 .ptab.out {
-	animation: plate-out 0.32s var(--fall) forwards;
+	animation: plate-out 0.42s var(--fall) forwards;
 }
 .ptab.out {
 	z-index: 3;
@@ -424,7 +428,13 @@ input[type="range"]::-webkit-slider-thumb {
 	border: 1px solid var(--ink);
 	border-radius: 2px;
 	background:
-		linear-gradient(90deg, transparent 5px, var(--ink) 5px 7px, transparent 7px),
+		linear-gradient(
+			90deg,
+			transparent 5px,
+			rgba(20, 12, 0, 0.85) 5px 6.5px,
+			rgba(255, 248, 222, 0.7) 6.5px 7.5px,
+			transparent 7.5px
+		),
 		linear-gradient(var(--lit), var(--shaded)), var(--metal);
 	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
@@ -435,7 +445,13 @@ input[type="range"]::-moz-range-thumb {
 	border: 1px solid var(--ink);
 	border-radius: 2px;
 	background:
-		linear-gradient(90deg, transparent 5px, var(--ink) 5px 7px, transparent 7px),
+		linear-gradient(
+			90deg,
+			transparent 5px,
+			rgba(20, 12, 0, 0.85) 5px 6.5px,
+			rgba(255, 248, 222, 0.7) 6.5px 7.5px,
+			transparent 7.5px
+		),
 		linear-gradient(var(--lit), var(--shaded)), var(--metal);
 	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
@@ -537,20 +553,32 @@ input.counter.with-picker {
 	width: calc(var(--cells) * 1ch + 34px);
 	padding-right: 27px;
 }
-.picker-icon {
+/* The calendar or clock is a button over the end of the field. */
+.picker-button {
 	position: absolute;
-	top: 50%;
-	right: 7px;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	width: 28px;
+	display: grid;
+	place-items: center;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--etched);
+	cursor: pointer;
+}
+.picker-icon {
 	width: 15px;
 	height: 15px;
-	margin-top: -7.5px;
 	fill: none;
-	stroke: var(--etched);
+	stroke: currentColor;
 	stroke-width: 1.4;
 	stroke-linecap: round;
 	stroke-linejoin: round;
-	pointer-events: none;
 }
+/* The browser's own field, beneath the button, where its picker opens. */
 .picker-input {
 	position: absolute;
 	top: 0;
@@ -563,20 +591,7 @@ input.counter.with-picker {
 	border: 0;
 	opacity: 0;
 	font-size: 16px;
-	cursor: pointer;
-}
-.picker-input,
-.picker-input::-webkit-calendar-picker-indicator,
-.picker-input::-webkit-datetime-edit {
-	cursor: pointer;
-}
-/* A finger over the calendar or clock shades it from below, as on a key. */
-.picker-input:hover ~ .picker-icon {
-	background: radial-gradient(
-		ellipse 60% 55% at 50% 100%,
-		rgba(48, 29, 4, 0.6),
-		transparent
-	);
+	pointer-events: none;
 }
 /*
  * Phones zoom in on a field whose text is smaller than 16px when it takes
@@ -589,8 +604,9 @@ input.counter.with-picker {
 	/* A tap anywhere on the field brings up the phone's own picker. */
 	.picker-input {
 		width: 100%;
+		pointer-events: auto;
 	}
-	.picker-icon {
+	.picker-button {
 		display: none;
 	}
 	input.counter.with-picker {
@@ -763,15 +779,19 @@ input.counter.with-picker {
 	border: 1px solid var(--ink);
 	border-radius: 2px;
 	background:
+		/* Three grooves, each with its lower edge catching the light. */
 		linear-gradient(
 			90deg,
-			transparent 4.5px,
-			rgba(0, 0, 0, 0.45) 4.5px 5.5px,
-			transparent 5.5px 7.5px,
-			rgba(0, 0, 0, 0.45) 7.5px 8.5px,
-			transparent 8.5px 10.5px,
-			rgba(0, 0, 0, 0.45) 10.5px 11.5px,
-			transparent 11.5px
+			transparent 4px,
+			rgba(40, 24, 4, 0.55) 4px 5px,
+			rgba(255, 248, 222, 0.65) 5px 6px,
+			transparent 6px 7px,
+			rgba(40, 24, 4, 0.55) 7px 8px,
+			rgba(255, 248, 222, 0.65) 8px 9px,
+			transparent 9px 10px,
+			rgba(40, 24, 4, 0.55) 10px 11px,
+			rgba(255, 248, 222, 0.65) 11px 12px,
+			transparent 12px
 		)
 		center / 100% 8px no-repeat,
 		linear-gradient(var(--lit), var(--shaded)),
@@ -794,6 +814,10 @@ input.counter.with-picker {
 .row.check > span {
 	padding-top: 1px;
 }
+/* A switch that holds a control's value stands close above that control. */
+.row.check.locks + .row {
+	margin-top: -7px;
+}
 /* The padlock on a switch that holds another control's value. */
 .lock-icon {
 	display: inline-block;
@@ -805,7 +829,6 @@ input.counter.with-picker {
 	stroke-width: 1.4;
 	stroke-linecap: round;
 	stroke-linejoin: round;
-	transform-origin: 50% 30%;
 }
 .check-hint {
 	display: block;

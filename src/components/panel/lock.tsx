@@ -12,28 +12,22 @@ export function LockIcon({ shut }: { shut: boolean }) {
 }
 
 /**
- * Tugs at the switch holding a value someone tried to move: its knob gives a
- * little toward off and springs back, and its padlock rattles. A tug still
- * under way is left to finish, so a drag does not stack them up.
+ * Tugs at the switch holding a value someone tried to move: its knob gives
+ * twice toward off and springs back each time, as a held switch would. A tug
+ * still under way is left to finish, so a drag does not stack them up.
  */
 export function tugAtSwitch(id: string) {
 	const input = document.getElementById(id);
-	if (!input) return;
+	if (!input || prefersReducedMotion()) return;
 	if (input.getAnimations({ subtree: true }).length > 0) return;
-	const icon = input.closest(".row")?.querySelector(".lock-icon");
-	const timing = { duration: 420, easing: "ease-out" };
-	icon?.animate(
-		[
-			{ transform: "rotate(0)" },
-			{ transform: "rotate(-16deg)", offset: 0.25 },
-			{ transform: "rotate(12deg)", offset: 0.55 },
-			{ transform: "rotate(0)" },
-		],
-		timing,
-	);
-	if (prefersReducedMotion()) return;
 	input.animate(
-		[{ left: "21px" }, { left: "14px", offset: 0.35 }, { left: "21px" }],
-		{ ...timing, pseudoElement: "::before" },
+		[
+			{ left: "21px" },
+			{ left: "14px", offset: 0.18 },
+			{ left: "21px", offset: 0.42 },
+			{ left: "16px", offset: 0.6 },
+			{ left: "21px" },
+		],
+		{ duration: 760, easing: "ease-in-out", pseudoElement: "::before" },
 	);
 }

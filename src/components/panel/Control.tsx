@@ -189,7 +189,7 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 		case "check":
 			return (
 				<>
-					<label className="row check">
+					<label className={field.locks ? "row check locks" : "row check"}>
 						<input
 							type="checkbox"
 							ref={markSwitch}

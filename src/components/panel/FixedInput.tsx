@@ -53,13 +53,14 @@ function PickerIcon({ type }: { type: "date" | "time" }) {
  * Something incomplete or out of range is dropped for the value it replaced.
  * The arrow keys step the part the caret is in.
  *
- * With a picker, the browser's own date or time field lies unseen over a
- * calendar or clock at the end of the field, and opens its picker when
- * clicked. On touch screens it covers the whole field, so that a tap brings
- * up the phone's own picker, as a date or time field would.
+ * With a picker, a calendar or clock at the end of the field opens the
+ * picker of the browser's own date or time field, which lies unseen beneath
+ * it. On touch screens that field covers the whole field instead, so that a
+ * tap brings up the phone's own picker, as a date or time field would.
  */
 export function FixedInput({ id, value, form, picker, onCommit }: Props) {
 	const ref = useRef<HTMLInputElement>(null);
+	const pickerRef = useRef<HTMLInputElement>(null);
 	const [draft, setDraft] = useState<string | null>(null);
 	// Where the caret goes once a tidied text is shown.
 	const caret = useRef<number | null>(null);
@@ -131,10 +132,28 @@ export function FixedInput({ id, value, form, picker, onCommit }: Props) {
 		/>
 	);
 	if (!picker) return field;
+	const openPicker = () => {
+		try {
+			pickerRef.current?.showPicker();
+		} catch {
+			// Older browsers have no way to open it from a button.
+			pickerRef.current?.focus();
+		}
+	};
 	return (
 		<span className="picker-field">
 			{field}
+			<button
+				type="button"
+				className="picker-button"
+				aria-label={picker.label}
+				tabIndex={-1}
+				onClick={openPicker}
+			>
+				<PickerIcon type={picker.type} />
+			</button>
 			<input
+				ref={pickerRef}
 				type={picker.type}
 				className="picker-input"
 				aria-label={picker.label}
@@ -143,13 +162,6 @@ export function FixedInput({ id, value, form, picker, onCommit }: Props) {
 				min={picker.type === "date" ? "1000-01-01" : undefined}
 				max={picker.type === "date" ? "9999-12-31" : undefined}
 				step={picker.type === "time" ? 60 : undefined}
-				onClick={(e) => {
-					try {
-						e.currentTarget.showPicker();
-					} catch {
-						// Older browsers open it themselves, or not at all.
-					}
-				}}
 				onChange={(e) => {
 					// A time can come with seconds; the form keeps the minute.
 					const whole = complete(
@@ -159,7 +171,6 @@ export function FixedInput({ id, value, form, picker, onCommit }: Props) {
 					if (whole) onCommit(whole);
 				}}
 			/>
-			<PickerIcon type={picker.type} />
 		</span>
 	);
 }
