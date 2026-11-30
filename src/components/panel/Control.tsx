@@ -6,6 +6,7 @@ import { markSwitch } from "../haptics";
 import { datePart, timePart, withDate, withTime } from "./datetime";
 import { FixedInput } from "./FixedInput";
 import { DATE_FORM, TIME_FORM } from "./fixedFormat";
+import { LockIcon, tugAtSwitch } from "./lock";
 import { NumberInput, SignedNumberInput } from "./NumberInput";
 import { scaleTicks } from "./scale";
 import type { Field } from "./schema";
@@ -19,13 +20,21 @@ interface Props {
 	onNow: () => void;
 }
 
-/** A single labelled control generated from the panel schema. */
+/**
+ * A single labelled control generated from the panel schema. No control is
+ * ever disabled: one whose value a switch holds shows the value held, stays
+ * put when moved, and tugs at the switch instead.
+ */
 export function Control({ field, state, sun, onChange, onNow }: Props) {
 	const { t } = useTranslation();
 	const { key } = field;
 	const id = `c-${key}`;
 	const value = state[key];
-	const disabled = field.disabled?.(state, sun) ?? false;
+	const lock = field.lock;
+	const locked = lock?.on(state, sun) ?? false;
+	const tug = () => {
+		if (lock) tugAtSwitch(`c-${lock.by}`);
+	};
 	const labelText = t(`controls.${key}.label`);
 	const label = field.note ? (
 		<>
@@ -42,12 +51,12 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 
 	switch (field.type) {
 		case "slider": {
-			const num = value as number;
+			const num = locked && lock ? lock.value(state, sun) : (value as number);
 			const unit =
 				field.unit && field.unit !== "mag" ? t(`units.${field.unit}`) : "";
 			const ticks = scaleTicks(field.min, field.max, field.major, field.minor);
 			return (
-				<div className="row slider" data-disabled={disabled}>
+				<div className="row slider">
 					<label htmlFor={id}>{label}</label>
 					<input
 						type="range"
@@ -56,9 +65,16 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 						max={field.max}
 						step={field.step}
 						value={num}
-						disabled={disabled}
+						aria-readonly={locked || undefined}
+						onPointerDown={(e) => {
+							if (!locked) return;
+							// Held: the cap is not to be dragged.
+							e.preventDefault();
+							tug();
+						}}
 						aria-valuetext={`${+num.toFixed(2)}${field.unit ? t(`units.${field.unit}`) : ""}`}
 						onChange={(e) => {
+							if (locked) return tug();
 							const v = parseFloat(e.target.value);
 							if (Number.isFinite(v)) set(clamp(v, field.min, field.max));
 						}}
@@ -96,17 +112,18 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 									neg: t(`controls.${key}.signs.neg`),
 									label: t(`controls.${key}.signs.label`),
 								}}
-								disabled={disabled}
 								onCommit={set}
 							/>
 						) : (
 							<NumberInput
 								id={id}
-								value={value as number}
+								value={
+									locked && lock ? lock.value(state, sun) : (value as number)
+								}
 								min={field.min}
 								max={field.max}
 								step={field.step}
-								disabled={disabled}
+								onLocked={locked ? tug : undefined}
 								onCommit={set}
 							/>
 						)}
@@ -141,18 +158,12 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 						aria-labelledby={`${id}-label`}
 					>
 						{field.options.map((v) => (
-							<label
-								key={v}
-								className="key chip"
-								data-checked={v === value}
-								data-disabled={disabled}
-							>
+							<label key={v} className="key chip" data-checked={v === value}>
 								<input
 									type="radio"
 									name={id}
 									value={String(v)}
 									checked={v === value}
-									disabled={disabled}
 									aria-describedby={
 										caption(v) ? `${id}-caption-${v}` : undefined
 									}
@@ -184,10 +195,12 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 							ref={markSwitch}
 							id={id}
 							checked={Boolean(value)}
-							disabled={disabled}
 							onChange={(e) => set(e.target.checked)}
 						/>
-						<span>{label}</span>
+						<span>
+							{label}
+							{field.locks && <LockIcon shut={Boolean(value)} />}
+						</span>
 					</label>
 					{field.hint && (
 						<span className="hint check-hint">{t(`controls.${key}.hint`)}</span>
@@ -207,7 +220,6 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 							id={id}
 							value={datePart(value as string)}
 							form={DATE_FORM}
-							disabled={disabled}
 							picker={{ type: "date", label: t(`controls.${key}.pickDate`) }}
 							onCommit={(v) => commit(withDate(value as string, v))}
 						/>
@@ -218,16 +230,10 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 							id={`${id}-time`}
 							value={timePart(value as string)}
 							form={TIME_FORM}
-							disabled={disabled}
 							picker={{ type: "time", label: t(`controls.${key}.pickTime`) }}
 							onCommit={(v) => commit(withTime(value as string, v))}
 						/>
-						<button
-							type="button"
-							className="push btn"
-							disabled={disabled || state.followNow}
-							onClick={onNow}
-						>
+						<button type="button" className="push btn" onClick={onNow}>
 							{t("actions.now")}
 						</button>
 					</div>

@@ -21,7 +21,6 @@ interface Props {
 	/** The value, whole and in the form, e.g. 2026-11-30. */
 	value: string;
 	form: FixedForm;
-	disabled?: boolean;
 	/** Offers the browser's own calendar or clock for picking the value. */
 	picker?: { type: "date" | "time"; label: string };
 	onCommit: (value: string) => void;
@@ -59,14 +58,7 @@ function PickerIcon({ type }: { type: "date" | "time" }) {
  * clicked. On touch screens it covers the whole field, so that a tap brings
  * up the phone's own picker, as a date or time field would.
  */
-export function FixedInput({
-	id,
-	value,
-	form,
-	disabled,
-	picker,
-	onCommit,
-}: Props) {
+export function FixedInput({ id, value, form, picker, onCommit }: Props) {
 	const ref = useRef<HTMLInputElement>(null);
 	const [draft, setDraft] = useState<string | null>(null);
 	// Where the caret goes once a tidied text is shown.
@@ -131,7 +123,6 @@ export function FixedInput({
 			inputMode="numeric"
 			autoComplete="off"
 			id={id}
-			disabled={disabled}
 			value={draft ?? value}
 			onFocus={(e) => setDraft(e.target.value)}
 			onChange={onChange}
@@ -143,7 +134,6 @@ export function FixedInput({
 	return (
 		<span className="picker-field">
 			{field}
-			<PickerIcon type={picker.type} />
 			<input
 				type={picker.type}
 				className="picker-input"
@@ -153,7 +143,6 @@ export function FixedInput({
 				min={picker.type === "date" ? "1000-01-01" : undefined}
 				max={picker.type === "date" ? "9999-12-31" : undefined}
 				step={picker.type === "time" ? 60 : undefined}
-				disabled={disabled}
 				onClick={(e) => {
 					try {
 						e.currentTarget.showPicker();
@@ -170,6 +159,7 @@ export function FixedInput({
 					if (whole) onCommit(whole);
 				}}
 			/>
+			<PickerIcon type={picker.type} />
 		</span>
 	);
 }

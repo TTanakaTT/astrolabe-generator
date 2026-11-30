@@ -14,7 +14,11 @@ interface Props {
 	min: number;
 	max: number;
 	step: number;
-	disabled?: boolean;
+	/**
+	 * Set while a switch holds the value: the field can be read and focused
+	 * but not changed, and this is called whenever someone tries to.
+	 */
+	onLocked?: () => void;
 	onCommit: (value: number) => void;
 }
 
@@ -90,7 +94,7 @@ export function NumberInput({
 	min,
 	max,
 	step,
-	disabled,
+	onLocked,
 	onCommit,
 }: Props) {
 	const ref = useRef<HTMLInputElement>(null);
@@ -116,6 +120,14 @@ export function NumberInput({
 	}, []);
 
 	const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+		if (onLocked) {
+			// A key that would change the value, rather than move about.
+			const edits =
+				e.key.length === 1 ||
+				["Backspace", "Delete", "ArrowUp", "ArrowDown"].includes(e.key);
+			if (edits && !e.metaKey && !e.ctrlKey) onLocked();
+			return;
+		}
 		if (e.key === "Enter") commitText(e.currentTarget.value);
 		const dir = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0;
 		if (!dir) return;
@@ -142,11 +154,16 @@ export function NumberInput({
 			aria-valuemax={max}
 			aria-valuenow={value}
 			id={id}
-			disabled={disabled}
+			readOnly={onLocked !== undefined}
 			value={draft ?? format(value)}
 			onFocus={(e) => setDraft(e.target.value)}
 			onChange={(e) => setDraft(numberText(e.target.value, step, min))}
 			onKeyDown={onKeyDown}
+			onPaste={(e) => {
+				if (!onLocked) return;
+				e.preventDefault();
+				onLocked();
+			}}
 			onBlur={() => setDraft(null)}
 		/>
 	);
@@ -167,7 +184,6 @@ export function SignedNumberInput({
 	value,
 	max,
 	signs,
-	disabled,
 	onCommit,
 	...rest
 }: SignedProps) {
@@ -188,7 +204,6 @@ export function SignedNumberInput({
 						key={String(neg)}
 						className="key"
 						aria-pressed={neg === negative}
-						disabled={disabled}
 						onPress={() => choose(neg)}
 					>
 						{neg ? signs.neg : signs.pos}
@@ -200,7 +215,6 @@ export function SignedNumberInput({
 				value={Math.abs(value)}
 				min={-max}
 				max={max}
-				disabled={disabled}
 				onCommit={(v) => onCommit(withSign(v, negative))}
 			/>
 		</>

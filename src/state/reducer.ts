@@ -1,7 +1,12 @@
-import { norm360 } from "../astro/math";
+import { clamp, norm360 } from "../astro/math";
 import { turnAlidade } from "../drawing/back";
 import { freshState, nowLocal } from "./defaults";
-import { hemisphereSign, turnRete, withDerived } from "./derive";
+import {
+	effectiveObliquity,
+	hemisphereSign,
+	turnRete,
+	withDerived,
+} from "./derive";
 import { PRESETS } from "./presets";
 import type { AstrolabeState, StateKey } from "./types";
 
@@ -31,6 +36,12 @@ function setField(
 	if (key === "lat" || key === "lon") next.preset = "";
 	if (key === "dt") next.followNow = false;
 	if (key === "ruleAngle") next.ruleSun = false;
+	// A value let go by its switch carries on from where it was held (the
+	// rule's angle is kept up to date while it follows the Sun).
+	if (key === "autoEps" && !value)
+		next.eps = clamp(Math.round(effectiveObliquity(st) * 100) / 100, 21, 25);
+	if (key === "limitAuto" && !value)
+		next.limitDec = clamp(Math.round(-effectiveObliquity(st) * 2) / 2, -70, -5);
 	return next;
 }
 

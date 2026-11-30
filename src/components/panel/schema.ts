@@ -1,3 +1,4 @@
+import { effectiveObliquity } from "../../state/derive";
 import { PRESETS } from "../../state/presets";
 import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
 
@@ -20,14 +21,27 @@ import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
  */
 
 export type UnitKey = "deg" | "hours" | "mag" | "mm";
-type DisabledFn = (st: AstrolabeState, sun: SunPosition | null) => boolean;
+
+/**
+ * A switch that holds a value at one worked out for it (the rule pointed at
+ * the Sun, the obliquity for the date). While it is on, the control shows
+ * the value held and does not move; trying to move it tugs at the switch.
+ */
+export interface Lock {
+	/** The switch, a check field with `locks` set. */
+	by: StateKey;
+	/** Whether the value is held now. */
+	on: (st: AstrolabeState, sun: SunPosition | null) => boolean;
+	/** The value it is held at. */
+	value: (st: AstrolabeState, sun: SunPosition | null) => number;
+}
 
 interface FieldBase {
 	key: StateKey;
 	hint?: boolean;
 	/** A few words after the label saying what the line or scale shows. */
 	note?: boolean;
-	disabled?: DisabledFn;
+	lock?: Lock;
 }
 
 /**
@@ -80,11 +94,13 @@ export interface ChoiceField extends FieldBase {
 
 export interface CheckField extends FieldBase {
 	type: "check";
+	/** Holds another control's value (see Lock); shown with a padlock. */
+	locks?: boolean;
 }
 
 /**
  * A date and time, with a button beside it that brings it back to the present
- * moment. The button is disabled while the date follows the present.
+ * moment.
  */
 export interface DateTimeField extends FieldBase {
 	type: "datetime";
@@ -183,7 +199,7 @@ export const PANEL: readonly PanelTab[] = [
 				sub: true,
 				items: [
 					{ type: "check", key: "rule" },
-					{ type: "check", key: "ruleSun" },
+					{ type: "check", key: "ruleSun", locks: true },
 					{
 						type: "slider",
 						key: "ruleAngle",
@@ -193,7 +209,11 @@ export const PANEL: readonly PanelTab[] = [
 						unit: "deg",
 						major: 90,
 						minor: 15,
-						disabled: (s, sun) => s.ruleSun && sun !== null,
+						lock: {
+							by: "ruleSun",
+							on: (s, sun) => s.ruleSun && sun !== null,
+							value: (s) => s.ruleAngle,
+						},
 					},
 				],
 			},
@@ -266,7 +286,7 @@ export const PANEL: readonly PanelTab[] = [
 					{ type: "check", key: "unequal", note: true },
 					{ type: "check", key: "tropics", note: true },
 					{ type: "check", key: "plateLabels" },
-					{ type: "check", key: "limitAuto" },
+					{ type: "check", key: "limitAuto", locks: true },
 					{
 						type: "slider",
 						key: "limitDec",
@@ -276,7 +296,11 @@ export const PANEL: readonly PanelTab[] = [
 						unit: "deg",
 						major: 10,
 						minor: 5,
-						disabled: (s) => s.limitAuto,
+						lock: {
+							by: "limitAuto",
+							on: (s) => s.limitAuto,
+							value: (s) => -effectiveObliquity(s),
+						},
 					},
 				],
 			},
@@ -295,11 +319,7 @@ export const PANEL: readonly PanelTab[] = [
 						minor: 0.5,
 					},
 					{ type: "check", key: "starNames" },
-					{
-						type: "check",
-						key: "starUpright",
-						disabled: (s) => !s.starNames,
-					},
+					{ type: "check", key: "starUpright" },
 					{
 						type: "choice",
 						key: "eclTick",
@@ -345,7 +365,7 @@ export const PANEL: readonly PanelTab[] = [
 				sub: true,
 				items: [
 					{ type: "check", key: "precess" },
-					{ type: "check", key: "autoEps" },
+					{ type: "check", key: "autoEps", locks: true },
 					{
 						type: "number",
 						key: "eps",
@@ -353,7 +373,11 @@ export const PANEL: readonly PanelTab[] = [
 						max: 25,
 						step: 0.01,
 						unit: "deg",
-						disabled: (s) => s.autoEps,
+						lock: {
+							by: "autoEps",
+							on: (s) => s.autoEps,
+							value: (s) => effectiveObliquity(s),
+						},
 					},
 				],
 			},
