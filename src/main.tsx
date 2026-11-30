@@ -5,7 +5,7 @@ import "./i18n";
 import { applyTexture, defaultTexture } from "./materials/texture";
 import "./styles.css";
 
-applyTexture(defaultTexture);
+void applyTexture(defaultTexture);
 
 createRoot(document.getElementById("root") as HTMLElement).render(
 	<StrictMode>

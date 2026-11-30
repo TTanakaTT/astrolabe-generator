@@ -55,8 +55,6 @@ function saveTab(id: TabId) {
 /** A plate being pulled out as another tab is chosen. */
 interface Leaving {
 	id: TabId;
-	/** Counts the changes, so that each one starts its own pull. */
-	n: number;
 	/**
 	 * How far the page was scrolled back to show the rack's top, so that the
 	 * plate leaves from where it was.
@@ -104,7 +102,6 @@ export function ControlPanel({ state, sun, onChange, actions, footer }: Props) {
 	const [pulled, setPulled] = useState<TabId | null>(null);
 	const tab = PANEL.find((x) => x.id === tabId) ?? PANEL[0];
 	const leavingPage = leaving && PANEL.find((x) => x.id === leaving.id);
-	const turns = useRef(0);
 
 	const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
 	const rack = useRef<HTMLDivElement>(null);
@@ -115,8 +112,7 @@ export function ControlPanel({ state, sun, onChange, actions, footer }: Props) {
 		saveTab(id);
 		const from = showRackTop(rack.current);
 		if (prefersReducedMotion()) return;
-		turns.current += 1;
-		setLeaving({ id: tabId, n: turns.current, from });
+		setLeaving({ id: tabId, from });
 		setPulled(tabId);
 	};
 
@@ -244,7 +240,9 @@ export function ControlPanel({ state, sun, onChange, actions, footer }: Props) {
 				</div>
 				{leavingPage && leaving && (
 					<div
-						key={leaving.n}
+						// The plate that was on show, kept as it is rather than drawn
+						// afresh, so the pull starts at once.
+						key={leaving.id}
 						className={pageClass(leavingPage, "out")}
 						style={plateStyle(leavingPage.id)}
 						aria-hidden="true"
