@@ -15,6 +15,8 @@
 	--shaded: rgba(56, 34, 4, 0.3);
 	/* Grey printed on brass, warmed so that it reads. */
 	--etched: #3d2a0e;
+	/* The light edge of anything struck into the plate. */
+	--struck: rgba(255, 246, 214, 0.75);
 	--mono:
 		"SF Mono", ui-monospace, Menlo, Consolas, "Roboto Mono", "Noto Sans Mono",
 		monospace;
@@ -277,7 +279,7 @@ input {
  */
 .page,
 .ptab {
-	text-shadow: 0 1px 0 rgba(255, 246, 214, 0.75);
+	text-shadow: 0 1px 0 var(--struck);
 }
 /* Fields and buttons drop the shadow of their own accord. */
 .page :is(input, button) {
@@ -348,13 +350,19 @@ input {
 		transform: translateY(var(--rest));
 	}
 }
+/* The rules between sections are cut into the plate, lit along their edge. */
 .psec {
+	--above: inset 0 1px 0 var(--struck);
+	--below: 0 0 transparent;
 	border-top: 1px solid var(--ink);
+	box-shadow: var(--above), var(--below);
 }
 .psec:first-child {
+	--above: 0 0 transparent;
 	border-top: 0;
 }
 .psec:last-of-type {
+	--below: 0 1px 0 var(--struck);
 	border-bottom: 1px solid var(--ink);
 }
 .psec h2 {
@@ -848,7 +856,7 @@ input.counter.with-picker {
 /* Struck into the plate, like the print. */
 .lock-icon,
 .picker-icon {
-	filter: drop-shadow(0 1px 0 rgba(255, 246, 214, 0.75));
+	filter: drop-shadow(0 1px 0 var(--struck));
 }
 .check-hint {
 	display: block;

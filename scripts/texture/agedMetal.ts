@@ -64,7 +64,7 @@ interface Scratch {
 	x1: number;
 	y1: number;
 	width: number;
-	/** Dark: a groove; light: a burnished line catching the light. */
+	/** Light: a burnished line catching the light; otherwise a dark groove. */
 	light: boolean;
 	opacity: number;
 }
@@ -95,7 +95,8 @@ export function scratches(
 			cx: x0 + dx / 2 - Math.sin(angle) * bend,
 			cy: y0 + dy / 2 + Math.cos(angle) * bend,
 			width: 0.35 + next() * 0.8,
-			light: next() < 0.4,
+			// Burnished lines catching the light; dark ones read as dirt.
+			light: true,
 			opacity: 0.08 + next() * 0.12,
 		});
 	}
@@ -171,17 +172,17 @@ export function agedMetalSvg(options: AgedMetalOptions = {}): string {
 		// A cloudy sheen over the whole plate.
 		filter("cloud", noise(0.009, 0.009, 3) + paint(o.highlight, 1.4, -0.6)),
 		// Pits and specks of corrosion.
-		filter("pits", noise(0.35, 0.35, 2) + paint(o.tarnish, 16, -11.6)),
+		filter("pits", noise(0.8, 0.8, 1) + paint(o.tarnish, 16, -11.8)),
 	];
 
 	const layers = [
 		`<rect width="${s}" height="${s}" fill="${o.base}"/>`,
-		`<rect width="${s}" height="${s}" filter="url(#cloud)" opacity="0.35"/>`,
+		`<rect width="${s}" height="${s}" filter="url(#cloud)" opacity="0.2"/>`,
 		`<rect width="${s}" height="${s}" filter="url(#dents-dark)" opacity="0.16"/>`,
 		`<rect width="${s}" height="${s}" filter="url(#dents-light)" opacity="0.22"/>`,
 		`<rect width="${s}" height="${s}" filter="url(#grain)" opacity="0.18"/>`,
-		`<rect width="${s}" height="${s}" filter="url(#tarnish)" opacity="${f(0.2 + w * 0.5)}"/>`,
-		`<rect width="${s}" height="${s}" filter="url(#pits)" opacity="${f(0.2 + w * 0.4)}"/>`,
+		`<rect width="${s}" height="${s}" filter="url(#tarnish)" opacity="${f(0.08 + w * 0.3)}"/>`,
+		`<rect width="${s}" height="${s}" filter="url(#pits)" opacity="${f(0.1 + w * 0.2)}"/>`,
 	];
 
 	const lines = scratches(o.scratches, s, next).flatMap((sc) =>
