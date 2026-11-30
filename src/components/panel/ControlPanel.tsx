@@ -5,15 +5,12 @@ import {
 	type ReactNode,
 	useRef,
 	useState,
-	type WheelEvent,
 } from "react";
 import { useTranslation } from "react-i18next";
 import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
 import { ActionButtons, type ActionHandlers } from "./ActionButtons";
 import { Control } from "./Control";
-import { panelMaterials, plateShift } from "./materials";
-import { ScrollGauge } from "./ScrollGauge";
 import {
 	PANEL,
 	type PanelItem,
@@ -59,8 +56,33 @@ interface Leaving {
 	id: TabId;
 	/** Counts the changes, so that each one starts its own pull. */
 	n: number;
-	/** How far the plate had been scrolled, so it leaves from where it was. */
+	/**
+	 * How far the page was scrolled back to show the rack's top, so that the
+	 * plate leaves from where it was.
+	 */
 	from: number;
+}
+
+/**
+ * Where each plate's texture starts, so that the plates in the stack do not
+ * look cut from one sheet; a plate's tab shows the same piece of metal.
+ */
+const plateShift = (id: TabId) => {
+	const i = PANEL.findIndex((x) => x.id === id);
+	return { "--plate-shift": `${-i * 157}px ${-i * 263}px` } as CSSProperties;
+};
+
+/**
+ * Scrolls the page back, if need be, until the top of the rack is in view, so
+ * that a plate uncovered is seen from its top. Returns how far it went.
+ */
+function showRackTop(rack: HTMLElement | null): number {
+	if (!rack) return 0;
+	const margin = Number.parseFloat(getComputedStyle(rack).scrollMarginTop);
+	if (rack.getBoundingClientRect().top >= (margin || 0)) return 0;
+	const y = window.scrollY;
+	rack.scrollIntoView({ block: "start", behavior: "instant" });
+	return y - window.scrollY;
 }
 
 /** Name of the keyframes that bring a pulled-out tab back into the rack. */
@@ -72,10 +94,6 @@ const TAB_BACK = "tab-back";
  * and all, down out of the rack, uncovering the chosen plate lying under it,
  * whose tab rises; then the pulled-out plate's tab comes back up into the
  * rack behind. The plates move rigidly, as metal would.
- *
- * The rack is a heavy frame: the plate shows through its opening and slides
- * behind it as it scrolls, and a slider in a slot on the frame stands in for
- * a scroll bar.
  */
 export function ControlPanel({ state, sun, onChange, actions, footer }: Props) {
 	const { t } = useTranslation();
@@ -88,16 +106,13 @@ export function ControlPanel({ state, sun, onChange, actions, footer }: Props) {
 	const turns = useRef(0);
 
 	const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
-	const opening = useRef<HTMLDivElement>(null);
+	const rack = useRef<HTMLDivElement>(null);
 
 	const selectTab = (id: TabId) => {
 		if (id === tabId) return;
 		setTabId(id);
 		saveTab(id);
-		// The plate uncovered is seen from its top.
-		const box = opening.current;
-		const from = box?.scrollTop ?? 0;
-		if (box) box.scrollTop = 0;
+		const from = showRackTop(rack.current);
 		if (prefersReducedMotion()) return;
 		turns.current += 1;
 		setLeaving({ id: tabId, n: turns.current, from });
@@ -175,90 +190,68 @@ export function ControlPanel({ state, sun, onChange, actions, footer }: Props) {
 		);
 	};
 
-	// Turning the wheel over the frame moves the plate as well.
-	const onFrameWheel = (e: WheelEvent) => {
-		const box = opening.current;
-		if (!box || box.contains(e.target as Node)) return;
-		const line =
-			e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? box.clientHeight : 1;
-		box.scrollBy({ top: e.deltaY * line });
-	};
-
-	const shift = (id: TabId) => plateShift(PANEL.findIndex((x) => x.id === id));
+	// A plate being pulled out leaves, with its tab, from where it was.
+	const plateStyle = (id: TabId) =>
+		({
+			...plateShift(id),
+			...(leaving?.id === id && { "--from": `${-leaving.from}px` }),
+		}) as CSSProperties;
 
 	return (
-		<div className="mount" style={panelMaterials}>
-			<div className="rack">
+		<div ref={rack} className="rack">
+			<div
+				className="ptabs"
+				role="tablist"
+				aria-label={t("tabs.label")}
+				onKeyDown={onTabKeyDown}
+			>
+				{PANEL.map((x) => (
+					<button
+						key={x.id}
+						ref={(el) => {
+							tabRefs.current[x.id] = el;
+						}}
+						type="button"
+						className={tabClass(x.id)}
+						style={plateStyle(x.id)}
+						data-raised={x.id === tab.id || x.id === leaving?.id}
+						role="tab"
+						id={`ptab-${x.id}`}
+						tabIndex={x.id === tab.id ? 0 : -1}
+						aria-selected={x.id === tab.id}
+						aria-controls="ptabpanel"
+						onClick={() => selectTab(x.id)}
+						onAnimationEnd={onTabAnimationEnd}
+					>
+						{t(`tabs.${x.id}`)}
+					</button>
+				))}
+			</div>
+			<div className="pages">
 				<div
-					className="ptabs"
-					role="tablist"
-					aria-label={t("tabs.label")}
-					onKeyDown={onTabKeyDown}
+					key={tab.id}
+					id="ptabpanel"
+					role="tabpanel"
+					aria-labelledby={`ptab-${tab.id}`}
+					className={pageClass(tab, "")}
+					style={plateShift(tab.id)}
 				>
-					{PANEL.map((x) => (
-						<button
-							key={x.id}
-							ref={(el) => {
-								tabRefs.current[x.id] = el;
-							}}
-							type="button"
-							className={tabClass(x.id)}
-							style={shift(x.id)}
-							data-raised={x.id === tab.id || x.id === leaving?.id}
-							role="tab"
-							id={`ptab-${x.id}`}
-							tabIndex={x.id === tab.id ? 0 : -1}
-							aria-selected={x.id === tab.id}
-							aria-controls="ptabpanel"
-							onClick={() => selectTab(x.id)}
-							onAnimationEnd={onTabAnimationEnd}
-						>
-							{t(`tabs.${x.id}`)}
-						</button>
-					))}
+					{tab.sections.map(renderSection)}
+					{footer}
 				</div>
-				<div className="plate" onWheel={onFrameWheel}>
-					<div ref={opening} className="opening">
-						<div className="pages">
-							<div
-								key={tab.id}
-								id="ptabpanel"
-								role="tabpanel"
-								aria-labelledby={`ptab-${tab.id}`}
-								className={pageClass(tab, "")}
-								style={shift(tab.id)}
-							>
-								{tab.sections.map(renderSection)}
-								{footer}
-							</div>
-							{leavingPage && leaving && (
-								<div
-									key={leaving.n}
-									className={pageClass(leavingPage, "out")}
-									style={
-										{
-											...shift(leavingPage.id),
-											"--from": `${-leaving.from}px`,
-										} as CSSProperties
-									}
-									aria-hidden="true"
-									inert
-									onAnimationEnd={onPulledOut}
-								>
-									{leavingPage.sections.map(renderSection)}
-									{footer}
-								</div>
-							)}
-						</div>
+				{leavingPage && leaving && (
+					<div
+						key={leaving.n}
+						className={pageClass(leavingPage, "out")}
+						style={plateStyle(leavingPage.id)}
+						aria-hidden="true"
+						inert
+						onAnimationEnd={onPulledOut}
+					>
+						{leavingPage.sections.map(renderSection)}
+						{footer}
 					</div>
-					<div className="bezel" aria-hidden="true">
-						<span className="screw" />
-						<span className="screw" />
-						<span className="screw" />
-						<span className="screw" />
-					</div>
-					<ScrollGauge target={opening} />
-				</div>
+				)}
 			</div>
 		</div>
 	);

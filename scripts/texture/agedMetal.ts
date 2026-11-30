@@ -4,18 +4,23 @@
  * without a seam: the noise is stitched across the tile's edges and every
  * scratch that runs off one edge comes back in at the opposite one.
  *
- * The same markup serves as a CSS background (see `svgUrl`) and can be placed
- * inside the drawing of the instrument, so a material picked for the panel
- * can later be picked for the parts of the astrolabe too.
+ * This only makes the app's default texture file (see make.ts); the app reads
+ * the file like any other image, so any picture can take its place.
  */
 
 export interface AgedMetalOptions {
+	/** What the image shows, in words, for those who cannot see it. */
+	title?: string;
 	/** Picks one of many variants of the same metal. */
 	seed?: number;
 	/** Width and height of the tile, in CSS pixels. */
 	size?: number;
 	/** The colour of the bare metal, as #rrggbb. */
 	base?: string;
+	/** Colour of the light caught by the brushing and the sheen. */
+	highlight?: string;
+	/** Colour of the grooves left by the brushing. */
+	shade?: string;
 	/** Colour of the tarnish in the low-lying patches, as #rrggbb. */
 	tarnish?: string;
 	/** How many scratches cross the tile. */
@@ -25,12 +30,15 @@ export interface AgedMetalOptions {
 }
 
 const DEFAULTS: Required<AgedMetalOptions> = {
+	title: "Aged metal",
 	seed: 1,
 	size: 480,
-	base: "#bdb8ac",
-	tarnish: "#4a3f30",
-	scratches: 46,
-	wear: 0.55,
+	base: "#d4a645",
+	highlight: "#fff4cc",
+	shade: "#5a3608",
+	tarnish: "#43290a",
+	scratches: 20,
+	wear: 0.45,
 };
 
 /** A small, fast generator of repeatable pseudo-random numbers in [0, 1). */
@@ -89,7 +97,7 @@ export function scratches(
 			cy: y0 + dy / 2 + Math.cos(angle) * bend,
 			width: 0.35 + next() * 0.8,
 			light: next() < 0.4,
-			opacity: 0.12 + next() * 0.22,
+			opacity: 0.22 + next() * 0.3,
 		});
 	}
 	return out;
@@ -114,6 +122,9 @@ export function wrapShifts(s: Scratch, size: number): [number, number][] {
 	for (const dx of span(xs)) for (const dy of span(ys)) shifts.push([dx, dy]);
 	return shifts;
 }
+
+const escapeText = (text: string) =>
+	text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 const rgb = (hex: string) => {
 	const n = Number.parseInt(hex.slice(1), 16);
@@ -147,8 +158,11 @@ export function agedMetalSvg(options: AgedMetalOptions = {}): string {
 
 	const defs = [
 		// Brushing: long streaks across, some darker, some brighter.
-		filter("brush-dark", noise(0.0025, 0.55, 2) + paint("#000000", 1.6, -0.78)),
-		filter("brush-light", noise(0.003, 0.48, 2) + paint("#ffffff", 1.8, -0.86)),
+		filter("brush-dark", noise(0.0025, 0.55, 2) + paint(o.shade, 1.6, -0.78)),
+		filter(
+			"brush-light",
+			noise(0.003, 0.48, 2) + paint(o.highlight, 1.8, -0.86),
+		),
 		// Tarnish gathered in broad, uneven patches.
 		filter(
 			"tarnish",
@@ -156,9 +170,9 @@ export function agedMetalSvg(options: AgedMetalOptions = {}): string {
 				paint(o.tarnish, 1.6 + w * 0.8, -0.86 + w * 0.12),
 		),
 		// A cloudy sheen over the whole plate.
-		filter("cloud", noise(0.009, 0.009, 3) + paint("#ffffff", 1.4, -0.6)),
+		filter("cloud", noise(0.009, 0.009, 3) + paint(o.highlight, 1.4, -0.6)),
 		// Pits and specks of corrosion.
-		filter("pits", noise(0.35, 0.35, 2) + paint("#1e1810", 16, -11.6)),
+		filter("pits", noise(0.35, 0.35, 2) + paint(o.tarnish, 16, -11.6)),
 	];
 
 	const layers = [
@@ -173,21 +187,17 @@ export function agedMetalSvg(options: AgedMetalOptions = {}): string {
 	const lines = scratches(o.scratches, s, next).flatMap((sc) =>
 		wrapShifts(sc, s).map(([dx, dy]) => {
 			const d = `M${f(sc.x0 + dx)} ${f(sc.y0 + dy)}Q${f(sc.cx + dx)} ${f(sc.cy + dy)} ${f(sc.x1 + dx)} ${f(sc.y1 + dy)}`;
-			const color = sc.light ? "#fff" : "#000";
+			const color = sc.light ? o.highlight : o.shade;
 			return `<path d="${d}" stroke="${color}" stroke-width="${f(sc.width)}" stroke-opacity="${f(sc.opacity)}"/>`;
 		}),
 	);
 
 	return [
 		`<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}">`,
+		`<title>${escapeText(o.title)}</title>`,
 		`<defs>${defs.join("")}</defs>`,
 		...layers,
 		`<g fill="none" stroke-linecap="round">${lines.join("")}</g>`,
 		"</svg>",
 	].join("");
-}
-
-/** A CSS `url()` value holding SVG markup, for use as a background image. */
-export function svgUrl(svg: string): string {
-	return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }

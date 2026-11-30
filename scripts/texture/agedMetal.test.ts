@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-	agedMetalSvg,
-	random,
-	scratches,
-	svgUrl,
-	wrapShifts,
-} from "./agedMetal";
+import { agedMetalSvg, random, scratches, wrapShifts } from "./agedMetal";
 
 describe("random", () => {
 	it("repeats for the same seed and stays in [0, 1)", () => {
@@ -100,12 +94,10 @@ describe("agedMetalSvg", () => {
 			.length;
 		expect(count).toBeGreaterThanOrEqual(30);
 	});
-});
 
-describe("svgUrl", () => {
-	it("wraps the markup in a CSS url with nothing left to break it", () => {
-		const url = svgUrl('<svg a="b">#</svg>');
-		expect(url.startsWith('url("data:image/svg+xml,')).toBe(true);
-		expect(url.slice(5, -2)).not.toMatch(/["#<>]/);
+	it("says in words what it shows", () => {
+		expect(agedMetalSvg({ title: "Brass & <gold>" })).toContain(
+			"<title>Brass &amp; &lt;gold&gt;</title>",
+		);
 	});
 });

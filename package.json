@@ -14,7 +14,8 @@
 		"check:fix": "biome check --write",
 		"test": "vitest run",
 		"test:watch": "vitest",
-		"verify": "biome ci && tsc --noEmit && vitest run"
+		"verify": "biome ci && tsc --noEmit && vitest run",
+		"texture": "node --experimental-strip-types --no-warnings scripts/texture/make.ts > src/materials/texture.svg"
 	},
 	"dependencies": {
 		"i18next": "^27.2.10",
