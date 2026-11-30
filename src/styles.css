@@ -116,7 +116,7 @@ input {
 
 .app {
 	display: grid;
-	grid-template-columns: minmax(300px, 372px) 1fr;
+	grid-template-columns: minmax(310px, 396px) 1fr;
 	grid-template-rows: var(--bar-h) 1fr;
 	min-height: 100vh;
 }
@@ -151,9 +151,10 @@ input {
 	height: calc(100vh - var(--bar-h));
 	position: sticky;
 	top: var(--bar-h);
-	overflow-x: hidden;
-	overflow-y: auto;
-	padding: 20px 22px 64px;
+	display: flex;
+	flex-direction: column;
+	overflow: clip;
+	padding: 8px 12px 16px;
 }
 .lang-switch {
 	grid-template-columns: repeat(2, 72px);
@@ -173,22 +174,49 @@ input {
 }
 
 /*
+ * The panel is a rack of metal plates held in a heavy frame. The rack clips
+ * what drops below it, so the plate's shadow underneath is cast from here,
+ * outside it.
+ */
+.mount {
+	--rail: 14px;
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+}
+.mount::after {
+	content: "";
+	position: absolute;
+	inset: auto 0 0;
+	height: 24px;
+	box-shadow:
+		0 1px 2px rgba(0, 0, 0, 0.45),
+		0 6px 14px rgba(0, 0, 0, 0.22);
+	clip-path: inset(100% -40px -40px);
+	pointer-events: none;
+}
+
+/*
  * Panel tabs are index tabs on a stack of metal plates: the tab of the page
- * on show joins the plate's top edge, the others stand lower, behind it.
+ * on show stands raised, the others lower, behind it. Their feet are hidden
+ * behind the frame's top rail.
  */
 .ptabs {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 	align-items: end;
 	gap: 4px;
-	height: 36px;
-	padding: 0 8px;
+	height: 42px;
+	margin-bottom: -6px;
+	padding: 0 calc(var(--rail) + 6px);
 }
 .ptab {
 	position: relative;
 	z-index: 0;
-	height: 29px;
-	padding: 2px 6px 0;
+	height: 35px;
+	padding: 0 6px 6px;
 	border: 0;
 	background: none;
 	font: 600 14px / 1.3 var(--serif);
@@ -202,37 +230,41 @@ input {
 	position: absolute;
 	inset: 0;
 	z-index: -1;
-	border: 1px solid var(--ink);
+	border: 1px solid rgba(0, 0, 0, 0.75);
+	border-bottom: 0;
 	border-radius: 4px 4px 0 0;
-	background: linear-gradient(#efefec, #cdcdc8);
-	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+	background:
+		linear-gradient(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.3)),
+		var(--plate-texture) var(--plate-shift);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
 	transform: perspective(60px) rotateX(6deg);
 	transform-origin: bottom;
 	transition: background 0.15s;
 }
 .ptab:hover::before {
-	background: linear-gradient(#f7f7f5, #dadad6);
+	background:
+		linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.2)),
+		var(--plate-texture) var(--plate-shift);
 }
 .ptab[data-raised="true"] {
 	z-index: 2;
-	height: 36px;
+	height: 42px;
 	color: var(--ink);
 	/* Rises as its plate is uncovered. */
 	transition: height 0.32s var(--lift);
 }
 .ptab[data-raised="true"]::before {
-	border-bottom-color: transparent;
-	background: linear-gradient(#fff, var(--paper));
+	background: var(--plate-texture) var(--plate-shift);
 	box-shadow:
-		inset 0 1px 0 #fff,
-		0 -2px 5px rgba(0, 0, 0, 0.1);
+		inset 0 1px 0 rgba(255, 255, 255, 0.6),
+		0 -2px 5px rgba(0, 0, 0, 0.18);
 }
 
 /*
  * Changing pages: the plate on show is pulled down out of the rack together
  * with its tab, gathering speed, and uncovers the chosen plate lying under
  * it, whose tab rises; then the pulled-out plate's tab comes back up behind
- * the edge, among the tabs at the back. The plates move rigidly, with no
+ * the frame, among the tabs at the back. The plates move rigidly, with no
  * bending or bounce, as metal would.
  *
  * The rack clips what drops below it, so a plate pulled out does not lengthen
@@ -240,32 +272,64 @@ input {
  */
 .rack {
 	--pull: 100svh;
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
 	overflow-y: clip;
 	margin-top: -8px;
 	padding-top: 8px;
 }
 /*
- * The plates lie in front of the tabs at the back: the page area is opaque
- * and carries the rack's edge line, so a tab below the line is hidden behind
- * it. The raised tab stands in front, joining its plate across the line.
+ * The frame stands in front of everything: the tabs pass behind its rails,
+ * and the plates show through its opening. A tab pulled out with its plate
+ * passes in front of the plate under it; one coming back stays behind.
  */
-.pages {
+.plate {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	box-shadow:
+		0 1px 2px rgba(0, 0, 0, 0.45),
+		0 6px 14px rgba(0, 0, 0, 0.22);
+	/* Plain grey is printed paler on a plate than on paper. */
+	--graphite: #3e3b36;
+}
+/* Scrolled by wheel, touch or keys; the slider on the frame shows where. */
+.opening {
 	position: relative;
 	z-index: 1;
+	flex: 1;
+	min-width: 0;
+	margin: var(--rail);
+	overflow-x: hidden;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: none;
+	background: var(--plate-texture);
+}
+.opening::-webkit-scrollbar {
+	display: none;
+}
+.pages {
+	position: relative;
 	display: grid;
-	margin-top: -1px;
-	padding-top: 18px;
-	border-top: 1px solid var(--ink);
-	background: var(--paper);
+	min-height: 100%;
+	overflow: clip;
 }
 .page {
 	grid-area: 1 / 1;
 	min-width: 0;
+	padding: 16px 16px 20px;
+	background: var(--plate-texture) var(--plate-shift);
 }
 .page.out {
 	z-index: 1;
-	background: var(--paper);
 	pointer-events: none;
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.5),
+		0 -2px 8px rgba(0, 0, 0, 0.4);
 }
 .page.out,
 .ptab.out {
@@ -274,15 +338,19 @@ input {
 .ptab.out {
 	z-index: 3;
 }
+/* A plate scrolled down leaves from where it was. */
 @keyframes plate-out {
+	from {
+		transform: translateY(var(--from, 0px));
+	}
 	to {
-		transform: translateY(var(--pull));
+		transform: translateY(calc(var(--from, 0px) + var(--pull)));
 	}
 }
 .ptab.back {
 	animation: tab-back 0.34s linear;
 }
-/* The tab comes back up from behind the plates. */
+/* The tab comes back up from behind the frame. */
 @keyframes tab-back {
 	0%,
 	25% {
@@ -293,13 +361,141 @@ input {
 		transform: none;
 	}
 }
+
+/* The frame: four rails of darker metal, screwed down at the corners. */
+.bezel {
+	position: absolute;
+	inset: 0;
+	z-index: 4;
+	pointer-events: none;
+	border: var(--rail) solid #77726a;
+	border-image: var(--frame-texture) 24 round;
+	box-shadow:
+		inset 0 0 0 1px rgba(0, 0, 0, 0.7),
+		inset 0 3px 6px rgba(0, 0, 0, 0.45),
+		inset 2px 0 4px rgba(0, 0, 0, 0.2);
+}
+/* The outer edge, catching the light along its top and left. */
+.bezel::before {
+	content: "";
+	position: absolute;
+	inset: calc(-1 * var(--rail));
+	border: 1px solid rgba(0, 0, 0, 0.8);
+	box-shadow:
+		inset 1px 1px 0 rgba(255, 255, 255, 0.45),
+		inset -1px -1px 0 rgba(0, 0, 0, 0.35);
+}
+/* The chamfer round the opening: in shade above, lit below. */
+.bezel::after {
+	content: "";
+	position: absolute;
+	inset: -3px;
+	border: 2px solid;
+	border-color: rgba(0, 0, 0, 0.35) rgba(255, 255, 255, 0.3)
+		rgba(255, 255, 255, 0.45) rgba(0, 0, 0, 0.3);
+}
+.screw {
+	--at: calc(var(--rail) / -2 - 4px);
+	position: absolute;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: radial-gradient(
+		circle at 35% 30%,
+		#f4f1ea,
+		#a39d91 45%,
+		#57524a 85%
+	);
+	box-shadow:
+		0 0 0 1px rgba(0, 0, 0, 0.6),
+		0 1px 1px 1px rgba(255, 255, 255, 0.2);
+}
+/* Each slot left at its own angle, as the screws were driven home. */
+.screw::after {
+	content: "";
+	position: absolute;
+	inset: 50% 1px auto;
+	height: 1.5px;
+	margin-top: -0.75px;
+	background: rgba(0, 0, 0, 0.75);
+	transform: rotate(var(--turn));
+}
+.screw:nth-child(1) {
+	top: var(--at);
+	left: var(--at);
+	--turn: 28deg;
+}
+.screw:nth-child(2) {
+	top: var(--at);
+	right: var(--at);
+	--turn: -61deg;
+}
+.screw:nth-child(3) {
+	bottom: var(--at);
+	left: var(--at);
+	--turn: 77deg;
+}
+.screw:nth-child(4) {
+	bottom: var(--at);
+	right: var(--at);
+	--turn: 4deg;
+}
+
+/* A slot cut down the right rail, with a knurled slider running in it. */
+.gauge {
+	position: absolute;
+	z-index: 5;
+	top: calc(var(--rail) + 8px);
+	bottom: calc(var(--rail) + 8px);
+	right: 0;
+	width: var(--rail);
+	display: flex;
+	justify-content: center;
+}
+.gauge-slot {
+	position: relative;
+	width: 4px;
+	border-radius: 2px;
+	background: #1d1a16;
+	box-shadow:
+		inset 0 1px 2px rgba(0, 0, 0, 0.9),
+		0 1px 0 rgba(255, 255, 255, 0.3);
+	cursor: pointer;
+	touch-action: none;
+}
+/* A wider reach than the slot itself, for the pointer. */
+.gauge-slot::before {
+	content: "";
+	position: absolute;
+	inset: 0 -5px;
+}
+.gauge-slider {
+	--h: 24px;
+	position: absolute;
+	top: calc((100% - var(--h)) * var(--at));
+	left: -3px;
+	width: 10px;
+	height: var(--h);
+	border: 1px solid rgba(0, 0, 0, 0.85);
+	border-radius: 2px;
+	background:
+		repeating-linear-gradient(rgba(0, 0, 0, 0.4) 0 1px, transparent 1px 3px)
+		center / 100% 12px no-repeat,
+		linear-gradient(90deg, #f2efe8, #aaa498 55%, #6b665c);
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+	cursor: grab;
+}
+.gauge-slot:active .gauge-slider {
+	cursor: grabbing;
+}
+
 .psec {
 	border-top: 1px solid var(--ink);
 }
 .psec:first-child {
 	border-top: 0;
 }
-.psec:last-child {
+.psec:last-of-type {
 	border-bottom: 1px solid var(--ink);
 }
 .psec h2 {
@@ -943,7 +1139,19 @@ input[type="datetime-local"]:focus-visible {
 		border-right: 0;
 		/* Keeps a page pulled out of the stack from widening the screen. */
 		overflow: clip;
-		padding: 22px 18px 56px;
+		padding: 22px 10px 40px;
+	}
+	/* The plate is as long as its page, and the screen scrolls instead. */
+	.mount,
+	.rack,
+	.plate {
+		flex: none;
+	}
+	.opening {
+		overflow: clip;
+	}
+	.page {
+		padding: 14px 14px 18px;
 	}
 }
 /* The drawing alone fills the screen. */

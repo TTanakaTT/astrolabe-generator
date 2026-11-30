@@ -124,8 +124,8 @@ export function App() {
 							: dispatch({ type: "set", key, value })
 					}
 					actions={actions}
+					footer={<p className="colophon">{t("app.colophon")}</p>}
 				/>
-				<p className="colophon">{t("app.colophon")}</p>
 			</aside>
 		</div>
 	);

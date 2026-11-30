@@ -1,14 +1,19 @@
 import {
 	type AnimationEvent,
+	type CSSProperties,
 	type KeyboardEvent,
+	type ReactNode,
 	useRef,
 	useState,
+	type WheelEvent,
 } from "react";
 import { useTranslation } from "react-i18next";
 import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
 import { ActionButtons, type ActionHandlers } from "./ActionButtons";
 import { Control } from "./Control";
+import { panelMaterials, plateShift } from "./materials";
+import { ScrollGauge } from "./ScrollGauge";
 import {
 	PANEL,
 	type PanelItem,
@@ -22,6 +27,8 @@ interface Props {
 	sun: SunPosition | null;
 	onChange: (key: StateKey, value: AstrolabeState[StateKey]) => void;
 	actions: ActionHandlers;
+	/** Printed at the foot of every plate. */
+	footer?: ReactNode;
 }
 
 const pageClass = (page: PanelTab, motion: string) =>
@@ -52,6 +59,8 @@ interface Leaving {
 	id: TabId;
 	/** Counts the changes, so that each one starts its own pull. */
 	n: number;
+	/** How far the plate had been scrolled, so it leaves from where it was. */
+	from: number;
 }
 
 /** Name of the keyframes that bring a pulled-out tab back into the rack. */
@@ -63,8 +72,12 @@ const TAB_BACK = "tab-back";
  * and all, down out of the rack, uncovering the chosen plate lying under it,
  * whose tab rises; then the pulled-out plate's tab comes back up into the
  * rack behind. The plates move rigidly, as metal would.
+ *
+ * The rack is a heavy frame: the plate shows through its opening and slides
+ * behind it as it scrolls, and a slider in a slot on the frame stands in for
+ * a scroll bar.
  */
-export function ControlPanel({ state, sun, onChange, actions }: Props) {
+export function ControlPanel({ state, sun, onChange, actions, footer }: Props) {
 	const { t } = useTranslation();
 	const [tabId, setTabId] = useState<TabId>(loadTab);
 	const [leaving, setLeaving] = useState<Leaving | null>(null);
@@ -75,14 +88,19 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
 	const turns = useRef(0);
 
 	const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
+	const opening = useRef<HTMLDivElement>(null);
 
 	const selectTab = (id: TabId) => {
 		if (id === tabId) return;
 		setTabId(id);
 		saveTab(id);
+		// The plate uncovered is seen from its top.
+		const box = opening.current;
+		const from = box?.scrollTop ?? 0;
+		if (box) box.scrollTop = 0;
 		if (prefersReducedMotion()) return;
 		turns.current += 1;
-		setLeaving({ id: tabId, n: turns.current });
+		setLeaving({ id: tabId, n: turns.current, from });
 		setPulled(tabId);
 	};
 
@@ -157,56 +175,90 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
 		);
 	};
 
+	// Turning the wheel over the frame moves the plate as well.
+	const onFrameWheel = (e: WheelEvent) => {
+		const box = opening.current;
+		if (!box || box.contains(e.target as Node)) return;
+		const line =
+			e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? box.clientHeight : 1;
+		box.scrollBy({ top: e.deltaY * line });
+	};
+
+	const shift = (id: TabId) => plateShift(PANEL.findIndex((x) => x.id === id));
+
 	return (
-		<div className="rack">
-			<div
-				className="ptabs"
-				role="tablist"
-				aria-label={t("tabs.label")}
-				onKeyDown={onTabKeyDown}
-			>
-				{PANEL.map((x) => (
-					<button
-						key={x.id}
-						ref={(el) => {
-							tabRefs.current[x.id] = el;
-						}}
-						type="button"
-						className={tabClass(x.id)}
-						data-raised={x.id === tab.id || x.id === leaving?.id}
-						role="tab"
-						id={`ptab-${x.id}`}
-						tabIndex={x.id === tab.id ? 0 : -1}
-						aria-selected={x.id === tab.id}
-						aria-controls="ptabpanel"
-						onClick={() => selectTab(x.id)}
-						onAnimationEnd={onTabAnimationEnd}
-					>
-						{t(`tabs.${x.id}`)}
-					</button>
-				))}
-			</div>
-			<div className="pages">
+		<div className="mount" style={panelMaterials}>
+			<div className="rack">
 				<div
-					key={tab.id}
-					id="ptabpanel"
-					role="tabpanel"
-					aria-labelledby={`ptab-${tab.id}`}
-					className={pageClass(tab, "")}
+					className="ptabs"
+					role="tablist"
+					aria-label={t("tabs.label")}
+					onKeyDown={onTabKeyDown}
 				>
-					{tab.sections.map(renderSection)}
+					{PANEL.map((x) => (
+						<button
+							key={x.id}
+							ref={(el) => {
+								tabRefs.current[x.id] = el;
+							}}
+							type="button"
+							className={tabClass(x.id)}
+							style={shift(x.id)}
+							data-raised={x.id === tab.id || x.id === leaving?.id}
+							role="tab"
+							id={`ptab-${x.id}`}
+							tabIndex={x.id === tab.id ? 0 : -1}
+							aria-selected={x.id === tab.id}
+							aria-controls="ptabpanel"
+							onClick={() => selectTab(x.id)}
+							onAnimationEnd={onTabAnimationEnd}
+						>
+							{t(`tabs.${x.id}`)}
+						</button>
+					))}
 				</div>
-				{leavingPage && leaving && (
-					<div
-						key={leaving.n}
-						className={pageClass(leavingPage, "out")}
-						aria-hidden="true"
-						inert
-						onAnimationEnd={onPulledOut}
-					>
-						{leavingPage.sections.map(renderSection)}
+				<div className="plate" onWheel={onFrameWheel}>
+					<div ref={opening} className="opening">
+						<div className="pages">
+							<div
+								key={tab.id}
+								id="ptabpanel"
+								role="tabpanel"
+								aria-labelledby={`ptab-${tab.id}`}
+								className={pageClass(tab, "")}
+								style={shift(tab.id)}
+							>
+								{tab.sections.map(renderSection)}
+								{footer}
+							</div>
+							{leavingPage && leaving && (
+								<div
+									key={leaving.n}
+									className={pageClass(leavingPage, "out")}
+									style={
+										{
+											...shift(leavingPage.id),
+											"--from": `${-leaving.from}px`,
+										} as CSSProperties
+									}
+									aria-hidden="true"
+									inert
+									onAnimationEnd={onPulledOut}
+								>
+									{leavingPage.sections.map(renderSection)}
+									{footer}
+								</div>
+							)}
+						</div>
 					</div>
-				)}
+					<div className="bezel" aria-hidden="true">
+						<span className="screw" />
+						<span className="screw" />
+						<span className="screw" />
+						<span className="screw" />
+					</div>
+					<ScrollGauge target={opening} />
+				</div>
 			</div>
 		</div>
 	);

@@ -39,6 +39,7 @@ they are merged. Pull requests from forks are not deployed.
 src/
   astro/       astronomy calculations and star catalog
   drawing/     SVG drawing engine
+  materials/   procedural textures (aged metal) for the panel and, later, the instrument
   state/       settings, URL sync and derived values
   components/  React UI
   i18n/        interface translations and chart labels
