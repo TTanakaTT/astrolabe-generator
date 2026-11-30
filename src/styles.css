@@ -61,6 +61,7 @@ input {
 
 /* Push buttons stand on their own and sink in while pressed. */
 .push {
+	position: relative;
 	border: 1px solid var(--ink);
 	border-radius: 4px;
 	background: var(--face);
@@ -103,6 +104,7 @@ input {
 		0 3px 6px rgba(0, 0, 0, 0.14);
 }
 .key {
+	position: relative;
 	margin: 0;
 	border: 0;
 	border-radius: 0;
@@ -244,15 +246,15 @@ input {
  * bending or bounce, as metal would.
  *
  * The rack clips what drops below it, so a plate pulled out does not lengthen
- * the page; a little room above keeps the raised tab's shade, and a little
- * below shows the edges of the plates behind.
+ * the page; a little room above keeps the raised tab's shade, and below
+ * the plate's.
  */
 .rack {
 	--pull: 100svh;
 	--graphite: var(--etched);
 	overflow-y: clip;
 	margin-top: -8px;
-	padding: 8px 0 12px;
+	padding: 8px 0 6px;
 	/* Scrolled to on changing pages, clear of the bar at the top. */
 	scroll-margin-top: var(--bar-h);
 }
@@ -266,26 +268,6 @@ input {
 	z-index: 1;
 	display: grid;
 	margin-top: -1px;
-}
-/* The edges of the two plates behind, showing below the one on top. */
-.pages::before,
-.pages::after {
-	content: "";
-	position: absolute;
-	z-index: -1;
-	inset: 0 2px -5px;
-	border: 1px solid var(--ink);
-	border-radius: 0 0 3px 3px;
-	background:
-		linear-gradient(rgba(56, 34, 4, 0.3), rgba(56, 34, 4, 0.3)),
-		var(--texture) -157px -263px / var(--texture-size) var(--metal-color);
-	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-}
-.pages::after {
-	inset: 0 4px -10px;
-	background:
-		linear-gradient(rgba(56, 34, 4, 0.45), rgba(56, 34, 4, 0.45)),
-		var(--texture) -314px -526px / var(--texture-size) var(--metal-color);
 }
 /*
  * A plate: its edges are chamfered, catching the light along the top and left,
@@ -811,6 +793,62 @@ input[type="datetime-local"]:focus-visible {
 	--shift-y: -97px;
 }
 
+/*
+ * A hand held over a control casts a soft shade on its middle, in place of a
+ * change of colour; it deepens while the control is pressed.
+ */
+:is(.push, .key, .ptab)::after,
+.row.check input::after {
+	content: "";
+	position: absolute;
+	z-index: 2;
+	border-radius: inherit;
+	background: radial-gradient(
+		closest-side,
+		rgba(48, 29, 4, 0.6),
+		rgba(48, 29, 4, 0.32) 50%,
+		transparent
+	);
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.4s;
+}
+:is(.push, .key, .ptab)::after {
+	inset: 0;
+}
+/* On a switch, the shade falls on the knob and moves with it. */
+.row.check input::after {
+	top: 1px;
+	left: 1px;
+	width: 18px;
+	height: 16px;
+	transition:
+		opacity 0.4s,
+		left 0.25s var(--ease);
+}
+.row.check input:checked::after {
+	left: 21px;
+}
+@media (hover: hover) {
+	:is(.push, .key):not(:disabled, [data-disabled="true"]):hover::after,
+	.ptab:hover::after,
+	.row.check:hover input:not(:disabled)::after {
+		opacity: 1;
+	}
+}
+:is(.push, .key):not(:disabled, [data-disabled="true"]):active::after,
+.ptab:active::after,
+.row.check:active input:not(:disabled)::after {
+	opacity: 1;
+	background: radial-gradient(
+		closest-side,
+		rgba(48, 29, 4, 0.75),
+		rgba(48, 29, 4, 0.45) 55%,
+		transparent
+	);
+	transition-duration: 0.12s;
+}
+
 /* Stage */
 .stage {
 	grid-column: 2;
@@ -1070,54 +1108,6 @@ input[type="datetime-local"]:focus-visible {
 }
 .app.expanded .canvas {
 	padding: 58px 8px 8px;
-}
-
-/*
- * A fingertip's shadow over the controls (see FingerShadow). The finger comes
- * from below and to the right, so its shadow is a soft, long blot reaching
- * that way from just past the pointer. Held high over a control it is faint
- * and blurred; coming down to press, it closes in under the tip and darkens.
- */
-.finger-shadow {
-	position: fixed;
-	top: 0;
-	left: 0;
-	z-index: 40;
-	width: 0;
-	height: 0;
-	pointer-events: none;
-	mix-blend-mode: multiply;
-}
-.finger-shadow::before {
-	content: "";
-	position: absolute;
-	top: -11px;
-	left: -15px;
-	width: 30px;
-	height: 70px;
-	border-radius: 50% 50% 45% 45% / 32% 32% 68% 68%;
-	background: rgb(70, 42, 6);
-	filter: blur(9px);
-	opacity: 0;
-	transform: translate(12px, 15px) rotate(-38deg);
-	transform-origin: 50% 11px;
-	transition:
-		opacity 0.3s,
-		transform 0.14s var(--ease),
-		filter 0.14s var(--ease);
-}
-.finger-shadow[data-state="over"]::before {
-	opacity: 0.45;
-}
-.finger-shadow[data-state="pressing"]::before {
-	opacity: 0.6;
-	filter: blur(5px);
-	transform: translate(5px, 6px) rotate(-38deg) scale(0.9);
-}
-@media print {
-	.finger-shadow {
-		display: none;
-	}
 }
 
 /* Printing uses pages built from the exported SVG, one part per page. */

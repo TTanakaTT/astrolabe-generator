@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { AstrolabeCanvas, type DragTarget } from "./components/AstrolabeCanvas";
-import { FingerShadow } from "./components/FingerShadow";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import type { ActionHandlers } from "./components/panel/ActionButtons";
 import { ControlPanel } from "./components/panel/ControlPanel";
@@ -128,7 +127,6 @@ export function App() {
 					footer={<p className="colophon">{t("app.colophon")}</p>}
 				/>
 			</aside>
-			<FingerShadow />
 		</div>
 	);
 }
