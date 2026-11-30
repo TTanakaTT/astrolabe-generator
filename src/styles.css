@@ -793,11 +793,16 @@ input[type="datetime-local"]:focus-visible {
 		pointer-events: auto;
 	}
 }
-.haptic:has(> [inert]) > .haptic-tap {
+.haptic:has(> [inert], > :disabled) > .haptic-tap {
 	display: none;
 }
+/* The button under the switch shows itself pressed while it is tapped. */
 .haptic:active > .tool {
 	background: #e6e6e6;
+}
+.haptic:active > .key {
+	background: var(--face-sunk);
+	box-shadow: var(--pressed);
 }
 .icon {
 	width: 24px;

@@ -1,7 +1,7 @@
 import { norm360 } from "../astro/math";
 import { turnAlidade } from "../drawing/back";
 import { freshState, nowLocal } from "./defaults";
-import { hemisphereSign, turnBetween, turnRete, withDerived } from "./derive";
+import { hemisphereSign, turnRete, withDerived } from "./derive";
 import { PRESETS } from "./presets";
 import type { AstrolabeState, StateKey } from "./types";
 
@@ -37,8 +37,10 @@ function setField(
 function apply(st: AstrolabeState, action: Action): AstrolabeState {
 	switch (action.type) {
 		case "set":
+			// The slider runs from 0h to 24h, so moving it right always turns
+			// the rete on, and the clock forward.
 			if (action.key === "lst")
-				return turnRete(st, turnBetween(st.lst, action.value as number));
+				return turnRete(st, ((action.value as number) - st.lst) * 15);
 			return setField(st, action.key, action.value);
 		case "rotateRete":
 			return turnRete(st, hemisphereSign(st) * action.delta);

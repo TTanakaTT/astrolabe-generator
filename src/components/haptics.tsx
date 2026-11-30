@@ -31,6 +31,7 @@ export function HapticButton({ onPress, ...button }: HapticButtonProps) {
 				ref={markSwitch}
 				tabIndex={-1}
 				aria-hidden="true"
+				disabled={button.disabled}
 				onClick={onPress}
 			/>
 		</span>

@@ -47,6 +47,15 @@ describe("reducer", () => {
 		);
 	});
 
+	it("moves the clock forward as the slider moves right, however far", () => {
+		const at1 = reducer(base, { type: "set", key: "lst", value: 1 });
+		const at20 = reducer(at1, { type: "set", key: "lst", value: 20 });
+		expect(at20.lst).toBeCloseTo(20, 9);
+		expect(new Date(at20.dt).getTime()).toBeGreaterThan(
+			new Date(at1.dt).getTime(),
+		);
+	});
+
 	it("turns the rete from the slider by moving the clock too", () => {
 		const st = reducer(base, { type: "set", key: "lst", value: base.lst + 1 });
 		expect(st.lst).toBeCloseTo(base.lst + 1, 9);
