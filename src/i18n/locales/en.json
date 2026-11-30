@@ -88,8 +88,7 @@
 		"samarkand": "Samarkand",
 		"nanjing": "Nanjing",
 		"tokyo": "Tokyo",
-		"sydney": "Sydney",
-		"other": "Other"
+		"sydney": "Sydney"
 	},
 	"controls": {
 		"preset": {

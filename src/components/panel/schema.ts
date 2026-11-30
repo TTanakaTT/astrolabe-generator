@@ -74,20 +74,6 @@ export interface ChoiceField extends FieldBase {
 	optionKey?: (value: string | number) => string;
 }
 
-/**
- * One of a list of values, shown as a drum turning in a window: the value
- * on show in the middle, its neighbours curving away above and below. It is
- * a native select underneath, so phones open their own picker.
- */
-export interface DrumField extends FieldBase {
-	type: "drum";
-	options: readonly string[];
-	/** Translation key for an option label. */
-	optionKey: (value: string) => string;
-	/** Translation key for the drum when the value is none of the options. */
-	otherKey: string;
-}
-
 export interface CheckField extends FieldBase {
 	type: "check";
 }
@@ -116,7 +102,6 @@ export type Field =
 	| SliderField
 	| NumberField
 	| ChoiceField
-	| DrumField
 	| CheckField
 	| DateTimeField;
 export type PanelItem = Field | ActionsItem | NoteItem;
@@ -146,11 +131,11 @@ export const PANEL: readonly PanelTab[] = [
 				sub: true,
 				items: [
 					{
-						type: "drum",
+						type: "choice",
 						key: "preset",
 						options: PRESETS.map((p) => p.id),
+						columns: 3,
 						optionKey: (v) => `presets.${v}`,
-						otherKey: "presets.other",
 					},
 					{
 						type: "number",
