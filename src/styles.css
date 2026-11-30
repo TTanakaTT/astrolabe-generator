@@ -15,12 +15,14 @@
 	--shaded: rgba(56, 34, 4, 0.3);
 	/* Grey printed on brass, warmed so that it reads. */
 	--etched: #3d2a0e;
+	--mono:
+		"SF Mono", ui-monospace, Menlo, Consolas, "Roboto Mono", "Noto Sans Mono",
+		monospace;
 	--raised:
-		inset 0 1px 0 rgba(255, 248, 222, 0.85), 0 1px 1px rgba(0, 0, 0, 0.3),
-		0 3px 7px rgba(0, 0, 0, 0.18);
+		inset 0 1px 0 rgba(255, 248, 222, 0.7), 0 1px 1px rgba(0, 0, 0, 0.22);
 	--pressed:
-		inset 0 2px 4px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.4),
-		0 1px 0 rgba(255, 255, 255, 0.9);
+		inset 0 1px 3px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(0, 0, 0, 0.25),
+		0 1px 0 rgba(255, 248, 222, 0.5);
 	--ease: cubic-bezier(0.65, 0, 0.35, 1);
 	/* Gathering speed as it drops, and slowing to a stop as it is raised. */
 	--fall: cubic-bezier(0.55, 0, 1, 0.45);
@@ -99,9 +101,7 @@ input {
 	border-radius: 5px;
 	overflow: hidden;
 	background: var(--ink);
-	box-shadow:
-		0 1px 1px rgba(0, 0, 0, 0.22),
-		0 3px 6px rgba(0, 0, 0, 0.14);
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.22);
 }
 .key {
 	position: relative;
@@ -284,7 +284,7 @@ input {
 		inset 0 1px 0 rgba(255, 248, 222, 0.8),
 		inset 1px 0 0 rgba(255, 248, 222, 0.45),
 		inset -1px -1px 0 rgba(56, 34, 4, 0.45),
-		inset 0 0 0 3px rgba(255, 240, 200, 0.1), 0 2px 4px rgba(0, 0, 0, 0.3);
+		inset 0 0 0 3px rgba(255, 240, 200, 0.1), 0 1px 3px rgba(0, 0, 0, 0.2);
 	grid-area: 1 / 1;
 	position: relative;
 	min-width: 0;
@@ -426,7 +426,7 @@ input[type="range"]::-webkit-slider-thumb {
 	background:
 		linear-gradient(90deg, transparent 5px, var(--ink) 5px 7px, transparent 7px),
 		linear-gradient(var(--lit), var(--shaded)), var(--metal);
-	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 input[type="range"]::-moz-range-thumb {
 	box-sizing: border-box;
@@ -437,7 +437,7 @@ input[type="range"]::-moz-range-thumb {
 	background:
 		linear-gradient(90deg, transparent 5px, var(--ink) 5px 7px, transparent 7px),
 		linear-gradient(var(--lit), var(--shaded)), var(--metal);
-	box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 input[type="range"]:active::-webkit-slider-thumb {
 	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
@@ -493,111 +493,58 @@ button:focus-visible {
 }
 
 /*
- * Numbers are read off barrel counters: a window cut into the plate, with a
- * drum behind it for each digit. The drums are round, so their figures fall
- * into shade toward the top and bottom of the window, where the figures
- * before and after come into view; a new value turns them. An unseen text
- * field over the window takes what is typed.
+ * Number, date and time fields look like the window of a barrel counter:
+ * brass drums behind a frame, their figures in a monospaced face, lightly
+ * shaded toward the top and bottom where the drums curve away. They are
+ * typed in as any field. A number field is a figure wide for each place,
+ * with a seam between the drums.
  */
-.barrel-field {
-	position: relative;
-	display: inline-flex;
-	flex: none;
-}
-.barrel {
-	--cell: 19px;
-	--win: 26px;
-	display: inline-flex;
-	gap: 1px;
-	height: var(--win);
-	padding: 0 2px;
-	border: 1px solid var(--ink);
-	border-radius: 3px;
-	background: #1c1307;
-	box-shadow:
-		inset 0 0 0 1px rgba(0, 0, 0, 0.5),
-		0 1px 0 rgba(255, 248, 222, 0.6);
-	overflow: hidden;
-}
-.drum {
-	position: relative;
-	width: 13px;
-	overflow: hidden;
-	background: var(--metal);
-	font: 600 15px / var(--cell) var(--ui);
+input.counter {
+	height: 28px;
+	min-width: 0;
+	padding: 0 5px;
+	border: 1px solid rgba(30, 18, 2, 0.8);
+	border-radius: 2px;
+	font: 500 15px / 1 var(--mono);
 	font-variant-numeric: tabular-nums;
-	text-align: center;
 	color: var(--ink);
+	background:
+		linear-gradient(
+			rgba(40, 24, 4, 0.22),
+			transparent 32%,
+			transparent 68%,
+			rgba(40, 24, 4, 0.22)
+		),
+		var(--metal);
+	box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
 }
-.drum::after {
-	content: "";
-	position: absolute;
-	inset: 0;
-	background: linear-gradient(
-		rgba(28, 16, 0, 0.85),
-		rgba(28, 16, 0, 0.22) 30%,
-		rgba(255, 246, 214, 0.2) 50%,
-		rgba(28, 16, 0, 0.22) 70%,
-		rgba(28, 16, 0, 0.85)
-	);
-	box-shadow: inset 0 3px 3px -1px rgba(0, 0, 0, 0.5);
-	pointer-events: none;
+input.counter.number {
+	/* The figures, the padding and the frame. */
+	width: calc(var(--cells) * 1ch + 12px);
+	text-align: right;
+	background:
+		linear-gradient(
+			rgba(40, 24, 4, 0.22),
+			transparent 32%,
+			transparent 68%,
+			rgba(40, 24, 4, 0.22)
+		),
+		linear-gradient(90deg, rgba(40, 24, 4, 0.4) 1px, transparent 1px) right
+		center / 1ch 100% repeat-x content-box,
+		var(--metal);
 }
-/* The figures 9, 0–9 and 0, turned so that the drum's digit is centred. */
-.drum-strip {
-	display: block;
-	transform: translateY(
-		calc((var(--win) - 2px - var(--cell)) / 2 - (var(--d) + 1) * var(--cell))
-	);
-	transition: transform 0.5s var(--ease);
+/* Safari centres the date and time in their fields; keep them at the start. */
+input.counter::-webkit-date-and-time-value {
+	text-align: left;
 }
-.drum-strip > span {
-	display: block;
-	height: var(--cell);
-}
-.drum-point {
-	width: 5px;
-	background: radial-gradient(
-		circle at 50% 68%,
-		var(--metal-color) 1.4px,
-		transparent 1.9px
-	);
-}
-.barrel-input {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	margin: 0;
-	padding: 0;
-	border: 0;
-	opacity: 0;
-	/* Phones zoom in on a field whose text is smaller than 16px. */
-	font-size: 16px;
-	cursor: text;
-}
-.barrel-input:disabled {
-	opacity: 0;
-}
-/* The field itself is unseen, so the window shows that it is taking figures. */
-.barrel-field:focus-within .barrel {
-	outline: 2px solid var(--ink);
-	outline-offset: 2px;
-}
-.barrel-field:has(.barrel-input:disabled) .barrel {
-	opacity: 0.35;
-}
-.barrels {
-	display: inline-flex;
-	align-items: center;
-	gap: 3px;
-	min-inline-size: 0;
-	margin: 0;
-	padding: 0;
-	border: 0;
-}
-.barrel-sep {
-	font-weight: 600;
+/*
+ * Phones zoom in on a field whose text is smaller than 16px when it takes
+ * focus, and stay zoomed in after it loses focus.
+ */
+@media (pointer: coarse) {
+	input.counter {
+		font-size: 16px;
+	}
 }
 
 .row {
@@ -632,14 +579,10 @@ button:focus-visible {
 }
 /*
  * The date, and below it the time with the button that brings it back to now
- * beside it; both rows of counters end at the same edge.
+ * beside it; both rows end at the same edge.
  */
 .row.datetime {
 	grid-template-columns: 1fr auto auto;
-}
-.row.datetime > .barrels:last-child {
-	grid-column: 2 / -1;
-	justify-self: end;
 }
 .row .hint {
 	grid-column: 1 / -1;
@@ -757,7 +700,7 @@ button:focus-visible {
 		)
 		-30px 0 / 100% 100% no-repeat,
 		linear-gradient(rgba(56, 34, 4, 0.3), rgba(56, 34, 4, 0.3));
-	box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+	box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
 	cursor: pointer;
 	transition: background-position 0.25s var(--ease);
 }
@@ -786,7 +729,7 @@ button:focus-visible {
 		center / 100% 8px no-repeat,
 		linear-gradient(var(--lit), var(--shaded)),
 		var(--metal);
-	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3);
 	/*
 	 * Moved by left rather than transform: a transform is animated apart from
 	 * the page, so the knob would run ahead of or behind the slot's pattern.
@@ -821,6 +764,11 @@ button:focus-visible {
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
+/* The date ends where the time's button does. */
+.row.datetime > input:last-child {
+	grid-column: 2 / -1;
+	justify-self: end;
+}
 .row.datetime .btn {
 	padding: 4px 10px;
 }
@@ -842,7 +790,7 @@ button:focus-visible {
  * cuts its piece from its own part of the texture (--shift-x, --shift-y), so
  * that keys side by side do not look struck from one die.
  */
-:is(.push, .key, .row.check input, input[type="range"], .drum) {
+:is(.push, .key, .row.check input, input[type="range"], input.counter) {
 	--metal:
 		var(--texture) var(--shift-x, 0px) var(--shift-y, 0px) / var(--texture-size)
 		var(--metal-color);
@@ -853,19 +801,19 @@ button:focus-visible {
 		linear-gradient(rgba(56, 34, 4, 0.38), rgba(56, 34, 4, 0.16)), var(--metal);
 }
 /* Steps that do not divide each other, so no two neighbours match. */
-:is(.bank, .buttons, .sec, .barrel) > :nth-child(3n + 2) {
+:is(.bank, .buttons, .sec) > :nth-child(3n + 2) {
 	--shift-x: -173px;
 }
-:is(.bank, .buttons, .sec, .barrel) > :nth-child(3n) {
+:is(.bank, .buttons, .sec) > :nth-child(3n) {
 	--shift-x: -347px;
 }
-:is(.bank, .buttons, .sec, .barrel) > :nth-child(4n + 2) {
+:is(.bank, .buttons, .sec) > :nth-child(4n + 2) {
 	--shift-y: -229px;
 }
-:is(.bank, .buttons, .sec, .barrel) > :nth-child(4n + 3) {
+:is(.bank, .buttons, .sec) > :nth-child(4n + 3) {
 	--shift-y: -461px;
 }
-:is(.bank, .buttons, .sec, .barrel) > :nth-child(4n) {
+:is(.bank, .buttons, .sec) > :nth-child(4n) {
 	--shift-y: -97px;
 }
 

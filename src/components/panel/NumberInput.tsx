@@ -1,14 +1,12 @@
 import {
 	type CSSProperties,
 	type KeyboardEvent,
-	type ReactNode,
 	useEffect,
 	useRef,
 	useState,
 } from "react";
 import { clamp } from "../../astro/math";
 import { HapticButton } from "../haptics";
-import { decimalsOf, drumText, fitsDrums, placesFor } from "./barrel";
 
 interface Props {
 	id: string;
@@ -17,14 +15,21 @@ interface Props {
 	max: number;
 	step: number;
 	disabled?: boolean;
-	/** Drums before the point; by default as many as `min` and `max` need. */
-	places?: number;
-	/** Names the field where no label element does. */
-	label?: string;
 	onCommit: (value: number) => void;
 }
 
 const format = (v: number) => String(+v.toFixed(2));
+
+/**
+ * How many figures the field is drawn with, one drum of a counter each: the
+ * places before the point that `min` and `max` need, and where the steps are
+ * fractions, the point and the places after it.
+ */
+export function counterCells(min: number, max: number, step: number): number {
+	const whole = String(Math.floor(Math.max(Math.abs(min), Math.abs(max))));
+	const decimals = step >= 1 ? 0 : Math.round(-Math.log10(step));
+	return whole.length + (decimals ? decimals + 1 : 0);
+}
 
 /**
  * Keep only what a number of this kind can contain: digits, one decimal
@@ -52,50 +57,11 @@ export function numberText(text: string, step: number, min: number): string {
 export const withSign = (typed: number, negative: boolean) =>
 	typed < 0 || !negative ? typed : -typed;
 
-/** A drum's figures from top to bottom, 9 and 0 repeated to show over its ends. */
-const STRIP = ["9-", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0+"];
-
-/** One drum, turned to show `digit` in the window, the next ones just in view. */
-function Drum({ digit }: { digit: number }) {
-	return (
-		<span className="drum">
-			<span className="drum-strip" style={{ "--d": digit } as CSSProperties}>
-				{STRIP.map((f) => (
-					<span key={f}>{f[0]}</span>
-				))}
-			</span>
-		</span>
-	);
-}
-
-/** The window of a barrel counter, its drums turned to show `text`. */
-function Drums(props: { text: string; places: number; decimals: number }) {
-	const chars = drumText(props.text, props.places, props.decimals);
-	const drums: ReactNode[] = [];
-	let place = props.places;
-	for (const c of chars) {
-		if (c === ".") {
-			drums.push(<span key="point" className="drum-point" />);
-			continue;
-		}
-		place -= 1;
-		drums.push(<Drum key={place} digit={Number(c)} />);
-	}
-	return (
-		<span className="barrel" aria-hidden="true">
-			{drums}
-		</span>
-	);
-}
-
 /**
- * Numeric input shown as a barrel counter: a drum for each digit, with
- * leading zeros, turning to each new value. An unseen text field lies over
- * the drums and keeps the typed text while focused, all of it chosen on
- * entry so that what is typed takes its place. Only digits (and a decimal
- * point where the value has one) can be typed, no more than there are drums
- * for, and phones show a number pad. The arrow keys step the value up and
- * down.
+ * Numeric input that keeps the typed text while focused, drawn as the window
+ * of a counter. Only digits (and a
+ * decimal point where the value has one) can be typed, and phones show a
+ * number pad. The arrow keys step the value up and down.
  */
 export function NumberInput({
 	id,
@@ -104,17 +70,10 @@ export function NumberInput({
 	max,
 	step,
 	disabled,
-	places,
-	label,
 	onCommit,
 }: Props) {
 	const ref = useRef<HTMLInputElement>(null);
 	const [draft, setDraft] = useState<string | null>(null);
-	// Set while a click is focusing the field, so it keeps the whole text
-	// chosen rather than placing a caret.
-	const choosing = useRef(false);
-	const drums = places ?? placesFor(min, max);
-	const decimals = decimalsOf(step);
 
 	const commitText = (text: string) => {
 		const v = parseFloat(text);
@@ -147,41 +106,26 @@ export function NumberInput({
 		onCommit(v);
 	};
 
-	const text = draft ?? format(value);
 	return (
-		<span className="barrel-field">
-			<Drums text={text} places={drums} decimals={decimals} />
-			<input
-				ref={ref}
-				type="text"
-				className="barrel-input"
-				inputMode={step >= 1 ? "numeric" : "decimal"}
-				autoComplete="off"
-				role="spinbutton"
-				aria-label={label}
-				aria-valuemin={min}
-				aria-valuemax={max}
-				aria-valuenow={value}
-				id={id}
-				disabled={disabled}
-				value={text}
-				onFocus={(e) => {
-					setDraft(e.target.value);
-					e.target.select();
-					choosing.current = true;
-				}}
-				onMouseUp={(e) => {
-					if (choosing.current) e.preventDefault();
-					choosing.current = false;
-				}}
-				onChange={(e) => {
-					const typed = numberText(e.target.value, step, min);
-					if (fitsDrums(typed, drums, decimals)) setDraft(typed);
-				}}
-				onKeyDown={onKeyDown}
-				onBlur={() => setDraft(null)}
-			/>
-		</span>
+		<input
+			ref={ref}
+			type="text"
+			className="number counter"
+			style={{ "--cells": counterCells(min, max, step) } as CSSProperties}
+			inputMode={step >= 1 ? "numeric" : "decimal"}
+			autoComplete="off"
+			role="spinbutton"
+			aria-valuemin={min}
+			aria-valuemax={max}
+			aria-valuenow={value}
+			id={id}
+			disabled={disabled}
+			value={draft ?? format(value)}
+			onFocus={(e) => setDraft(e.target.value)}
+			onChange={(e) => setDraft(numberText(e.target.value, step, min))}
+			onKeyDown={onKeyDown}
+			onBlur={() => setDraft(null)}
+		/>
 	);
 }
 

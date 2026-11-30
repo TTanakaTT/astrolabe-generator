@@ -3,12 +3,7 @@ import { useTranslation } from "react-i18next";
 import { clamp } from "../../astro/math";
 import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
 import { markSwitch } from "../haptics";
-import {
-	type DateTimePart,
-	joinLocal,
-	PART_RANGE,
-	splitLocal,
-} from "./datetimeParts";
+import { datePart, timePart, withDate, withTime } from "./datetime";
 import { NumberInput, SignedNumberInput } from "./NumberInput";
 import { scaleTicks } from "./scale";
 import type { Field } from "./schema";
@@ -198,45 +193,38 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 				</>
 			);
 		case "datetime": {
-			// The date and the time each on a row of barrel counters, one for
-			// each part.
-			const parts = splitLocal(value as string);
-			const part = (k: DateTimePart) => (
-				<NumberInput
-					id={`${id}-${k}`}
-					value={parts[k]}
-					min={PART_RANGE[k][0]}
-					max={PART_RANGE[k][1]}
-					step={1}
-					places={k === "year" ? 4 : 2}
-					label={t(`controls.${key}.parts.${k}`)}
-					disabled={disabled}
-					onCommit={(v) => set(joinLocal({ ...parts, [k]: v }))}
-				/>
-			);
+			// The date, and below it the time with the button for now.
+			const commit = (next: string | null) => {
+				if (next) set(next);
+			};
 			return (
 				<>
 					<div className="row datetime">
-						<span className="lab" id={`${id}-date`}>
-							{label}
-						</span>
-						<fieldset className="barrels" aria-labelledby={`${id}-date`}>
-							{part("year")}
-							<span className="barrel-sep">-</span>
-							{part("month")}
-							<span className="barrel-sep">-</span>
-							{part("day")}
-						</fieldset>
+						<label htmlFor={id}>{label}</label>
+						<input
+							type="date"
+							className="counter"
+							id={id}
+							value={datePart(value as string)}
+							disabled={disabled}
+							onChange={(e) =>
+								commit(withDate(value as string, e.target.value))
+							}
+						/>
 					</div>
 					<div className="row datetime">
-						<span className="lab" id={`${id}-time`}>
-							{t(`controls.${key}.time`)}
-						</span>
-						<fieldset className="barrels" aria-labelledby={`${id}-time`}>
-							{part("hour")}
-							<span className="barrel-sep">:</span>
-							{part("minute")}
-						</fieldset>
+						<label htmlFor={`${id}-time`}>{t(`controls.${key}.time`)}</label>
+						<input
+							type="time"
+							className="counter"
+							id={`${id}-time`}
+							step={60}
+							value={timePart(value as string)}
+							disabled={disabled}
+							onChange={(e) =>
+								commit(withTime(value as string, e.target.value))
+							}
+						/>
 						<button
 							type="button"
 							className="push btn"

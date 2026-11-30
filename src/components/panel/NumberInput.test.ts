@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { numberText, withSign } from "./NumberInput";
+import { counterCells, numberText, withSign } from "./NumberInput";
 
 describe("numberText", () => {
 	it("keeps only digits and one decimal point", () => {
@@ -33,5 +33,15 @@ describe("withSign", () => {
 	it("keeps the sign of a number typed or pasted with a minus", () => {
 		expect(withSign(-33.87, false)).toBe(-33.87);
 		expect(withSign(-33.87, true)).toBe(-33.87);
+	});
+});
+
+describe("counterCells", () => {
+	it("counts a drum for each place, and the point", () => {
+		expect(counterCells(-89.5, 89.5, 0.01)).toBe(5);
+		expect(counterCells(-180, 180, 0.01)).toBe(6);
+		expect(counterCells(21, 25, 0.01)).toBe(5);
+		expect(counterCells(20, 2000, 1)).toBe(4);
+		expect(counterCells(0, 10, 0.1)).toBe(4);
 	});
 });
