@@ -165,6 +165,20 @@ input {
 	padding: 3px 4px;
 	font-size: 12px;
 }
+.topbar-tools {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.sound-switch {
+	grid-template-columns: 34px;
+}
+.sound-switch .key {
+	display: grid;
+	place-items: center;
+	padding: 2px 0;
+	color: var(--ink);
+}
 
 .sec {
 	padding: 0 0 18px;
@@ -577,7 +591,8 @@ input[type="datetime-local"]:focus-visible {
 	color: var(--graphite);
 }
 .chip:has(input:focus-visible),
-.lang-switch .key:focus-visible {
+.lang-switch .key:focus-visible,
+.sound-switch .key:focus-visible {
 	outline: 2px solid currentColor;
 	outline-offset: -4px;
 }
@@ -758,6 +773,10 @@ input[type="datetime-local"]:focus-visible {
 /* Turning the instrument over turns the icon over too. */
 .icon-bold {
 	stroke-width: 1.9;
+}
+.sound-switch .icon {
+	width: 18px;
+	height: 18px;
 }
 .tool-flip .icon {
 	transition: transform 0.5s var(--ease);

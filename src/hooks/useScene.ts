@@ -13,11 +13,10 @@ interface SceneInput {
 }
 
 /**
- * Build the scene for the current settings. Sidereal time and the rule angle
- * only change rotations, and taking the rete off the plate only moves parts,
- * so they are reset before the inputs are
- * serialized into the cache key; this keeps dragging and the separation
- * animation cheap.
+ * Build the scene for the current settings. Sidereal time and the angles of
+ * the rule and the alidade only change rotations, and taking the rete off the
+ * plate only moves parts, so they are reset before the inputs are serialized
+ * into the cache key; this keeps dragging and the separation animation cheap.
  */
 export function useScene(
 	state: AstrolabeState,
@@ -25,7 +24,13 @@ export function useScene(
 	sun: SunPosition | null,
 ): Scene {
 	const key = JSON.stringify({
-		state: { ...state, lst: 0, ruleAngle: 0, separated: false },
+		state: {
+			...state,
+			lst: 0,
+			ruleAngle: 0,
+			alidadeAngle: 0,
+			separated: false,
+		},
 		sun,
 	} satisfies SceneInput);
 	return useMemo(() => {

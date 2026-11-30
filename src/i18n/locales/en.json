@@ -19,6 +19,10 @@
 		"fullscreen": "Full screen",
 		"exitFullscreen": "Leave full screen"
 	},
+	"sound": {
+		"turnOn": "Turn sounds on",
+		"turnOff": "Turn sounds off"
+	},
 	"readout": {
 		"lst": "Sidereal time",
 		"eps": "Obliquity",

@@ -1,7 +1,8 @@
 import type { ChartText } from "../i18n/chart";
 import type { AstrolabeState, SunPosition } from "../state/types";
 import { alidadeSvg, backSvg } from "./back";
-import { ROUT, VIEW_BOX } from "./constants";
+import { ROUT } from "./constants";
+import { type Box, frameBox, reteBox } from "./dims";
 import { createGeometry } from "./geometry";
 import { limbSvg } from "./limb";
 import { plateSvg } from "./plate";
@@ -12,27 +13,39 @@ import { svgStyle } from "./style";
 import { esc, rotate } from "./svg";
 import { throneSvg } from "./throne";
 
+/** The arm turning over the face: the rule on the front, the alidade on the back. */
+export type ArmId = "rule" | "alidade";
+
 /**
  * Everything needed to draw one view, split into a static part and the
- * rotating parts (rete and rule). Rotation is applied separately so that
- * dragging only has to update a transform.
+ * rotating parts (rete and the rule or alidade). Rotation is applied
+ * separately so that dragging only has to update a transform.
  */
 export interface Scene {
 	style: string;
 	defs: string;
+	/** Frame of the drawing around the instrument. */
+	frame: Box;
+	/** Frame around the rete when it is taken off the plate. */
+	reteFrame: Box;
+	/** Radius of the plate, within which star names are kept. */
+	plateRadius: number;
 	/** Fixed artwork underneath the rete. */
 	base: string;
 	/** Rete artwork at sidereal time 0, or null when not shown. */
 	rete: string | null;
 	/** Stars whose names are laid out in screen space (upright labels), or null. */
 	uprightStars: readonly ReteStar[] | null;
-	/** Rule artwork drawn unrotated, or null when not shown. */
-	rule: string | null;
+	/** Which arm `arm` is. */
+	armId: ArmId;
+	/** Rule or alidade artwork drawn unrotated, or null when not shown. */
+	arm: string | null;
 }
 
 export interface Rotation {
 	rete: number;
-	rule: number;
+	/** Rotation of the rule or the alidade. */
+	arm: number;
 }
 
 export function buildScene(
@@ -44,10 +57,14 @@ export function buildScene(
 	const scene: Scene = {
 		style: svgStyle(st),
 		defs: "",
+		frame: frameBox(st.throne),
+		reteFrame: reteBox(g.dims.reach),
+		plateRadius: g.R,
 		base: "",
 		rete: null,
 		uprightStars: null,
-		rule: null,
+		armId: st.view === "back" ? "alidade" : "rule",
+		arm: null,
 	};
 
 	const addRete = () => {
@@ -59,7 +76,7 @@ export function buildScene(
 	if (st.view === "back") {
 		if (st.throne) scene.base += throneSvg();
 		scene.base += backSvg(g);
-		scene.base += alidadeSvg(st.alidadeAngle, st.alidadeShape);
+		scene.arm = alidadeSvg(st.alidadeShape);
 	} else {
 		if (st.throne) scene.base += throneSvg();
 		scene.base += limbSvg(g);
@@ -67,7 +84,7 @@ export function buildScene(
 		scene.defs += plate.defs;
 		scene.base += plate.svg;
 		addRete();
-		if (st.rule) scene.rule = ruleSvg(st, st.ruleDec ? g : null);
+		if (st.rule) scene.arm = ruleSvg(st, g.dims.reach, st.ruleDec ? g : null);
 	}
 	return scene;
 }
@@ -91,13 +108,11 @@ export function partScene(scene: Scene, part: Part): Scene {
 		case "front":
 			return scene;
 		case "plate":
-			return { ...scene, rete: null, uprightStars: null, rule: null };
+			return { ...scene, rete: null, uprightStars: null, arm: null };
 		case "rete":
-			return { ...scene, defs: "", base: "", rule: null };
+			return { ...scene, defs: "", base: "", arm: null };
 	}
 }
-
-export const viewBoxAttr = `${VIEW_BOX.x} ${VIEW_BOX.y} ${VIEW_BOX.w} ${VIEW_BOX.h}`;
 
 export interface SerializeOptions {
 	/** Explicit width/height attributes, e.g. ["180mm", "200mm"]. */
@@ -116,21 +131,22 @@ export function serializeScene(
 	const size = opt.size
 		? ` width="${opt.size[0]}" height="${opt.size[1]}"`
 		: "";
+	const f = scene.frame;
 	const bg = opt.background
-		? `<rect x="${VIEW_BOX.x}" y="${VIEW_BOX.y}" width="${VIEW_BOX.w}" height="${VIEW_BOX.h}" fill="#fff"/>`
+		? `<rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="#fff"/>`
 		: "";
 	let body = scene.base;
 	if (scene.rete !== null)
 		body += `<g id="rete" transform="${rotate(rot.rete)}">${scene.rete}</g>`;
 	if (scene.uprightStars)
-		body += `<g id="reteLabels">${starLabelsSvg(scene.uprightStars, rot.rete)}</g>`;
-	if (scene.rule !== null)
-		body += `<g id="rule" transform="${rotate(rot.rule)}">${scene.rule}</g>`;
+		body += `<g id="reteLabels">${starLabelsSvg(scene.uprightStars, rot.rete, scene.plateRadius)}</g>`;
+	if (scene.arm !== null)
+		body += `<g id="${scene.armId}" transform="${rotate(rot.arm)}">${scene.arm}</g>`;
 	const label = opt.ariaLabel
 		? ` role="img" aria-label="${esc(opt.ariaLabel)}"`
 		: "";
 	return (
-		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBoxAttr}"${size}${label}>` +
+		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f.x} ${f.y} ${f.w} ${f.h}"${size}${label}>` +
 		`<style>${scene.style}</style><defs>${scene.defs}</defs>${bg}${body}</svg>`
 	);
 }
@@ -138,5 +154,6 @@ export function serializeScene(
 /** Physical export size in millimetres for the configured outer diameter. */
 export function exportSizeMm(st: AstrolabeState): { w: number; h: number } {
 	const k = st.diameter / (2 * ROUT); // millimetres per SVG unit
-	return { w: VIEW_BOX.w * k, h: VIEW_BOX.h * k };
+	const f = frameBox(st.throne);
+	return { w: f.w * k, h: f.h * k };
 }

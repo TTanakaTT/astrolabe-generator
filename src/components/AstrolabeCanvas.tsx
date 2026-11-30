@@ -9,6 +9,7 @@ import { atan2, norm180 } from "../astro/math";
 import {
 	bestOrientation,
 	type Orientation,
+	type PartFrames,
 	type Point,
 	separationLayout,
 	viewBoxString,
@@ -17,10 +18,18 @@ import type { Rotation, Scene } from "../drawing/scene";
 import { starLabelsSvg } from "../drawing/starLabels";
 import { rotate } from "../drawing/svg";
 import { useTween } from "../hooks/useTween";
+import { detentsPassed } from "../sound/detents";
+import { playSound } from "../sound/sound";
 import { SvgMarkup } from "./SvgMarkup";
 
 /** Time for the rete to come fully off the plate, in milliseconds. */
 const SEPARATE_MS = 1100;
+
+/** Degrees between the clicks heard while turning a part. */
+const DETENT_DEG = 2;
+
+/** What a drag turns: the rete, or the arm (the rule or the alidade). */
+export type DragTarget = "rete" | "arm";
 
 interface Props {
 	scene: Scene;
@@ -29,8 +38,8 @@ interface Props {
 	/** Rete taken off the plate and shown beside it. */
 	separated: boolean;
 	/** What a drag turns, or null when dragging is disabled. */
-	dragTarget: "rete" | "rule" | null;
-	onRotate: (target: "rete" | "rule", delta: number) => void;
+	dragTarget: DragTarget | null;
+	onRotate: (target: DragTarget, delta: number) => void;
 }
 
 const translate = (p: Point) => `translate(${p.x} ${p.y})`;
@@ -50,37 +59,40 @@ export function AstrolabeCanvas({
 }: Props) {
 	const boxRef = useRef<HTMLDivElement>(null);
 	const reteLayer = useRef<SVGGElement>(null);
-	const ruleLayer = useRef<SVGGElement>(null);
+	const armLayer = useRef<SVGGElement>(null);
 	const lastAngle = useRef<number | null>(null);
+	/** Degrees turned in this drag, for the detent clicks. */
+	const turned = useRef(0);
 	const [dragging, setDragging] = useState(false);
-	const [orientation, setOrientation] = useState<Orientation>("row");
+	const [size, setSize] = useState({ w: 1, h: 1 });
 
 	// Lay the separated parts out along the longer side of the frame.
 	useLayoutEffect(() => {
 		const box = boxRef.current;
 		if (!box) return;
-		const measure = () =>
-			setOrientation(bestOrientation(box.clientWidth, box.clientHeight));
+		const measure = () => setSize({ w: box.clientWidth, h: box.clientHeight });
 		measure();
 		const observer = new ResizeObserver(measure);
 		observer.observe(box);
 		return () => observer.disconnect();
 	}, []);
 
+	const frames: PartFrames = { plate: scene.frame, rete: scene.reteFrame };
+	const orientation: Orientation = bestOrientation(size.w, size.h, frames);
 	const t = useTween(separated ? 1 : 0, SEPARATE_MS);
-	const layout = separationLayout(t, orientation);
+	const layout = separationLayout(t, orientation, frames);
 
 	const uprightLabels = useMemo(
 		() =>
 			scene.uprightStars
-				? starLabelsSvg(scene.uprightStars, rotation.rete)
+				? starLabelsSvg(scene.uprightStars, rotation.rete, scene.plateRadius)
 				: null,
-		[scene.uprightStars, rotation.rete],
+		[scene.uprightStars, scene.plateRadius, rotation.rete],
 	);
 
 	/** Angle of the pointer around the centre of the part being turned, clockwise from the top. */
-	const angleAt = (e: PointerEvent, target: "rete" | "rule"): number | null => {
-		const layer = (target === "rete" ? reteLayer : ruleLayer).current;
+	const angleAt = (e: PointerEvent, target: DragTarget): number | null => {
+		const layer = (target === "rete" ? reteLayer : armLayer).current;
 		const ctm = layer?.getScreenCTM();
 		if (!ctm) return null;
 		const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
@@ -90,6 +102,7 @@ export function AstrolabeCanvas({
 	const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
 		if (!dragTarget) return;
 		lastAngle.current = angleAt(e, dragTarget);
+		turned.current = 0;
 		e.currentTarget.setPointerCapture(e.pointerId);
 		setDragging(true);
 		e.preventDefault();
@@ -101,6 +114,9 @@ export function AstrolabeCanvas({
 		if (a === null) return;
 		const delta = norm180(a - lastAngle.current);
 		lastAngle.current = a;
+		const from = turned.current;
+		turned.current += delta;
+		if (detentsPassed(from, turned.current, DETENT_DEG)) playSound("detent");
 		onRotate(dragTarget, delta);
 	};
 
@@ -149,12 +165,12 @@ export function AstrolabeCanvas({
 						)}
 					</g>
 				)}
-				{scene.rule !== null && (
-					<g ref={ruleLayer} transform={translate(layout.plate)}>
+				{scene.arm !== null && (
+					<g ref={armLayer} transform={translate(layout.plate)}>
 						<SvgMarkup
-							id="rule"
-							transform={rotate(rotation.rule)}
-							markup={scene.rule}
+							id={scene.armId}
+							transform={rotate(rotation.arm)}
+							markup={scene.arm}
 						/>
 					</g>
 				)}

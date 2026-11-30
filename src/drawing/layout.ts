@@ -1,12 +1,6 @@
-import { R1, VIEW_BOX } from "./constants";
+import type { Box } from "./dims";
 
-/** A rectangle in SVG user units. */
-export interface Box {
-	x: number;
-	y: number;
-	w: number;
-	h: number;
-}
+export type { Box } from "./dims";
 
 export interface Point {
 	x: number;
@@ -16,22 +10,16 @@ export interface Point {
 /** Whether the parts sit side by side or one above the other. */
 export type Orientation = "row" | "column";
 
-/** Box around the rete, whose pointer reaches just inside the hour scale. */
-export const RETE_BOX: Box = {
-	x: -(R1 + 10),
-	y: -(R1 + 10),
-	w: 2 * (R1 + 10),
-	h: 2 * (R1 + 10),
-};
+/** Frames of the two parts that come apart. */
+export interface PartFrames {
+	/** Frame of the plate on the mater, with the throne when shown. */
+	plate: Box;
+	/** Frame of the rete. */
+	rete: Box;
+}
 
 /** Extra space between the parts when they are apart. */
 const GAP = 16;
-
-/** Distance between the plate and rete centres when fully apart. */
-const SPREAD = {
-	row: VIEW_BOX.x + VIEW_BOX.w - RETE_BOX.x + GAP,
-	column: VIEW_BOX.y + VIEW_BOX.h - RETE_BOX.y + GAP,
-};
 
 export interface SeparationLayout {
 	/** Offset of the plate (and the rule lying on it). */
@@ -63,22 +51,29 @@ function union(a: Box, b: Box): Box {
 export function separationLayout(
 	t: number,
 	orientation: Orientation,
+	frames: PartFrames,
 ): SeparationLayout {
-	const d = (SPREAD[orientation] * t) / 2;
+	const { plate: pf, rete: rf } = frames;
 	const row = orientation === "row";
+	const spread = row ? pf.x + pf.w - rf.x + GAP : pf.y + pf.h - rf.y + GAP;
+	const d = (spread * t) / 2;
 	const plate = row ? { x: 0 - d, y: 0 } : { x: 0, y: 0 - d };
 	const rete = row ? { x: d, y: 0 } : { x: 0, y: d };
 	return {
 		plate,
 		rete,
-		viewBox: union(shift(VIEW_BOX, plate), shift(RETE_BOX, rete)),
+		viewBox: union(shift(pf, plate), shift(rf, rete)),
 	};
 }
 
 /** The orientation that shows the separated parts largest in a frame of this size. */
-export function bestOrientation(width: number, height: number): Orientation {
+export function bestOrientation(
+	width: number,
+	height: number,
+	frames: PartFrames,
+): Orientation {
 	const scale = (o: Orientation) => {
-		const b = separationLayout(1, o).viewBox;
+		const b = separationLayout(1, o, frames).viewBox;
 		return Math.min(width / b.w, height / b.h);
 	};
 	return scale("row") >= scale("column") ? "row" : "column";

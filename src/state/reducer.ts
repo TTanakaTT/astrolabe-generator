@@ -1,4 +1,5 @@
 import { norm360 } from "../astro/math";
+import { turnAlidade } from "../drawing/back";
 import { freshState, nowLocal } from "./defaults";
 import { hemisphereSign, withDerived } from "./derive";
 import { PRESETS } from "./presets";
@@ -8,6 +9,7 @@ export type Action =
 	| { type: "set"; key: StateKey; value: AstrolabeState[StateKey] }
 	| { type: "rotateRete"; delta: number }
 	| { type: "rotateRule"; delta: number }
+	| { type: "rotateAlidade"; delta: number }
 	| { type: "now" }
 	| { type: "tick" }
 	| { type: "reset" };
@@ -48,6 +50,11 @@ function apply(st: AstrolabeState, action: Action): AstrolabeState {
 				...st,
 				ruleAngle: norm360(st.ruleAngle + action.delta),
 				ruleSun: false,
+			};
+		case "rotateAlidade":
+			return {
+				...st,
+				alidadeAngle: turnAlidade(st.alidadeAngle, action.delta),
 			};
 		case "now":
 			return { ...st, dt: nowLocal(), followNow: true, linkTime: true };

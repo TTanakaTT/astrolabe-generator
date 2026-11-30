@@ -1,5 +1,5 @@
 import type { AstrolabeState } from "../state/types";
-import { R, R1, R2, ROMAN_HOURS, ROUT, W_HOUR } from "./constants";
+import { ROMAN_HOURS, ROUT, W_HOUR } from "./constants";
 import type { Geometry } from "./geometry";
 import { circ, textAt, tick } from "./svg";
 
@@ -9,10 +9,15 @@ function hourLabel(h: number, style: AstrolabeState["hourStyle"]): string {
 	return String(h);
 }
 
-/** Front limb (mater rim) with the hour scale and the degree scale. */
+/**
+ * Front limb (mater rim) with the hour scale and the degree scale. A scale
+ * left off takes no room: the plate is made larger instead.
+ */
 export function limbSvg(g: Geometry): string {
 	const { s, st } = g;
-	let o = circ(0, 0, ROUT, "k fw") + circ(0, 0, R2, "n") + circ(0, 0, R1, "n");
+	const { R, R1, R2 } = g.dims;
+	let o = circ(0, 0, ROUT, "k fw") + circ(0, 0, R2, "n");
+	if (R1 < R2) o += circ(0, 0, R1, "n");
 
 	if (st.hourStyle !== "none") {
 		const div = st.hourDiv;

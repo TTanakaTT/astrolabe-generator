@@ -1,5 +1,6 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { playSound } from "../../sound/sound";
 import type { ActionId, ActionsItem } from "./schema";
 
 /**
@@ -30,6 +31,7 @@ export function ActionButtons({ item, handlers }: Props) {
 		setLabels((l) => ({ ...l, [id]: key }));
 
 	const run = async (id: ActionId, busyKey?: string) => {
+		playSound("push");
 		if (busyKey) setLabel(id, busyKey);
 		try {
 			const msg = await handlers[id]();

@@ -2,7 +2,7 @@ import { clamp, cos, type Point, sin, tan } from "../astro/math";
 import type { ChartText } from "../i18n/chart";
 import { effectiveObliquity } from "../state/derive";
 import type { AstrolabeState, SunPosition } from "../state/types";
-import { R } from "./constants";
+import { type FrontDims, frontDims } from "./dims";
 
 /**
  * Projection setup shared by all drawing functions.
@@ -13,6 +13,10 @@ import { R } from "./constants";
  */
 export interface Geometry {
 	st: AstrolabeState;
+	/** Radii on the front: the plate and the scales on the limb. */
+	dims: FrontDims;
+	/** Radius of the plate. */
+	R: number;
 	/** +1 for the northern hemisphere, -1 for the southern. */
 	s: 1 | -1;
 	/** Absolute latitude. */
@@ -38,6 +42,8 @@ export function createGeometry(
 	text: ChartText,
 	sun: SunPosition | null,
 ): Geometry {
+	const dims = frontDims(st);
+	const { R } = dims;
 	const s = st.lat < 0 ? -1 : 1;
 	const phi = clamp(Math.abs(st.lat), 0, 89.5);
 	const eps = effectiveObliquity(st);
@@ -49,5 +55,5 @@ export function createGeometry(
 		return [s * r * sin(H), -r * cos(H)];
 	};
 	const RP = (ra: number, dec: number) => P(-ra, s * dec);
-	return { st, s, phi, eps, lim, Req, rad, P, RP, text, sun };
+	return { st, dims, R, s, phi, eps, lim, Req, rad, P, RP, text, sun };
 }

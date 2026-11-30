@@ -1,34 +1,145 @@
 import { isLeapYear, jdCal, sunLon } from "../astro/astronomy";
 import { cos, round2 as n, norm360, sin } from "../astro/math";
 import { chartYear } from "../state/derive";
+import type { AstrolabeState } from "../state/types";
 import { type ArmShape, armPath } from "./arm";
 import { RIM, ROUT, ZODIAC_SYMBOLS } from "./constants";
 import type { Geometry } from "./geometry";
 import { circ, line, text, textAt, tick } from "./svg";
 
+/** Widths of the rings on the back, from the rim inwards. */
+const ALT_W = 16;
+const ZODIAC_W = 26;
+const CALENDAR_W = 26;
+
+/** Radii of the rings on the back. */
+export interface BackRings {
+	/** Outer edge of the altitude scale, just inside the rim. */
+	alt: number;
+	/** Outer edge of the ecliptic longitude ring. */
+	zodiac: number;
+	/** Outer edge of the calendar ring. */
+	calendar: number;
+	/** Inner edge of the rings: the radius of the quadrants and the shadow square. */
+	inner: number;
+}
+
+/**
+ * The rings on the back, outermost first. A ring left off takes no room, so
+ * the rings inside it and the quadrants in the middle grow to fill it.
+ */
+export function backRings(
+	st: Pick<AstrolabeState, "altScale" | "zodiacRing" | "calendar">,
+): BackRings {
+	const alt = ROUT - RIM;
+	const zodiac = alt - (st.altScale ? ALT_W : 0);
+	const calendar = zodiac - (st.zodiacRing ? ZODIAC_W : 0);
+	const inner = calendar - (st.calendar ? CALENDAR_W : 0);
+	return { alt, zodiac, calendar, inner };
+}
+
+/** -1 for the left (or upper) side, +1 for the right (or lower). */
+type Side = -1 | 1;
+
+/**
+ * Where the drawings in the middle go. The sine quadrant sits upper left and
+ * the unequal-hour curves upper right; when only one of them is shown it is
+ * mirrored into the other's place as well, and when neither is, the shadow
+ * square is turned upside down to fill the upper half too.
+ */
+export function backQuadrants(
+	st: Pick<AstrolabeState, "sineQ" | "hourArcs" | "shadow">,
+): { sine: Side[]; arcs: Side[]; shadow: Side[] } {
+	const upper = st.sineQ || st.hourArcs;
+	return {
+		sine: st.sineQ ? (st.hourArcs ? [-1] : [-1, 1]) : [],
+		arcs: st.hourArcs ? (st.sineQ ? [1] : [1, -1]) : [],
+		shadow: st.shadow ? (upper ? [1] : [1, -1]) : [],
+	};
+}
+
+/** Sine quadrant in the upper quarter on side `sx`. */
+function sineQuadrant(rIn: number, sx: Side): string {
+	const N = 12;
+	let o = "";
+	for (let k = 1; k < N; k++) {
+		const c = k % 3 === 0 ? "n" : "t";
+		const v = (rIn * k) / N;
+		const e = Math.sqrt(rIn * rIn - v * v);
+		o += line(sx * v, 0, sx * v, -e, c) + line(0, -v, sx * e, -v, c);
+	}
+	return o;
+}
+
+/** Unequal-hour curves in the upper quarter on side `sx`. */
+function hourArcs(rIn: number, sx: Side): string {
+	let o = "";
+	const sweep = sx > 0 ? 0 : 1;
+	for (let h = 1; h <= 6; h++) {
+		const a = 15 * h;
+		const D = rIn / sin(a);
+		const end = [sx * rIn * cos(a), -rIn * sin(a)];
+		o += `<path class="${h === 6 ? "n" : "t"}" d="M0,0A${n(D / 2)},${n(D / 2)} 0 0 ${sweep} ${n(end[0])},${n(end[1])}"/>`;
+		const la = a - (h === 6 ? 3 : 4);
+		o += text(sx * (rIn - 7) * cos(la), -(rIn - 7) * sin(la), h, 5.6, {
+			halo: true,
+		});
+	}
+	return o;
+}
+
+/** Shadow square in the lower half (`sy` = 1) or, upside down, the upper (`sy` = -1). */
+function shadowSquare(rIn: number, sy: Side): string {
+	const sq = rIn * 0.66;
+	const b = 7;
+	const si = sq - b;
+	let o = `<path class="n" d="M${n(-sq)},0V${n(sy * sq)}H${n(sq)}V0"/>`;
+	o += `<path class="t" d="M${n(-si)},0V${n(sy * si)}H${n(si)}V0"/>${line(0, 0, 0, sy * sq, "n")}`;
+	for (let k = 1; k <= 12; k++) {
+		const c = k % 3 === 0 ? "n" : "t";
+		const f = k / 12;
+		for (const sx of [-1, 1]) {
+			// vertical side (umbra versa)
+			o += line(sx * si, sy * si * f, sx * sq, sy * sq * f, c);
+			// bottom side (umbra recta)
+			if (k < 12) o += line(sx * si * f, sy * si, sx * sq * f, sy * sq, c);
+			if (k % 3 === 0) {
+				o += text(sx * (sq + 3), sy * sq * f, k, 5.6, {
+					anchor: sx < 0 ? "end" : "start",
+				});
+				if (k < 12) o += text(sx * sq * f, sy * (sq + 5.5), k, 5.6);
+			}
+		}
+	}
+	o +=
+		text(-si + 6, (sy * si) / 2, "UMBRA VERSA", 5.6, { rot: -90 }) +
+		text(si - 6, (sy * si) / 2, "UMBRA VERSA", 5.6, { rot: 90 });
+	o +=
+		text(-si / 2, sy * (si - 6), "UMBRA RECTA", 5.6) +
+		text(si / 2, sy * (si - 6), "UMBRA RECTA", 5.6);
+	return o;
+}
+
 /** The back of the instrument: scales, calendar, sine quadrant and shadow square. */
 export function backSvg(g: Geometry): string {
 	const { st, text: T } = g;
-	const rA0 = ROUT - RIM;
-	const rA1 = rA0 - 16;
-	const rB0 = rA1;
+	const rings = backRings(st);
+	const rA0 = rings.alt;
+	const rA1 = rA0 - ALT_W;
+	const rB0 = rings.zodiac;
 	const rB1 = rB0 - 11;
-	const rB2 = rB1 - 15;
-	const rC0 = rB2;
+	const rB2 = rB0 - ZODIAC_W;
+	const rC0 = rings.calendar;
 	const rC1 = rC0 - 11;
-	const rC2 = rC1 - 15;
-	const rIn = rC2;
+	const rC2 = rC0 - CALENDAR_W;
+	const rIn = rings.inner;
 	// Vernal equinox on the left, increasing clockwise.
 	const thB = (lam: number) => norm360(270 + lam);
 
-	let o =
-		circ(0, 0, ROUT, "k fw") +
-		circ(0, 0, rA0, "n") +
-		circ(0, 0, rA1, "n") +
-		circ(0, 0, rB2, "n") +
-		circ(0, 0, rC2, "n");
+	let o = circ(0, 0, ROUT, "k fw") + circ(0, 0, rA0, "n");
 
 	if (st.altScale) {
+		o += circ(0, 0, rA1, "n");
 		for (let d = 0; d < 360; d++) {
 			const L = d % 10 === 0 ? 7 : d % 5 === 0 ? 5 : 2.8;
 			o += tick(rA0 - L, rA0, d, d % 5 === 0 ? "n" : "t");
@@ -37,7 +148,7 @@ export function backSvg(g: Geometry): string {
 	}
 
 	if (st.zodiacRing) {
-		o += circ(0, 0, rB1, "t");
+		o += circ(0, 0, rB1, "t") + circ(0, 0, rB2, "n");
 		for (let lam = 0; lam < 360; lam++) {
 			const th = thB(lam);
 			if (lam % 30 === 0) {
@@ -59,7 +170,7 @@ export function backSvg(g: Geometry): string {
 	}
 
 	if (st.calendar) {
-		o += circ(0, 0, rC1, "t");
+		o += circ(0, 0, rC1, "t") + circ(0, 0, rC2, "n");
 		const y = chartYear(st);
 		const ml = [
 			31,
@@ -97,59 +208,10 @@ export function backSvg(g: Geometry): string {
 
 	o += line(-rIn, 0, rIn, 0, "n") + line(0, -rIn, 0, rIn, "n");
 
-	// Sine quadrant (upper left).
-	if (st.sineQ) {
-		const N = 12;
-		for (let k = 1; k < N; k++) {
-			const c = k % 3 === 0 ? "n" : "t";
-			const v = (rIn * k) / N;
-			const e = Math.sqrt(rIn * rIn - v * v);
-			o += line(-v, 0, -v, -e, c) + line(0, -v, -e, -v, c);
-		}
-	}
-
-	// Unequal-hour arcs (upper right).
-	if (st.hourArcs) {
-		for (let h = 1; h <= 6; h++) {
-			const a = 15 * h;
-			const D = rIn / sin(a);
-			const end = [rIn * cos(a), -rIn * sin(a)];
-			o += `<path class="${h === 6 ? "n" : "t"}" d="M0,0A${n(D / 2)},${n(D / 2)} 0 0 0 ${n(end[0])},${n(end[1])}"/>`;
-			const la = a - (h === 6 ? 3 : 4);
-			o += text((rIn - 7) * cos(la), -(rIn - 7) * sin(la), h, 5.6, {
-				halo: true,
-			});
-		}
-	}
-
-	// Shadow square (lower half).
-	if (st.shadow) {
-		const sq = rIn * 0.66;
-		const b = 7;
-		const si = sq - b;
-		o += `<path class="n" d="M${n(-sq)},0V${n(sq)}H${n(sq)}V0"/>`;
-		o += `<path class="t" d="M${n(-si)},0V${n(si)}H${n(si)}V0"/>${line(0, 0, 0, sq, "n")}`;
-		for (let k = 1; k <= 12; k++) {
-			const c = k % 3 === 0 ? "n" : "t";
-			const f = k / 12;
-			for (const sx of [-1, 1]) {
-				o += line(sx * si, si * f, sx * sq, sq * f, c); // vertical side (umbra versa)
-				if (k < 12) o += line(sx * si * f, si, sx * sq * f, sq, c); // bottom side (umbra recta)
-				if (k % 3 === 0) {
-					o += text(sx * (sq + 3), sq * f, k, 5.6, {
-						anchor: sx < 0 ? "end" : "start",
-					});
-					if (k < 12) o += text(sx * sq * f, sq + 5.5, k, 5.6);
-				}
-			}
-		}
-		o +=
-			text(-si + 6, si / 2, "UMBRA VERSA", 5.6, { rot: -90 }) +
-			text(si - 6, si / 2, "UMBRA VERSA", 5.6, { rot: 90 });
-		o +=
-			text(-si / 2, si - 6, "UMBRA RECTA", 5.6) +
-			text(si / 2, si - 6, "UMBRA RECTA", 5.6);
-	}
+	const q = backQuadrants(st);
+	for (const sx of q.sine) o += sineQuadrant(rIn, sx);
+	for (const sx of q.arcs) o += hourArcs(rIn, sx);
+	for (const sy of q.shadow) o += shadowSquare(rIn, sy);
 
 	o += circ(0, 0, 2.2, "n");
 	return `<g id="back">${o}</g>`;
@@ -157,9 +219,10 @@ export function backSvg(g: Geometry): string {
 
 /**
  * The alidade (sighting rule) on the back, straight or cranked, with a sight
- * vane on each arm.
+ * vane on each arm, drawn upright (pointing at the zenith). Turned by
+ * `alidadeRotation`.
  */
-export function alidadeSvg(alt: number, shape: ArmShape): string {
+export function alidadeSvg(shape: ArmShape): string {
 	const L = ROUT - RIM - 1;
 	const sy = L * 0.6;
 	const d = armPath({
@@ -174,5 +237,18 @@ export function alidadeSvg(alt: number, shape: ArmShape): string {
 	for (const y of [-sy, sy])
 		o += `<rect class="n fw" x="-10" y="${n(y - 3)}" width="20" height="6"/>${circ(0, y, 1.3, "t")}`;
 	o += circ(0, 0, 6.5, "n fw") + circ(0, 0, 1.6, "t");
-	return `<g id="alidade" transform="rotate(${n(90 - alt)})">${o}</g>`;
+	return o;
+}
+
+/** Rotation of the upright alidade for a sighted altitude. */
+export const alidadeRotation = (alt: number) => 90 - alt;
+
+/**
+ * The altitude sighted after turning the alidade by `delta` degrees
+ * clockwise. The alidade reads the same from either end, so the altitude
+ * stays between −90° and 90° however far it is turned.
+ */
+export function turnAlidade(alt: number, delta: number): number {
+	const a = alt - delta;
+	return a - 180 * Math.floor((a + 90) / 180);
 }

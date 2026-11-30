@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { playSound } from "../sound/sound";
 import type { View } from "../state/types";
 
 interface Props {
@@ -79,7 +80,10 @@ export function StageControls({
 					className="tool tool-expand"
 					aria-label={expandLabel}
 					title={expandLabel}
-					onClick={onExpand}
+					onClick={() => {
+						playSound("push");
+						onExpand();
+					}}
 				>
 					<ExpandIcon expanded={expanded} />
 				</button>
@@ -91,7 +95,10 @@ export function StageControls({
 					data-face={view}
 					aria-label={flipLabel}
 					title={flipLabel}
-					onClick={onFlip}
+					onClick={() => {
+						playSound("flip");
+						onFlip();
+					}}
 				>
 					<FlipIcon />
 				</button>
@@ -104,7 +111,10 @@ export function StageControls({
 					aria-hidden={!separateShown}
 					aria-label={separateLabel}
 					title={separateLabel}
-					onClick={onSeparate}
+					onClick={() => {
+						playSound(separated ? "join" : "separate");
+						onSeparate();
+					}}
 				>
 					<SeparateIcon />
 				</button>

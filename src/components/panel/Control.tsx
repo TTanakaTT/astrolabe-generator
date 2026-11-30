@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { clamp } from "../../astro/math";
+import { detentsPassed } from "../../sound/detents";
+import { playSound } from "../../sound/sound";
 import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
 import { NumberInput } from "./NumberInput";
 import { scaleTicks } from "./scale";
@@ -56,7 +58,11 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 						aria-valuetext={`${+num.toFixed(2)}${field.unit ? t(`units.${field.unit}`) : ""}`}
 						onChange={(e) => {
 							const v = parseFloat(e.target.value);
-							if (Number.isFinite(v)) set(clamp(v, field.min, field.max));
+							if (!Number.isFinite(v)) return;
+							const next = clamp(v, field.min, field.max);
+							// Click at each short tick on the scale, like a detent.
+							if (detentsPassed(num, next, field.minor)) playSound("detent");
+							set(next);
 						}}
 					/>
 					<div className="scale" aria-hidden="true">
@@ -139,7 +145,10 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 									aria-describedby={
 										caption(v) ? `${id}-caption-${v}` : undefined
 									}
-									onChange={() => set(v)}
+									onChange={() => {
+										playSound("key");
+										set(v);
+									}}
 								/>
 								{optionLabel(v)}
 							</label>
@@ -167,7 +176,10 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 							id={id}
 							checked={Boolean(value)}
 							disabled={disabled}
-							onChange={(e) => set(e.target.checked)}
+							onChange={(e) => {
+								playSound(e.target.checked ? "switchOn" : "switchOff");
+								set(e.target.checked);
+							}}
 						/>
 						<span>{label}</span>
 					</label>
@@ -192,7 +204,10 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 						type="button"
 						className="push btn"
 						disabled={disabled || state.followNow}
-						onClick={onNow}
+						onClick={() => {
+							playSound("push");
+							onNow();
+						}}
 					>
 						{t("actions.now")}
 					</button>

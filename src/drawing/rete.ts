@@ -3,7 +3,7 @@ import { atan2, clamp, round2 as n, type Point } from "../astro/math";
 import { STARS } from "../astro/stars";
 import { starName } from "../i18n/chart";
 import { chartYear } from "../state/derive";
-import { R, R1, ZODIAC_SYMBOLS } from "./constants";
+import { ZODIAC_SYMBOLS } from "./constants";
 import type { Geometry } from "./geometry";
 import { starLabelsSvg } from "./starLabels";
 import { circ, circlePath, line, ringPath, text } from "./svg";
@@ -45,7 +45,7 @@ function pointerPath(p: Point, u: Point, L: number, w: number): string {
 
 /** The rete (star map): ecliptic ring, star pointers, bars and the index pointer. */
 export function reteSvg(g: Geometry): Rete {
-	const { s, eps, lim, RP, st, text: T, sun } = g;
+	const { R, s, eps, lim, RP, st, text: T, sun } = g;
 	const ringW = 7;
 	const bandW = 16;
 	const barW = 5;
@@ -114,9 +114,9 @@ export function reteSvg(g: Geometry): Rete {
 		shapes.push(`M${-barW / 2},${-a}H${barW / 2}V${a}H${-barW / 2}Z`);
 	}
 	shapes.push(circlePath(0, 0, 7.5));
-	// Index pointer (almuri) at right ascension 0h.
+	// Index pointer (almuri) at right ascension 0h, reaching into the limb's scale.
 	shapes.push(
-		`M-4.5,${-(R - ringW + 1)}L0,${-(R1 - 1)}L4.5,${-(R - ringW + 1)}Z`,
+		`M-4.5,${-(R - ringW + 1)}L0,${-(g.dims.reach - 1)}L4.5,${-(R - ringW + 1)}Z`,
 	);
 	deco.push(circ(0, 0, 1.8, "t"));
 
@@ -140,7 +140,7 @@ export function reteSvg(g: Geometry): Rete {
 	}
 
 	// Star names that turn with the rete; upright names are laid out later in screen space.
-	if (st.starNames && !st.starUpright) deco.push(starLabelsSvg(stars, 0));
+	if (st.starNames && !st.starUpright) deco.push(starLabelsSvg(stars, 0, R));
 
 	// Sun.
 	if (st.showSun && sun) {
