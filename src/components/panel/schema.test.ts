@@ -22,7 +22,7 @@ describe("control panel schema", () => {
 	// The face and separation are chosen on the drawing, and following the
 	// present moment is set by the date field and its button.
 	it("shows every setting exactly once", () => {
-		const keys = fields.map((f) => f.key);
+		const keys = fields.flatMap((f) => (f.lock ? [f.key, f.lock.by] : [f.key]));
 		expect(new Set(keys).size).toBe(keys.length);
 		const expected = (Object.keys(DEFAULT_STATE) as StateKey[]).filter(
 			(k) => k !== "view" && k !== "separated" && k !== "followNow",

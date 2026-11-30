@@ -15,8 +15,8 @@ interface Props {
 	max: number;
 	step: number;
 	/**
-	 * Set while a switch holds the value: the field can be read and focused
-	 * but not changed, and this is called whenever someone tries to.
+	 * Set while a switch holds the value: the field can be focused and typed
+	 * in, but what is typed is not taken, and this is called instead.
 	 */
 	onLocked?: () => void;
 	onCommit: (value: number) => void;
@@ -103,6 +103,7 @@ export function NumberInput({
 	const format = (v: number) => formatCounter(v, places);
 
 	const commitText = (text: string) => {
+		if (onLocked) return;
 		const v = parseFloat(text);
 		if (Number.isFinite(v)) onCommit(clamp(v, min, max));
 	};
@@ -120,18 +121,11 @@ export function NumberInput({
 	}, []);
 
 	const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-		if (onLocked) {
-			// A key that would change the value, rather than move about.
-			const edits =
-				e.key.length === 1 ||
-				["Backspace", "Delete", "ArrowUp", "ArrowDown"].includes(e.key);
-			if (edits && !e.metaKey && !e.ctrlKey) onLocked();
-			return;
-		}
 		if (e.key === "Enter") commitText(e.currentTarget.value);
 		const dir = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0;
 		if (!dir) return;
 		e.preventDefault();
+		if (onLocked) return onLocked();
 		// Step from what has been typed, if it is a number, not only from the
 		// value last committed.
 		const typed = parseFloat(e.currentTarget.value);
@@ -154,16 +148,14 @@ export function NumberInput({
 			aria-valuemax={max}
 			aria-valuenow={value}
 			id={id}
-			readOnly={onLocked !== undefined}
 			value={draft ?? format(value)}
 			onFocus={(e) => setDraft(e.target.value)}
-			onChange={(e) => setDraft(numberText(e.target.value, step, min))}
-			onKeyDown={onKeyDown}
-			onPaste={(e) => {
-				if (!onLocked) return;
-				e.preventDefault();
-				onLocked();
+			onChange={(e) => {
+				// While held, the text stays as it was.
+				if (onLocked) return onLocked();
+				setDraft(numberText(e.target.value, step, min));
 			}}
+			onKeyDown={onKeyDown}
 			onBlur={() => setDraft(null)}
 		/>
 	);

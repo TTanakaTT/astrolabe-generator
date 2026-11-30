@@ -21,12 +21,14 @@ export function tugAtSwitch(id: string) {
 	if (!input || prefersReducedMotion()) return;
 	if (input.getAnimations({ subtree: true }).length > 0) return;
 	input.animate(
+		// Moved by transform, which the compositor draws smoothly even on
+		// phones; the strip in the slot stays where it is meanwhile.
 		[
-			{ left: "21px" },
-			{ left: "14px", offset: 0.18 },
-			{ left: "21px", offset: 0.42 },
-			{ left: "16px", offset: 0.6 },
-			{ left: "21px" },
+			{ transform: "none" },
+			{ transform: "translateX(-7px)", offset: 0.18 },
+			{ transform: "none", offset: 0.42 },
+			{ transform: "translateX(-5px)", offset: 0.6 },
+			{ transform: "none" },
 		],
 		{ duration: 760, easing: "ease-in-out", pseudoElement: "::before" },
 	);

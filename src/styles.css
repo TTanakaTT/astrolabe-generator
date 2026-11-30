@@ -675,7 +675,6 @@ input.counter.with-picker {
 	align-items: flex-start;
 	gap: 10px;
 	font-size: 13px;
-	cursor: pointer;
 }
 /* A choice of values is a row of buttons. */
 .row.choice {
@@ -803,6 +802,12 @@ input.counter.with-picker {
 	 */
 	transition: left 0.25s var(--ease);
 }
+/* The switch takes clicks a little way round itself, but not on its words. */
+.row.check input::after {
+	content: "";
+	position: absolute;
+	inset: -6px;
+}
 .row.check input:checked {
 	background-position:
 		-10px 0,
@@ -814,9 +819,19 @@ input.counter.with-picker {
 .row.check > span {
 	padding-top: 1px;
 }
-/* A switch that holds a control's value stands close above that control. */
-.row.check.locks + .row {
-	margin-top: -7px;
+/*
+ * A switch that holds a control's value stands between the control's name
+ * and the control. A held number field puts its name on a line of its own,
+ * and the switch beside the field below it.
+ */
+.row.slider > .row.check.locks {
+	margin: 4px 0 2px;
+}
+.row.number.held {
+	grid-template-columns: 1fr auto;
+}
+.row.number.held > label {
+	grid-column: 1 / -1;
 }
 /* The padlock on a switch that holds another control's value. */
 .lock-icon {
@@ -829,6 +844,11 @@ input.counter.with-picker {
 	stroke-width: 1.4;
 	stroke-linecap: round;
 	stroke-linejoin: round;
+}
+/* Struck into the plate, like the print. */
+.lock-icon,
+.picker-icon {
+	filter: drop-shadow(0 1px 0 rgba(255, 246, 214, 0.75));
 }
 .check-hint {
 	display: block;

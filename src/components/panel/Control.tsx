@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { clamp } from "../../astro/math";
 import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
@@ -20,10 +20,43 @@ interface Props {
 	onNow: () => void;
 }
 
+interface SwitchProps {
+	id: string;
+	label: ReactNode;
+	checked: boolean;
+	/** Holds another control's value: shown with a padlock. */
+	locks?: boolean;
+	onChange: (checked: boolean) => void;
+}
+
+/**
+ * A slide switch with its words beside it. Only the switch takes a click,
+ * not the words.
+ */
+function Switch({ id, label, checked, locks, onChange }: SwitchProps) {
+	return (
+		<div className={locks ? "row check locks" : "row check"}>
+			<input
+				type="checkbox"
+				ref={markSwitch}
+				id={id}
+				checked={checked}
+				aria-labelledby={`${id}-label`}
+				onChange={(e) => onChange(e.target.checked)}
+			/>
+			<span id={`${id}-label`}>
+				{label}
+				{locks && <LockIcon shut={checked} />}
+			</span>
+		</div>
+	);
+}
+
 /**
  * A single labelled control generated from the panel schema. No control is
- * ever disabled: one whose value a switch holds shows the value held, stays
- * put when moved, and tugs at the switch instead.
+ * ever disabled: one whose value a switch holds has that switch between its
+ * name and itself, shows the value held, stays put when moved, and tugs at
+ * the switch instead.
  */
 export function Control({ field, state, sun, onChange, onNow }: Props) {
 	const { t } = useTranslation();
@@ -48,6 +81,15 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 		<span className="hint">{t(`controls.${key}.hint`)}</span>
 	) : null;
 	const set = (v: AstrolabeState[StateKey]) => onChange(key, v);
+	const lockSwitch = lock && (
+		<Switch
+			id={`c-${lock.by}`}
+			label={t(`controls.${lock.by}.label`)}
+			checked={Boolean(state[lock.by])}
+			locks
+			onChange={(v) => onChange(lock.by, v)}
+		/>
+	);
 
 	switch (field.type) {
 		case "slider": {
@@ -58,6 +100,7 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 			return (
 				<div className="row slider">
 					<label htmlFor={id}>{label}</label>
+					{lockSwitch}
 					<input
 						type="range"
 						id={id}
@@ -98,8 +141,9 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 		}
 		case "number":
 			return (
-				<div className="row number">
+				<div className={lock ? "row number held" : "row number"}>
 					<label htmlFor={id}>{label}</label>
+					{lockSwitch}
 					<span className="num">
 						{field.signs ? (
 							<SignedNumberInput
@@ -189,19 +233,12 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 		case "check":
 			return (
 				<>
-					<label className={field.locks ? "row check locks" : "row check"}>
-						<input
-							type="checkbox"
-							ref={markSwitch}
-							id={id}
-							checked={Boolean(value)}
-							onChange={(e) => set(e.target.checked)}
-						/>
-						<span>
-							{label}
-							{field.locks && <LockIcon shut={Boolean(value)} />}
-						</span>
-					</label>
+					<Switch
+						id={id}
+						label={label}
+						checked={Boolean(value)}
+						onChange={set}
+					/>
 					{field.hint && (
 						<span className="hint check-hint">{t(`controls.${key}.hint`)}</span>
 					)}

@@ -28,7 +28,10 @@ export type UnitKey = "deg" | "hours" | "mag" | "mm";
  * the value held and does not move; trying to move it tugs at the switch.
  */
 export interface Lock {
-	/** The switch, a check field with `locks` set. */
+	/**
+	 * The switch, drawn with a padlock between the control's name and the
+	 * control itself, with its words from `controls.<by>.label`.
+	 */
 	by: StateKey;
 	/** Whether the value is held now. */
 	on: (st: AstrolabeState, sun: SunPosition | null) => boolean;
@@ -94,8 +97,6 @@ export interface ChoiceField extends FieldBase {
 
 export interface CheckField extends FieldBase {
 	type: "check";
-	/** Holds another control's value (see Lock); shown with a padlock. */
-	locks?: boolean;
 }
 
 /**
@@ -199,7 +200,6 @@ export const PANEL: readonly PanelTab[] = [
 				sub: true,
 				items: [
 					{ type: "check", key: "rule" },
-					{ type: "check", key: "ruleSun", locks: true },
 					{
 						type: "slider",
 						key: "ruleAngle",
@@ -286,7 +286,6 @@ export const PANEL: readonly PanelTab[] = [
 					{ type: "check", key: "unequal", note: true },
 					{ type: "check", key: "tropics", note: true },
 					{ type: "check", key: "plateLabels" },
-					{ type: "check", key: "limitAuto", locks: true },
 					{
 						type: "slider",
 						key: "limitDec",
@@ -365,7 +364,6 @@ export const PANEL: readonly PanelTab[] = [
 				sub: true,
 				items: [
 					{ type: "check", key: "precess" },
-					{ type: "check", key: "autoEps", locks: true },
 					{
 						type: "number",
 						key: "eps",
