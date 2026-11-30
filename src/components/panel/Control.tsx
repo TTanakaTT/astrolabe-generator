@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { clamp } from "../../astro/math";
 import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
+import { Drum } from "./Drum";
 import { NumberInput } from "./NumberInput";
 import { scaleTicks } from "./scale";
 import type { Field } from "./schema";
@@ -154,6 +155,29 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 							))}
 						</div>
 					)}
+					{hint}
+				</div>
+			);
+		}
+		case "drum": {
+			const current = value as string;
+			// A value that is none of the options (a latitude typed in) shows as "other".
+			const options = field.options.map((v) => ({
+				value: v,
+				label: t(field.optionKey(v)),
+			}));
+			if (!field.options.includes(current))
+				options.unshift({ value: current, label: t(field.otherKey) });
+			return (
+				<div className="row drum-row">
+					<label htmlFor={id}>{label}</label>
+					<Drum
+						id={id}
+						value={current}
+						options={options}
+						disabled={disabled}
+						onChange={set}
+					/>
 					{hint}
 				</div>
 			);

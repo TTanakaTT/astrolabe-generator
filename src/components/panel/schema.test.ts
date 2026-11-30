@@ -87,6 +87,15 @@ describe("control panel schema", () => {
 			expect(t("actions.now"), "now").toBeTypeOf("string");
 		});
 
+		it("has a label for every option of a drum", () => {
+			for (const f of fields) {
+				if (f.type !== "drum") continue;
+				for (const v of f.options)
+					expect(t(f.optionKey(v)), `${f.key}=${v}`).toBeTypeOf("string");
+				expect(t(f.otherKey), f.key).toBeTypeOf("string");
+			}
+		});
+
 		it("has a label for every option of a choice", () => {
 			for (const f of fields) {
 				if (f.type !== "choice") continue;

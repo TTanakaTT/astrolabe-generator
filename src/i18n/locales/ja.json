@@ -88,7 +88,8 @@
 		"samarkand": "サマルカンド",
 		"nanjing": "南京",
 		"tokyo": "東京",
-		"sydney": "シドニー"
+		"sydney": "シドニー",
+		"other": "その他"
 	},
 	"controls": {
 		"preset": {
