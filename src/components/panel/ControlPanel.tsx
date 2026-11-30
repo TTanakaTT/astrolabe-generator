@@ -6,7 +6,6 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { prefersReducedMotion } from "../../hooks/reducedMotion";
-import { playSound } from "../../sound/sound";
 import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
 import { ActionButtons, type ActionHandlers } from "./ActionButtons";
 import { Control } from "./Control";
@@ -81,11 +80,7 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
 		if (id === tabId) return;
 		setTabId(id);
 		saveTab(id);
-		if (prefersReducedMotion()) {
-			playSound("key");
-			return;
-		}
-		playSound("plate");
+		if (prefersReducedMotion()) return;
 		turns.current += 1;
 		setLeaving({ id: tabId, n: turns.current });
 		setPulled(tabId);

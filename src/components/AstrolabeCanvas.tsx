@@ -18,15 +18,10 @@ import type { Rotation, Scene } from "../drawing/scene";
 import { starLabelsSvg } from "../drawing/starLabels";
 import { rotate } from "../drawing/svg";
 import { useTween } from "../hooks/useTween";
-import { detentsPassed } from "../sound/detents";
-import { playSound } from "../sound/sound";
 import { SvgMarkup } from "./SvgMarkup";
 
 /** Time for the rete to come fully off the plate, in milliseconds. */
 const SEPARATE_MS = 1100;
-
-/** Degrees between the clicks heard while turning a part. */
-const DETENT_DEG = 2;
 
 /** What a drag turns: the rete, or the arm (the rule or the alidade). */
 export type DragTarget = "rete" | "arm";
@@ -61,8 +56,6 @@ export function AstrolabeCanvas({
 	const reteLayer = useRef<SVGGElement>(null);
 	const armLayer = useRef<SVGGElement>(null);
 	const lastAngle = useRef<number | null>(null);
-	/** Degrees turned in this drag, for the detent clicks. */
-	const turned = useRef(0);
 	const [dragging, setDragging] = useState(false);
 	const [size, setSize] = useState({ w: 1, h: 1 });
 
@@ -102,7 +95,6 @@ export function AstrolabeCanvas({
 	const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
 		if (!dragTarget) return;
 		lastAngle.current = angleAt(e, dragTarget);
-		turned.current = 0;
 		e.currentTarget.setPointerCapture(e.pointerId);
 		setDragging(true);
 		e.preventDefault();
@@ -114,9 +106,6 @@ export function AstrolabeCanvas({
 		if (a === null) return;
 		const delta = norm180(a - lastAngle.current);
 		lastAngle.current = a;
-		const from = turned.current;
-		turned.current += delta;
-		if (detentsPassed(from, turned.current, DETENT_DEG)) playSound("detent");
 		onRotate(dragTarget, delta);
 	};
 

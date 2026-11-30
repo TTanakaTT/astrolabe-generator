@@ -41,47 +41,62 @@ export function backRings(
 /** -1 for the left (or upper) side, +1 for the right (or lower). */
 type Side = -1 | 1;
 
+/** A quarter of the middle: `sx` picks left or right, `sy` upper or lower. */
+export interface Quarter {
+	sx: Side;
+	sy: Side;
+}
+
 /**
- * Where the drawings in the middle go. The sine quadrant sits upper left and
+ * Where the drawings in the middle go, so that no quarter is left empty
+ * while there is something to fill it. The sine quadrant sits upper left and
  * the unequal-hour curves upper right; when only one of them is shown it is
- * mirrored into the other's place as well, and when neither is, the shadow
- * square is turned upside down to fill the upper half too.
+ * mirrored into the other's place as well. The shadow square fills the lower
+ * half; without it the upper half is mirrored down, and when only the shadow
+ * square is shown it is turned upside down to fill the upper half too.
  */
 export function backQuadrants(
 	st: Pick<AstrolabeState, "sineQ" | "hourArcs" | "shadow">,
-): { sine: Side[]; arcs: Side[]; shadow: Side[] } {
+): { sine: Quarter[]; arcs: Quarter[]; shadow: Side[] } {
 	const upper = st.sineQ || st.hourArcs;
+	const sineX: Side[] = st.sineQ ? (st.hourArcs ? [-1] : [-1, 1]) : [];
+	const arcsX: Side[] = st.hourArcs ? (st.sineQ ? [1] : [1, -1]) : [];
+	const rows: Side[] = st.shadow ? [-1] : [-1, 1];
+	const quarters = (xs: Side[]) =>
+		rows.flatMap((sy) => xs.map((sx): Quarter => ({ sx, sy })));
 	return {
-		sine: st.sineQ ? (st.hourArcs ? [-1] : [-1, 1]) : [],
-		arcs: st.hourArcs ? (st.sineQ ? [1] : [1, -1]) : [],
+		sine: quarters(sineX),
+		arcs: quarters(arcsX),
 		shadow: st.shadow ? (upper ? [1] : [1, -1]) : [],
 	};
 }
 
-/** Sine quadrant in the upper quarter on side `sx`. */
-function sineQuadrant(rIn: number, sx: Side): string {
+/** Sine quadrant in one quarter (drawn upper left in the usual layout). */
+function sineQuadrant(rIn: number, { sx, sy }: Quarter): string {
 	const N = 12;
 	let o = "";
 	for (let k = 1; k < N; k++) {
 		const c = k % 3 === 0 ? "n" : "t";
 		const v = (rIn * k) / N;
 		const e = Math.sqrt(rIn * rIn - v * v);
-		o += line(sx * v, 0, sx * v, -e, c) + line(0, -v, sx * e, -v, c);
+		o +=
+			line(sx * v, 0, sx * v, sy * e, c) + line(0, sy * v, sx * e, sy * v, c);
 	}
 	return o;
 }
 
-/** Unequal-hour curves in the upper quarter on side `sx`. */
-function hourArcs(rIn: number, sx: Side): string {
+/** Unequal-hour curves in one quarter (drawn upper right in the usual layout). */
+function hourArcs(rIn: number, { sx, sy }: Quarter): string {
 	let o = "";
-	const sweep = sx > 0 ? 0 : 1;
+	// Each mirroring bends the arcs the other way.
+	const sweep = sx * sy < 0 ? 0 : 1;
 	for (let h = 1; h <= 6; h++) {
 		const a = 15 * h;
 		const D = rIn / sin(a);
-		const end = [sx * rIn * cos(a), -rIn * sin(a)];
+		const end = [sx * rIn * cos(a), sy * rIn * sin(a)];
 		o += `<path class="${h === 6 ? "n" : "t"}" d="M0,0A${n(D / 2)},${n(D / 2)} 0 0 ${sweep} ${n(end[0])},${n(end[1])}"/>`;
 		const la = a - (h === 6 ? 3 : 4);
-		o += text(sx * (rIn - 7) * cos(la), -(rIn - 7) * sin(la), h, 5.6, {
+		o += text(sx * (rIn - 7) * cos(la), sy * (rIn - 7) * sin(la), h, 5.6, {
 			halo: true,
 		});
 	}
@@ -209,8 +224,8 @@ export function backSvg(g: Geometry): string {
 	o += line(-rIn, 0, rIn, 0, "n") + line(0, -rIn, 0, rIn, "n");
 
 	const q = backQuadrants(st);
-	for (const sx of q.sine) o += sineQuadrant(rIn, sx);
-	for (const sx of q.arcs) o += hourArcs(rIn, sx);
+	for (const at of q.sine) o += sineQuadrant(rIn, at);
+	for (const at of q.arcs) o += hourArcs(rIn, at);
 	for (const sy of q.shadow) o += shadowSquare(rIn, sy);
 
 	o += circ(0, 0, 2.2, "n");

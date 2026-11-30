@@ -1,6 +1,5 @@
 import { useTranslation } from "react-i18next";
 import { currentLanguage, SUPPORTED_LANGUAGES } from "../i18n";
-import { playSound } from "../sound/sound";
 
 export function LanguageSwitcher() {
 	const { t, i18n } = useTranslation();
@@ -14,10 +13,7 @@ export function LanguageSwitcher() {
 					className="key"
 					lang={lng}
 					aria-pressed={lng === active}
-					onClick={() => {
-						if (lng !== active) playSound("key");
-						void i18n.changeLanguage(lng);
-					}}
+					onClick={() => void i18n.changeLanguage(lng)}
 				>
 					{t(`languages.${lng}`)}
 				</button>

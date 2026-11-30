@@ -41,15 +41,39 @@ describe("rings on the back", () => {
 describe("quadrants on the back", () => {
 	it("keeps each drawing in its own place when all are shown", () => {
 		expect(backQuadrants(st)).toEqual({
-			sine: [-1],
-			arcs: [1],
+			sine: [{ sx: -1, sy: -1 }],
+			arcs: [{ sx: 1, sy: -1 }],
 			shadow: [1],
 		});
 	});
 
 	it("mirrors one quadrant into the other's place when that is off", () => {
-		expect(backQuadrants({ ...st, hourArcs: false }).sine).toEqual([-1, 1]);
-		expect(backQuadrants({ ...st, sineQ: false }).arcs).toEqual([1, -1]);
+		expect(backQuadrants({ ...st, hourArcs: false }).sine).toEqual([
+			{ sx: -1, sy: -1 },
+			{ sx: 1, sy: -1 },
+		]);
+		expect(backQuadrants({ ...st, sineQ: false }).arcs).toEqual([
+			{ sx: 1, sy: -1 },
+			{ sx: -1, sy: -1 },
+		]);
+	});
+
+	it("mirrors the upper half down when the shadow square is off", () => {
+		const q = backQuadrants({ ...st, shadow: false });
+		expect(q.sine).toEqual([
+			{ sx: -1, sy: -1 },
+			{ sx: -1, sy: 1 },
+		]);
+		expect(q.arcs).toEqual([
+			{ sx: 1, sy: -1 },
+			{ sx: 1, sy: 1 },
+		]);
+		expect(q.shadow).toEqual([]);
+		const one = backQuadrants({ ...st, shadow: false, hourArcs: false });
+		expect(one.sine).toHaveLength(4);
+		const svg = back({ ...st, shadow: false });
+		expect(svg).toMatch(/ 0 0 1 [\d.]+,[\d.]+"/);
+		expect(svg).not.toMatch(/NaN|Infinity|undefined/);
 	});
 
 	it("fills the upper half with the shadow square turned upside down", () => {

@@ -5,7 +5,6 @@ import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import type { ActionHandlers } from "./components/panel/ActionButtons";
 import { ControlPanel } from "./components/panel/ControlPanel";
 import { Readout } from "./components/Readout";
-import { SoundSwitch } from "./components/SoundSwitch";
 import { StageControls } from "./components/StageControls";
 import { alidadeRotation } from "./drawing/back";
 import { savePng, saveSvg } from "./export/exporters";
@@ -69,10 +68,7 @@ export function App() {
 		<div className={expanded ? "app expanded" : "app"}>
 			<header className="topbar">
 				<h1>{t("app.title")}</h1>
-				<div className="topbar-tools">
-					<SoundSwitch />
-					<LanguageSwitcher />
-				</div>
+				<LanguageSwitcher />
 			</header>
 			<section className="stage" aria-label={t("app.drawing")}>
 				<StageControls

@@ -19,10 +19,6 @@
 		"fullscreen": "全画面表示",
 		"exitFullscreen": "全画面表示をやめる"
 	},
-	"sound": {
-		"turnOn": "音をオンにする",
-		"turnOff": "音をオフにする"
-	},
 	"readout": {
 		"lst": "恒星時",
 		"eps": "黄道傾斜角",
