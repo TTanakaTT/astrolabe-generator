@@ -1,21 +1,13 @@
 /** Drawing dimensions in SVG user units. */
 
-/** Plate radius (the outer declination circle). */
-export const R = 200;
+/** Width of the hour ring on the front limb. */
 export const W_HOUR = 20;
+/** Width of the degree ring on the front limb. */
 export const W_DEG = 20;
 export const RIM = 4;
-export const R1 = R + W_HOUR;
-export const R2 = R1 + W_DEG;
-export const ROUT = R2 + RIM;
+/** Outer radius of the instrument. */
+export const ROUT = 244;
 export const THRONE_H = 58;
-
-export const VIEW_BOX = {
-	x: -(ROUT + 10),
-	y: -(ROUT + THRONE_H + 10),
-	w: 2 * (ROUT + 10),
-	h: 2 * ROUT + THRONE_H + 20,
-};
 
 export const ZODIAC_SYMBOLS = [
 	"♈",

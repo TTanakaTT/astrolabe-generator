@@ -1,5 +1,4 @@
 import { cos, type Point, sin } from "../astro/math";
-import { R } from "./constants";
 import type { ReteStar } from "./rete";
 import { text } from "./svg";
 
@@ -27,9 +26,14 @@ function textWidth(str: string, size: number): number {
  *
  * `rot` is the rete rotation; pass 0 to draw labels inside the rotating rete,
  * or the current angle to keep them upright in screen space. Positions that
- * overlap another label or star are skipped, and names that fit nowhere are dropped.
+ * overlap another label or star, or run past the plate of radius `radius`,
+ * are skipped, and names that fit nowhere are dropped.
  */
-export function starLabelsSvg(stars: readonly ReteStar[], rot: number): string {
+export function starLabelsSvg(
+	stars: readonly ReteStar[],
+	rot: number,
+	radius: number,
+): string {
 	const size = 6;
 	const h = size * 1.2;
 	const gap = 3.5;
@@ -80,7 +84,7 @@ export function starLabelsSvg(stars: readonly ReteStar[], rot: number): string {
 					Math.max(Math.abs(b[0]), Math.abs(b[2])),
 					Math.max(Math.abs(b[1]), Math.abs(b[3])),
 				) >
-				R + 4
+				radius + 4
 			)
 				continue;
 			if (hit(b)) continue;

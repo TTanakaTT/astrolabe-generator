@@ -1,7 +1,6 @@
 import { round2 as n } from "../astro/math";
 import type { AstrolabeState } from "../state/types";
 import { armPath } from "./arm";
-import { R1 } from "./constants";
 import type { Geometry } from "./geometry";
 import { circ, line, text } from "./svg";
 
@@ -37,15 +36,16 @@ function declinationScale(g: Geometry, tick: number, labelX: number): string {
 }
 
 /**
- * The rule on the front, drawn unrotated, in the chosen shape, with a
- * declination scale when the plate's geometry is given. A rule carrying the
- * scale is made wider to hold its numbers.
+ * The rule on the front, drawn unrotated, in the chosen shape, reaching to
+ * `reach`, with a declination scale when the plate's geometry is given. A
+ * rule carrying the scale is made wider to hold its numbers.
  */
 export function ruleSvg(
 	st: Pick<AstrolabeState, "ruleShape" | "ruleEnds">,
+	reach: number,
 	g: Geometry | null,
 ): string {
-	const L = R1 - 1;
+	const L = reach - 1;
 	const crank = st.ruleShape === "crank";
 	const w = crank ? (g ? 11 : 8) : g ? 7 : 5;
 	const d = armPath({

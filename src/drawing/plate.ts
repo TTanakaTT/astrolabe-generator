@@ -8,7 +8,6 @@ import {
 	tan,
 } from "../astro/math";
 import { latitudeLabel } from "../i18n/chart";
-import { R } from "./constants";
 import type { Geometry } from "./geometry";
 import { circ, line, poly, text } from "./svg";
 
@@ -27,7 +26,7 @@ const TWILIGHT: Record<string, number[]> = {
 
 /** The plate (tympan): almucantars, azimuths, twilight and unequal-hour lines. */
 export function plateSvg(g: Geometry): { defs: string; svg: string } {
-	const { s, phi, eps, Req, rad, P, st, text: T } = g;
+	const { R, s, phi, eps, Req, rad, P, st, text: T } = g;
 
 	// Almucantar of altitude h: the circle whose diameter spans its two meridian crossings.
 	const alm = (h: number): Almucantar => {

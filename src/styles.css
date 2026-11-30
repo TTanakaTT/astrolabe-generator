@@ -336,7 +336,7 @@ input {
 }
 
 /* Text fields are written on a line, like a form on paper. */
-input[type="number"],
+input.number,
 input[type="datetime-local"] {
 	height: 30px;
 	border: 0;
@@ -352,7 +352,7 @@ input[type="datetime-local"] {
 input[type="datetime-local"]::-webkit-date-and-time-value {
 	text-align: left;
 }
-input[type="number"] {
+input.number {
 	text-align: right;
 	font-variant-numeric: tabular-nums;
 }
@@ -361,7 +361,7 @@ input[type="number"] {
  * focus, and stay zoomed in after it loses focus.
  */
 @media (pointer: coarse) {
-	input[type="number"],
+	input.number,
 	input[type="datetime-local"] {
 		font-size: 16px;
 	}
@@ -472,7 +472,7 @@ button:focus-visible {
 	outline: 2px solid var(--ink);
 	outline-offset: 2px;
 }
-input[type="number"]:focus-visible,
+input.number:focus-visible,
 input[type="datetime-local"]:focus-visible {
 	outline: 0;
 	background: var(--wash);
@@ -491,6 +491,26 @@ input[type="datetime-local"]:focus-visible {
 }
 .row.number {
 	grid-template-columns: 1fr 104px;
+}
+.row.number:has(.sign-keys) {
+	grid-template-columns: 1fr 150px;
+}
+/* The pair of keys for the sign of a latitude or longitude. */
+.sign-keys {
+	flex: none;
+	grid-template-columns: repeat(2, 24px);
+	margin: 0;
+	padding: 0;
+	min-inline-size: 0;
+}
+.sign-keys .key {
+	padding: 2px 0;
+	font-size: 12px;
+	line-height: 1.4;
+}
+.sign-keys .key:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -4px;
 }
 /* The date and time, with the button that brings it back to now beside it. */
 .row.datetime {
@@ -744,6 +764,45 @@ input[type="datetime-local"]:focus-visible {
 }
 .tool:active {
 	background: #e6e6e6;
+}
+/*
+ * An unseen switch over a button, taking the taps on touch screens so that
+ * iOS gives a tap of haptic feedback (see HapticButton). Elsewhere it lets
+ * the pointer through to the button.
+ */
+.haptic {
+	position: relative;
+	display: grid;
+}
+.haptic-tap {
+	-webkit-appearance: none;
+	appearance: none;
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	border: 0;
+	background: transparent;
+	pointer-events: none;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+@media (hover: none) {
+	.haptic-tap {
+		pointer-events: auto;
+	}
+}
+.haptic:has(> [inert], > :disabled) > .haptic-tap {
+	display: none;
+}
+/* The button under the switch shows itself pressed while it is tapped. */
+.haptic:active > .tool {
+	background: #e6e6e6;
+}
+.haptic:active > .key {
+	background: var(--face-sunk);
+	box-shadow: var(--pressed);
 }
 .icon {
 	width: 24px;

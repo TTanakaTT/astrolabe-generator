@@ -14,10 +14,8 @@ export interface AstrolabeState {
 	dt: string;
 	/** Keep the date and time at the present moment. */
 	followNow: boolean;
-	linkTime: boolean;
 	/** Local sidereal time in hours. */
 	lst: number;
-	showSun: boolean;
 	ruleSun: boolean;
 	// Plate
 	almStep: number;

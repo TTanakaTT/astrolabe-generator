@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { norm180 } from "../astro/math";
 import { DEFAULT_STATE } from "./defaults";
+import { siderealTime } from "./derive";
 import { stateFromHash, stateToHash } from "./hash";
 import type { AstrolabeState } from "./types";
 
@@ -12,8 +14,6 @@ const sample: AstrolabeState = {
 	preset: "parkes",
 	twilight: "all",
 	bars: false,
-	linkTime: false,
-	lst: 6.5,
 };
 
 describe("URL hash", () => {
@@ -49,9 +49,35 @@ describe("URL hash", () => {
 	});
 
 	it("leaves out values that follow from other settings", () => {
-		const hash = stateToHash({ ...sample, linkTime: true, ruleSun: true });
+		const hash = stateToHash({ ...sample, lst: 6.5, ruleSun: true });
 		expect(hash).not.toContain("lst=");
 		expect(hash).not.toContain("ruleAngle=");
+	});
+
+	it("moves the clock of older links that turned the rete apart from the date", () => {
+		const st = stateFromHash(
+			"#dt=2026-03-20T12%3A00&lon=139.54&linkTime=0&lst=6.5",
+		);
+		expect(st.lst).toBe(6.5);
+		expect(st.dt.slice(0, 10)).toBe("2026-03-20");
+		// One minute of time turns the rete by about a quarter of a degree.
+		expect(Math.abs((siderealTime(st) ?? 0) - 6.5) * 60).toBeLessThan(0.51);
+	});
+
+	it("opens an older link that left out a turn of 0h with the rete at 0h", () => {
+		const st = stateFromHash("#dt=2026-03-20T12%3A00&linkTime=0");
+		expect(st.lst).toBe(0);
+		expect(Math.abs(norm180((siderealTime(st) ?? 1) * 15))).toBeLessThan(0.26);
+	});
+
+	it("keeps the rete's turn in the link when there is no date to follow from", () => {
+		const hash = stateToHash({
+			...DEFAULT_STATE,
+			dt: "",
+			followNow: false,
+			lst: 5,
+		});
+		expect(hash).toContain("lst=5");
 	});
 
 	it("accepts renamed keys from older links and ignores unknown ones", () => {

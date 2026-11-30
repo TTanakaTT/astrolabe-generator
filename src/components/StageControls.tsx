@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { View } from "../state/types";
+import { HapticButton } from "./haptics";
 
 interface Props {
 	view: View;
@@ -74,29 +75,26 @@ export function StageControls({
 	return (
 		<>
 			<div className="stage-tools stage-tools-start">
-				<button
-					type="button"
+				<HapticButton
 					className="tool tool-expand"
 					aria-label={expandLabel}
 					title={expandLabel}
-					onClick={onExpand}
+					onPress={onExpand}
 				>
 					<ExpandIcon expanded={expanded} />
-				</button>
+				</HapticButton>
 			</div>
 			<div className="stage-tools stage-tools-end">
-				<button
-					type="button"
+				<HapticButton
 					className="tool tool-flip"
 					data-face={view}
 					aria-label={flipLabel}
 					title={flipLabel}
-					onClick={onFlip}
+					onPress={onFlip}
 				>
 					<FlipIcon />
-				</button>
-				<button
-					type="button"
+				</HapticButton>
+				<HapticButton
 					className="tool tool-separate"
 					data-shown={separateShown}
 					data-apart={separated}
@@ -104,10 +102,10 @@ export function StageControls({
 					aria-hidden={!separateShown}
 					aria-label={separateLabel}
 					title={separateLabel}
-					onClick={onSeparate}
+					onPress={onSeparate}
 				>
 					<SeparateIcon />
-				</button>
+				</HapticButton>
 			</div>
 		</>
 	);

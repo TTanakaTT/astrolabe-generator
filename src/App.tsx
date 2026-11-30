@@ -1,11 +1,12 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { AstrolabeCanvas } from "./components/AstrolabeCanvas";
+import { AstrolabeCanvas, type DragTarget } from "./components/AstrolabeCanvas";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import type { ActionHandlers } from "./components/panel/ActionButtons";
 import { ControlPanel } from "./components/panel/ControlPanel";
 import { Readout } from "./components/Readout";
 import { StageControls } from "./components/StageControls";
+import { alidadeRotation } from "./drawing/back";
 import { savePng, saveSvg } from "./export/exporters";
 import { useChartLang } from "./hooks/useChartLang";
 import { useDocumentMeta } from "./hooks/useDocumentMeta";
@@ -26,16 +27,22 @@ export function App() {
 	const [chartLang, pickChartLang] = useChartLang(state.chartLang, (value) =>
 		dispatch({ type: "set", key: "chartLang", value }),
 	);
-	const scene = useScene(state, chartLang, sun);
-	const rotation = { rete: reteAngle(state), rule: state.ruleAngle };
+	const scene = useScene(state, chartLang);
+	const back = state.view === "back";
+	const rotation = {
+		rete: reteAngle(state),
+		arm: back ? alidadeRotation(state.alidadeAngle) : state.ruleAngle,
+	};
 	const svgLabel = t("app.svgLabel");
 	usePrintSheet(state, scene, rotation);
 
-	const separated = state.view === "front" && state.separated;
-	let dragTarget: "rete" | "rule" | null = null;
-	if (state.view === "front") {
-		if (state.drag === "rete") dragTarget = "rete";
-		if (state.drag === "rule" && state.rule) dragTarget = "rule";
+	const separated = !back && state.separated;
+	// On the back there is only the alidade to turn.
+	let dragTarget: DragTarget | null = null;
+	if (state.drag !== "none") {
+		if (back) dragTarget = "arm";
+		else if (state.drag === "rete") dragTarget = "rete";
+		else if (state.rule) dragTarget = "arm";
 	}
 
 	const actions: ActionHandlers = {
@@ -95,7 +102,12 @@ export function App() {
 					dragTarget={dragTarget}
 					onRotate={(target, delta) =>
 						dispatch({
-							type: target === "rete" ? "rotateRete" : "rotateRule",
+							type:
+								target === "rete"
+									? "rotateRete"
+									: back
+										? "rotateAlidade"
+										: "rotateRule",
 							delta,
 						})
 					}

@@ -96,22 +96,25 @@
 		},
 		"lat": {
 			"label": "Latitude",
-			"prefix": "N"
+			"signs": {
+				"pos": "N",
+				"neg": "S",
+				"label": "North or south latitude"
+			}
 		},
 		"lon": {
-			"label": "Longitude"
+			"label": "Longitude",
+			"signs": {
+				"pos": "E",
+				"neg": "W",
+				"label": "East or west longitude"
+			}
 		},
 		"dt": {
 			"label": "Observation date & time"
 		},
-		"linkTime": {
-			"label": "Follow observation date & time"
-		},
 		"lst": {
 			"label": "Turn (sidereal time)"
-		},
-		"showSun": {
-			"label": "Show the Sun on the ecliptic"
 		},
 		"ruleSun": {
 			"label": "Point at the Sun"

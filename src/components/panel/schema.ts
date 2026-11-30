@@ -12,7 +12,7 @@ import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
  * "Output" covers how the drawing is shown and saving it.
  *
  * Labels come from the locale files: `controls.<key>.label`,
- * `controls.<key>.hint`, `controls.<key>.note`, `controls.<key>.prefix`,
+ * `controls.<key>.hint`, `controls.<key>.note`, `controls.<key>.signs`,
  * `controls.<key>.options.<value>` and `controls.<key>.captions.<value>`; tab
  * names from `tabs.<tab>`; section texts from `sections.<id>.title` and
  * `sections.<id>.sub`. A section is named after its part, so a part shown on
@@ -50,8 +50,12 @@ export interface NumberField extends FieldBase {
 	max: number;
 	step: number;
 	unit?: UnitKey;
-	/** Text before the field (`controls.<key>.prefix`), e.g. "N" for latitude. */
-	prefix?: boolean;
+	/**
+	 * Enter the size of a signed value, with a pair of keys for the sign
+	 * (`controls.<key>.signs.pos`, `.neg` and `.label`), e.g. N and S for
+	 * latitude: phone number pads have no minus key.
+	 */
+	signs?: boolean;
 }
 
 /**
@@ -144,7 +148,7 @@ export const PANEL: readonly PanelTab[] = [
 						max: 89.5,
 						step: 0.01,
 						unit: "deg",
-						prefix: true,
+						signs: true,
 					},
 				],
 			},
@@ -152,7 +156,6 @@ export const PANEL: readonly PanelTab[] = [
 				id: "rete",
 				sub: true,
 				items: [
-					{ type: "check", key: "linkTime" },
 					{ type: "datetime", key: "dt" },
 					{
 						type: "number",
@@ -161,7 +164,7 @@ export const PANEL: readonly PanelTab[] = [
 						max: 180,
 						step: 0.01,
 						unit: "deg",
-						disabled: (s) => !s.linkTime,
+						signs: true,
 					},
 					{
 						type: "slider",
@@ -172,9 +175,7 @@ export const PANEL: readonly PanelTab[] = [
 						unit: "hours",
 						major: 6,
 						minor: 1,
-						disabled: (s) => s.linkTime,
 					},
-					{ type: "check", key: "showSun" },
 				],
 			},
 			{
