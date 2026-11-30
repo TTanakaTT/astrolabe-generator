@@ -9,19 +9,21 @@
 	 * surface lays its own light and shade over it.
 	 */
 	--texture: none;
-	--texture-size: 800px;
+	--texture-size: 1200px;
 	--metal-color: #c99a3c;
 	--lit: rgba(255, 246, 214, 0.55);
 	--shaded: rgba(56, 34, 4, 0.3);
 	/* Grey printed on brass, warmed so that it reads. */
 	--etched: #3d2a0e;
+	/* The edges of keys, switches and faders: dark brass, not black. */
+	--rim: rgba(52, 32, 6, 0.62);
 	/* The light edge of anything struck into the plate. */
 	--struck: rgba(255, 246, 214, 0.75);
 	--mono:
 		"SF Mono", ui-monospace, Menlo, Consolas, "Roboto Mono", "Noto Sans Mono",
 		monospace;
 	--raised:
-		inset 0 1px 0 rgba(255, 248, 222, 0.7), 0 1px 1px rgba(0, 0, 0, 0.22);
+		inset 0 1px 0 rgba(255, 248, 222, 0.7), 0 1px 2px rgba(40, 24, 4, 0.35);
 	--pressed:
 		inset 0 1px 3px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(0, 0, 0, 0.25),
 		0 1px 0 rgba(255, 248, 222, 0.5);
@@ -66,7 +68,7 @@ input {
 /* Push buttons stand on their own and sink in while pressed. */
 .push {
 	position: relative;
-	border: 1px solid var(--ink);
+	border: 1px solid var(--rim);
 	border-radius: 4px;
 	background: var(--face);
 	box-shadow: var(--raised);
@@ -91,11 +93,11 @@ input {
 .bank {
 	display: grid;
 	gap: 1px;
-	border: 1px solid var(--ink);
+	border: 1px solid var(--rim);
 	border-radius: 5px;
 	overflow: hidden;
-	background: var(--ink);
-	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.22);
+	background: var(--rim);
+	box-shadow: 0 1px 2px rgba(40, 24, 4, 0.35);
 }
 .key {
 	position: relative;
@@ -433,7 +435,7 @@ input[type="range"]::-webkit-slider-thumb {
 	width: 14px;
 	height: 26px;
 	margin-top: -11px;
-	border: 1px solid var(--ink);
+	border: 1px solid var(--rim);
 	border-radius: 2px;
 	background:
 		linear-gradient(
@@ -450,7 +452,7 @@ input[type="range"]::-moz-range-thumb {
 	box-sizing: border-box;
 	width: 14px;
 	height: 26px;
-	border: 1px solid var(--ink);
+	border: 1px solid var(--rim);
 	border-radius: 2px;
 	background:
 		linear-gradient(
@@ -518,7 +520,7 @@ input.counter {
 	height: 28px;
 	min-width: 0;
 	padding: 0 5px;
-	border: 1px solid rgba(30, 18, 2, 0.8);
+	border: 1px solid var(--rim);
 	border-radius: 2px;
 	font: 500 15px / 1 var(--mono);
 	font-variant-numeric: tabular-nums;
@@ -753,7 +755,7 @@ input.counter.with-picker {
 	width: 42px;
 	height: 20px;
 	margin: 0;
-	border: 1px solid var(--ink);
+	border: 1px solid var(--rim);
 	border-radius: 3px;
 	/*
 	 * The slot is open to the plate beneath. A dark strip as wide as the slot
@@ -783,7 +785,7 @@ input.counter.with-picker {
 	box-sizing: border-box;
 	width: 18px;
 	height: 16px;
-	border: 1px solid var(--ink);
+	border: 1px solid var(--rim);
 	border-radius: 2px;
 	background:
 		/* Three grooves, each with its lower edge catching the light. */
@@ -911,18 +913,21 @@ input.counter.with-picker {
 	--face-sunk:
 		linear-gradient(rgba(56, 34, 4, 0.38), rgba(56, 34, 4, 0.16)), var(--metal);
 }
-/* Steps that do not divide each other, so no two neighbours match. */
+/*
+ * Steps that do not divide each other, so no two neighbours match; small, so
+ * that they are cut from nearby metal and keep its colour.
+ */
 :is(.bank, .buttons, .sec) > :nth-child(3n + 2) {
-	--shift-x: -173px;
+	--shift-x: -37px;
 }
 :is(.bank, .buttons, .sec) > :nth-child(3n) {
-	--shift-x: -347px;
+	--shift-x: -83px;
 }
 :is(.bank, .buttons, .sec) > :nth-child(4n + 2) {
-	--shift-y: -229px;
+	--shift-y: -29px;
 }
 :is(.bank, .buttons, .sec) > :nth-child(4n + 3) {
-	--shift-y: -461px;
+	--shift-y: -61px;
 }
 :is(.bank, .buttons, .sec) > :nth-child(4n) {
 	--shift-y: -97px;

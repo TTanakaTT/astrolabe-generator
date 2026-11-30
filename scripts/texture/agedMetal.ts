@@ -32,7 +32,7 @@ export interface AgedMetalOptions {
 const DEFAULTS: Required<AgedMetalOptions> = {
 	title: "Aged metal",
 	seed: 1,
-	size: 800,
+	size: 1200,
 	base: "#d4a645",
 	highlight: "#fff4cc",
 	shade: "#5a3608",
@@ -166,23 +166,23 @@ export function agedMetalSvg(options: AgedMetalOptions = {}): string {
 		// Tarnish gathered in broad, uneven patches.
 		filter(
 			"tarnish",
-			noise(0.003, 0.0035, 5) +
+			noise(0.002, 0.0025, 5) +
 				paint(o.tarnish, 1.6 + w * 0.8, -0.86 + w * 0.12),
 		),
 		// A cloudy sheen over the whole plate.
-		filter("cloud", noise(0.009, 0.009, 3) + paint(o.highlight, 1.4, -0.6)),
+		filter("cloud", noise(0.004, 0.004, 3) + paint(o.highlight, 1.6, -0.7)),
 		// Pits and specks of corrosion.
-		filter("pits", noise(0.8, 0.8, 1) + paint(o.tarnish, 16, -11.8)),
+		filter("pits", noise(0.35, 0.35, 2) + paint(o.tarnish, 16, -11.6)),
 	];
 
 	const layers = [
 		`<rect width="${s}" height="${s}" fill="${o.base}"/>`,
-		`<rect width="${s}" height="${s}" filter="url(#cloud)" opacity="0.2"/>`,
-		`<rect width="${s}" height="${s}" filter="url(#dents-dark)" opacity="0.16"/>`,
-		`<rect width="${s}" height="${s}" filter="url(#dents-light)" opacity="0.22"/>`,
+		`<rect width="${s}" height="${s}" filter="url(#cloud)" opacity="0.45"/>`,
+		`<rect width="${s}" height="${s}" filter="url(#dents-dark)" opacity="0.07"/>`,
+		`<rect width="${s}" height="${s}" filter="url(#dents-light)" opacity="0.1"/>`,
 		`<rect width="${s}" height="${s}" filter="url(#grain)" opacity="0.18"/>`,
-		`<rect width="${s}" height="${s}" filter="url(#tarnish)" opacity="${f(0.08 + w * 0.3)}"/>`,
-		`<rect width="${s}" height="${s}" filter="url(#pits)" opacity="${f(0.1 + w * 0.2)}"/>`,
+		`<rect width="${s}" height="${s}" filter="url(#tarnish)" opacity="${f(0.25 + w * 0.6)}"/>`,
+		`<rect width="${s}" height="${s}" filter="url(#pits)" opacity="${f(0.2 + w * 0.4)}"/>`,
 	];
 
 	const lines = scratches(o.scratches, s, next).flatMap((sc) =>
