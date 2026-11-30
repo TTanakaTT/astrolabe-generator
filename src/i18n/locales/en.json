@@ -112,7 +112,9 @@
 		},
 		"dt": {
 			"label": "Observation date",
-			"time": "Time"
+			"time": "Time",
+			"pickDate": "Pick a date from the calendar",
+			"pickTime": "Pick a time from the clock"
 		},
 		"lst": {
 			"label": "Turn (sidereal time)"

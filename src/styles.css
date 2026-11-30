@@ -534,12 +534,62 @@ input.counter:focus {
 		inset 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 /*
+ * A calendar or a clock at the end of a date or time field. The browser's
+ * own field lies unseen over it and opens its picker when clicked; on touch
+ * screens it covers the whole field, so a tap brings up the phone's picker.
+ */
+.picker-field {
+	position: relative;
+	display: inline-flex;
+}
+input.counter.with-picker {
+	width: calc(var(--cells) * 1ch + 34px);
+	padding-right: 27px;
+}
+.picker-icon {
+	position: absolute;
+	top: 50%;
+	right: 7px;
+	width: 15px;
+	height: 15px;
+	margin-top: -7.5px;
+	fill: none;
+	stroke: var(--etched);
+	stroke-width: 1.4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	pointer-events: none;
+}
+.picker-input {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	width: 28px;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	opacity: 0;
+	font-size: 16px;
+	cursor: pointer;
+}
+.picker-input:disabled {
+	opacity: 0;
+}
+.picker-field:has(:disabled) .picker-icon {
+	opacity: 0.35;
+}
+/*
  * Phones zoom in on a field whose text is smaller than 16px when it takes
  * focus, and stay zoomed in after it loses focus.
  */
 @media (pointer: coarse) {
 	input.counter {
 		font-size: 16px;
+	}
+	.picker-input {
+		width: 100%;
 	}
 }
 
@@ -761,7 +811,7 @@ input.counter:focus {
 	text-overflow: ellipsis;
 }
 /* The date ends where the time's button does. */
-.row.datetime > input:last-child {
+.row.datetime > :last-child {
 	grid-column: 2 / -1;
 	justify-self: end;
 }

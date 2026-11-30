@@ -208,6 +208,7 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 							value={datePart(value as string)}
 							form={DATE_FORM}
 							disabled={disabled}
+							picker={{ type: "date", label: t(`controls.${key}.pickDate`) }}
 							onCommit={(v) => commit(withDate(value as string, v))}
 						/>
 					</div>
@@ -218,6 +219,7 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 							value={timePart(value as string)}
 							form={TIME_FORM}
 							disabled={disabled}
+							picker={{ type: "time", label: t(`controls.${key}.pickTime`) }}
 							onCommit={(v) => commit(withTime(value as string, v))}
 						/>
 						<button

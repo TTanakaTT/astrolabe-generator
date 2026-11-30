@@ -22,7 +22,28 @@ interface Props {
 	value: string;
 	form: FixedForm;
 	disabled?: boolean;
+	/** Offers the browser's own calendar or clock for picking the value. */
+	picker?: { type: "date" | "time"; label: string };
 	onCommit: (value: string) => void;
+}
+
+/** A calendar page, or a clock face, engraved at the end of the field. */
+function PickerIcon({ type }: { type: "date" | "time" }) {
+	return (
+		<svg className="picker-icon" viewBox="0 0 16 16" aria-hidden="true">
+			{type === "date" ? (
+				<>
+					<rect x="2" y="3.5" width="12" height="10.5" rx="1" />
+					<path d="M2 6.8h12M5 2v3M11 2v3" />
+				</>
+			) : (
+				<>
+					<circle cx="8" cy="8" r="6" />
+					<path d="M8 4.6V8l2.4 1.6" />
+				</>
+			)}
+		</svg>
+	);
 }
 
 /**
@@ -32,8 +53,20 @@ interface Props {
  * with zeros when the field is left or Enter is pressed (1:00 becomes 01:00).
  * Something incomplete or out of range is dropped for the value it replaced.
  * The arrow keys step the part the caret is in.
+ *
+ * With a picker, the browser's own date or time field lies unseen over a
+ * calendar or clock at the end of the field, and opens its picker when
+ * clicked. On touch screens it covers the whole field, so that a tap brings
+ * up the phone's own picker, as a date or time field would.
  */
-export function FixedInput({ id, value, form, disabled, onCommit }: Props) {
+export function FixedInput({
+	id,
+	value,
+	form,
+	disabled,
+	picker,
+	onCommit,
+}: Props) {
 	const ref = useRef<HTMLInputElement>(null);
 	const [draft, setDraft] = useState<string | null>(null);
 	// Where the caret goes once a tidied text is shown.
@@ -89,11 +122,11 @@ export function FixedInput({ id, value, form, disabled, onCommit }: Props) {
 		onCommit(next);
 	};
 
-	return (
+	const field = (
 		<input
 			ref={ref}
 			type="text"
-			className="counter fixed"
+			className={picker ? "counter fixed with-picker" : "counter fixed"}
 			style={{ "--cells": formLength(form) } as CSSProperties}
 			inputMode="numeric"
 			autoComplete="off"
@@ -105,5 +138,38 @@ export function FixedInput({ id, value, form, disabled, onCommit }: Props) {
 			onKeyDown={onKeyDown}
 			onBlur={() => setDraft(null)}
 		/>
+	);
+	if (!picker) return field;
+	return (
+		<span className="picker-field">
+			{field}
+			<PickerIcon type={picker.type} />
+			<input
+				type={picker.type}
+				className="picker-input"
+				aria-label={picker.label}
+				tabIndex={-1}
+				value={value}
+				min={picker.type === "date" ? "1000-01-01" : undefined}
+				max={picker.type === "date" ? "9999-12-31" : undefined}
+				step={picker.type === "time" ? 60 : undefined}
+				disabled={disabled}
+				onClick={(e) => {
+					try {
+						e.currentTarget.showPicker();
+					} catch {
+						// Older browsers open it themselves, or not at all.
+					}
+				}}
+				onChange={(e) => {
+					// A time can come with seconds; the form keeps the minute.
+					const whole = complete(
+						e.target.value.slice(0, formLength(form)),
+						form,
+					);
+					if (whole) onCommit(whole);
+				}}
+			/>
+		</span>
 	);
 }
