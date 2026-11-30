@@ -12,6 +12,7 @@ import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
 import { ActionButtons, type ActionHandlers } from "./ActionButtons";
 import { Control } from "./Control";
 import { LanguageChoice } from "./LanguageChoice";
+import { rackTopHidden } from "./rack";
 import {
 	PANEL,
 	type PanelItem,
@@ -78,9 +79,11 @@ const plateShift = (id: TabId) => {
 function showRackTop(rack: HTMLElement | null): number {
 	if (!rack) return 0;
 	const margin = Number.parseFloat(getComputedStyle(rack).scrollMarginTop);
-	if (rack.getBoundingClientRect().top >= (margin || 0)) return 0;
+	if (!rackTopHidden(rack.getBoundingClientRect().top, margin)) return 0;
 	const y = window.scrollY;
-	rack.scrollIntoView({ block: "start", behavior: "instant" });
+	// "auto" rather than "instant", which older browsers refuse; the page
+	// does not scroll smoothly, so it is just as quick.
+	rack.scrollIntoView({ block: "start", behavior: "auto" });
 	return y - window.scrollY;
 }
 

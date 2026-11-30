@@ -11,25 +11,55 @@ export function LockIcon({ shut }: { shut: boolean }) {
 	);
 }
 
+/** An animation of a switch's knob: its keyframes and timing. */
+export interface Tug {
+	keyframes: Keyframe[];
+	options: KeyframeAnimationOptions;
+}
+
 /**
- * Tugs at the switch holding a value someone tried to move: its knob gives
- * twice toward off and springs back each time, as a held switch would. A tug
- * still under way is left to finish, so a drag does not stack them up.
+ * How a held switch answers an attempt to move its value. Its knob gives
+ * twice toward off and springs back each time, moved by transform, which the
+ * compositor draws smoothly even on phones. Where motion is to be reduced the
+ * knob stays put and dims twice instead, so the answer is still seen.
  */
-export function tugAtSwitch(id: string) {
-	const input = document.getElementById(id);
-	if (!input || prefersReducedMotion()) return;
-	if (input.getAnimations({ subtree: true }).length > 0) return;
-	input.animate(
-		// Moved by transform, which the compositor draws smoothly even on
-		// phones; the strip in the slot stays where it is meanwhile.
-		[
+export function tugFor(reduced: boolean): Tug {
+	if (reduced)
+		return {
+			keyframes: [
+				{ filter: "none" },
+				{ filter: "brightness(0.6)", offset: 0.25 },
+				{ filter: "none", offset: 0.5 },
+				{ filter: "brightness(0.6)", offset: 0.75 },
+				{ filter: "none" },
+			],
+			options: { duration: 760, pseudoElement: "::before" },
+		};
+	return {
+		keyframes: [
 			{ transform: "none" },
 			{ transform: "translateX(-7px)", offset: 0.18 },
 			{ transform: "none", offset: 0.42 },
 			{ transform: "translateX(-5px)", offset: 0.6 },
 			{ transform: "none" },
 		],
-		{ duration: 760, easing: "ease-in-out", pseudoElement: "::before" },
-	);
+		options: {
+			duration: 760,
+			easing: "ease-in-out",
+			pseudoElement: "::before",
+		},
+	};
+}
+
+/**
+ * Tugs at the switch holding a value someone tried to move (see tugFor). A
+ * tug still under way is left to finish, so a drag does not stack them up.
+ */
+export function tugAtSwitch(id: string) {
+	const input = document.getElementById(id);
+	if (!input) return;
+	if (input.getAnimations({ subtree: true }).some((a) => a.id === "tug"))
+		return;
+	const { keyframes, options } = tugFor(prefersReducedMotion());
+	input.animate(keyframes, { ...options, id: "tug" });
 }

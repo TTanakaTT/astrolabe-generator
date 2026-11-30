@@ -26,6 +26,20 @@ interface Props {
 	onCommit: (value: string) => void;
 }
 
+/** The id of the browser's own field behind a fixed field's picker. */
+export const pickerId = (id: string) => `${id}-picker`;
+
+/** Opens a date or time field's picker, if the browser can; says whether it did. */
+function showPickerOf(input: HTMLInputElement | null): boolean {
+	if (!input || typeof input.showPicker !== "function") return false;
+	try {
+		input.showPicker();
+		return true;
+	} catch {
+		return false;
+	}
+}
+
 /** A calendar page, or a clock face, engraved at the end of the field. */
 function PickerIcon({ type }: { type: "date" | "time" }) {
 	return (
@@ -126,6 +140,13 @@ export function FixedInput({ id, value, form, picker, onCommit }: Props) {
 			id={id}
 			value={draft ?? value}
 			onFocus={(e) => setDraft(e.target.value)}
+			onClick={(e) => {
+				// On touch screens the browser's own field covers this one, so a
+				// click that reaches it came from its label: open the phone's
+				// picker, as a tap on the field does.
+				if (!picker || !matchMedia("(pointer: coarse)").matches) return;
+				if (showPickerOf(pickerRef.current)) e.currentTarget.blur();
+			}}
 			onChange={onChange}
 			onKeyDown={onKeyDown}
 			onBlur={() => setDraft(null)}
@@ -133,12 +154,7 @@ export function FixedInput({ id, value, form, picker, onCommit }: Props) {
 	);
 	if (!picker) return field;
 	const openPicker = () => {
-		try {
-			pickerRef.current?.showPicker();
-		} catch {
-			// Older browsers have no way to open it from a button.
-			pickerRef.current?.focus();
-		}
+		if (!showPickerOf(pickerRef.current)) pickerRef.current?.focus();
 	};
 	return (
 		<span className="picker-field">
@@ -154,9 +170,12 @@ export function FixedInput({ id, value, form, picker, onCommit }: Props) {
 			</button>
 			<input
 				ref={pickerRef}
+				id={pickerId(id)}
 				type={picker.type}
 				className="picker-input"
-				aria-label={picker.label}
+				// The text field and the button stand for it; read out, it would
+				// be a second control of the same name.
+				aria-hidden="true"
 				tabIndex={-1}
 				value={value}
 				min={picker.type === "date" ? "1000-01-01" : undefined}

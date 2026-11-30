@@ -45,22 +45,57 @@ async function rasterize(url: string): Promise<string> {
 	return blob ? URL.createObjectURL(blob) : url;
 }
 
+/** What putting a texture on the surfaces needs from the page. */
+export interface TextureHost {
+	/** Sets the CSS value of the texture. */
+	set: (css: string) => void;
+	/** Draws an SVG into a bitmap and gives the bitmap's address. */
+	rasterize: (url: string) => Promise<string>;
+	/** Lets go of a bitmap made by `rasterize`. */
+	revoke: (url: string) => void;
+}
+
+/**
+ * Makes the function that puts an image on every metal surface. An SVG is
+ * first drawn into a bitmap; until then the surfaces keep what they had. Only
+ * the latest image asked for is shown, however long an earlier one takes to
+ * draw, and each bitmap is let go once it is no longer shown.
+ */
+export function textureApplier(host: TextureHost) {
+	let latest = 0;
+	let shownBitmap: string | null = null;
+	return async (url: string): Promise<void> => {
+		const call = ++latest;
+		let shown = url;
+		if (isSvg(url)) {
+			try {
+				shown = await host.rasterize(url);
+			} catch {
+				// Shown as it is, slower but whole.
+			}
+		}
+		const bitmap = shown === url ? null : shown;
+		if (call !== latest) {
+			if (bitmap) host.revoke(bitmap);
+			return;
+		}
+		if (shownBitmap) host.revoke(shownBitmap);
+		shownBitmap = bitmap;
+		host.set(cssUrl(shown));
+	};
+}
+
+let pageApplier: ((url: string) => Promise<void>) | null = null;
+
 /**
  * Puts the image at `url` (a file's address, a data URL, or an object URL for
- * a file the user picked) on every metal surface. An SVG is first drawn into
- * a bitmap; until then the surfaces show the plain metal colour.
+ * a file the user picked) on every metal surface of the page.
  */
-export async function applyTexture(
-	url: string,
-	root: HTMLElement = document.documentElement,
-): Promise<void> {
-	let shown = url;
-	if (isSvg(url)) {
-		try {
-			shown = await rasterize(url);
-		} catch {
-			// Shown as it is, slower but whole.
-		}
-	}
-	root.style.setProperty("--texture", cssUrl(shown));
+export function applyTexture(url: string): Promise<void> {
+	pageApplier ??= textureApplier({
+		set: (css) => document.documentElement.style.setProperty("--texture", css),
+		rasterize,
+		revoke: (bitmap) => URL.revokeObjectURL(bitmap),
+	});
+	return pageApplier(url);
 }

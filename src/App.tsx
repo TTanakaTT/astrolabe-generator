@@ -113,7 +113,8 @@ export function App() {
 				{/* On a computer the app's name sits at the foot, right of the readout. */}
 				<div className="stage-foot">
 					<Readout lst={state.lst} eps={effectiveObliquity(state)} sun={sun} />
-					<p className="app-name">{t("app.title")}</p>
+					{/* The page's heading on a computer; the bar's on a phone. */}
+					<h1 className="app-name">{t("app.title")}</h1>
 				</div>
 			</section>
 			<aside className="panel">

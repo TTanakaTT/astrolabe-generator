@@ -118,6 +118,16 @@ describe("reducer", () => {
 		expect(st.limitDec).toBe(-23.5);
 	});
 
+	it("keeps the user's own value when a switch lets it go", () => {
+		const own = { ...base, eps: 22, limitDec: -40 };
+		expect(
+			reducer(own, { type: "set", key: "autoEps", value: false }).eps,
+		).toBe(22);
+		expect(
+			reducer(own, { type: "set", key: "limitAuto", value: false }).limitDec,
+		).toBe(-40);
+	});
+
 	it("keeps the values entered when a switch is turned back on", () => {
 		const off = { ...base, autoEps: false, eps: 22, limitAuto: false };
 		expect(reducer(off, { type: "set", key: "autoEps", value: true }).eps).toBe(

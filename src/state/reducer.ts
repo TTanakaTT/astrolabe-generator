@@ -1,6 +1,6 @@
 import { clamp, norm360 } from "../astro/math";
 import { turnAlidade } from "../drawing/back";
-import { freshState, nowLocal } from "./defaults";
+import { DEFAULT_STATE, freshState, nowLocal } from "./defaults";
 import {
 	effectiveObliquity,
 	hemisphereSign,
@@ -36,11 +36,12 @@ function setField(
 	if (key === "lat" || key === "lon") next.preset = "";
 	if (key === "dt") next.followNow = false;
 	if (key === "ruleAngle") next.ruleSun = false;
-	// A value let go by its switch carries on from where it was held (the
-	// rule's angle is kept up to date while it follows the Sun).
-	if (key === "autoEps" && !value)
+	// A value let go by its switch carries on from where it was held, unless
+	// one of the user's own is kept for it (the rule's angle is kept up to
+	// date while it follows the Sun).
+	if (key === "autoEps" && !value && st.eps === DEFAULT_STATE.eps)
 		next.eps = clamp(Math.round(effectiveObliquity(st) * 100) / 100, 21, 25);
-	if (key === "limitAuto" && !value)
+	if (key === "limitAuto" && !value && st.limitDec === DEFAULT_STATE.limitDec)
 		next.limitDec = clamp(Math.round(-effectiveObliquity(st) * 2) / 2, -70, -5);
 	return next;
 }

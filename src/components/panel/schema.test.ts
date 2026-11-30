@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { SUPPORTED_LANGUAGES } from "../../i18n";
 import en from "../../i18n/locales/en.json";
 import ja from "../../i18n/locales/ja.json";
 import { DEFAULT_STATE } from "../../state/defaults";
+import {
+	computeSun,
+	effectiveObliquity,
+	withDerived,
+} from "../../state/derive";
 import type { StateKey } from "../../state/types";
 import { type Field, PANEL } from "./schema";
 
@@ -48,6 +54,40 @@ describe("control panel schema", () => {
 		}
 	});
 
+	describe("locks", () => {
+		const st = withDerived({
+			...DEFAULT_STATE,
+			dt: "2026-03-20T12:00",
+			followNow: false,
+		});
+		const sun = computeSun(st);
+		const lockOf = (key: StateKey) => {
+			const lock = fields.find((f) => f.key === key)?.lock;
+			if (!lock) throw new Error(`${key} has no lock`);
+			return lock;
+		};
+
+		it("holds each value at the one the drawing uses", () => {
+			expect(lockOf("eps").value(st, sun)).toBe(effectiveObliquity(st));
+			expect(lockOf("limitDec").value(st, sun)).toBe(-effectiveObliquity(st));
+			expect(lockOf("ruleAngle").value(st, sun)).toBe(st.ruleAngle);
+		});
+
+		it("holds a value only while its switch is on", () => {
+			for (const key of ["eps", "limitDec", "ruleAngle"] as StateKey[]) {
+				const lock = lockOf(key);
+				expect(lock.on({ ...st, [lock.by]: true }, sun), key).toBe(true);
+				expect(lock.on({ ...st, [lock.by]: false }, sun), key).toBe(false);
+			}
+		});
+
+		it("lets the rule go when there is no Sun to point at", () => {
+			expect(lockOf("ruleAngle").on({ ...st, ruleSun: true }, null)).toBe(
+				false,
+			);
+		});
+	});
+
 	describe.each(Object.keys(LOCALES))("%s locale", (lng) => {
 		const t = (path: string) => lookup(LOCALES[lng], path);
 
@@ -60,6 +100,12 @@ describe("control panel schema", () => {
 						expect(t(`sections.${s.id}.sub`), s.id).toBeTypeOf("string");
 				}
 			}
+		});
+
+		it("has text for the choice of interface language", () => {
+			expect(t("app.language")).toBeTypeOf("string");
+			for (const l of SUPPORTED_LANGUAGES)
+				expect(t(`languages.${l}`), l).toBeTypeOf("string");
 		});
 
 		it("has text for the buttons on the drawing", () => {
