@@ -125,7 +125,12 @@ export type Field =
 	| ChoiceField
 	| CheckField
 	| DateTimeField;
-export type PanelItem = Field | ActionsItem | NoteItem;
+/** The language of the interface (see LanguageChoice). */
+export interface LanguageItem {
+	type: "uiLang";
+}
+
+export type PanelItem = Field | ActionsItem | NoteItem | LanguageItem;
 
 export interface PanelSection {
 	id: string;
@@ -387,6 +392,7 @@ export const PANEL: readonly PanelTab[] = [
 			{
 				id: "display",
 				items: [
+					{ type: "uiLang" },
 					{
 						type: "choice",
 						key: "chartLang",

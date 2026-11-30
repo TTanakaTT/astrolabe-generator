@@ -5,7 +5,7 @@
 		"colophon": "恒星位置はJ2000.0の値に歳差を加えたもので、固有運動は含みません。太陽位置と恒星時は簡易式で、誤差は1分程度です。",
 		"svgLabel": "アストロラーベ",
 		"drawing": "作図",
-		"language": "言語"
+		"language": "UI文字"
 	},
 	"languages": {
 		"en": "English",

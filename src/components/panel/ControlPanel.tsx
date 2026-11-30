@@ -11,6 +11,7 @@ import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
 import { ActionButtons, type ActionHandlers } from "./ActionButtons";
 import { Control } from "./Control";
+import { LanguageChoice } from "./LanguageChoice";
 import {
 	PANEL,
 	type PanelItem,
@@ -156,6 +157,8 @@ export function ControlPanel({ state, sun, onChange, actions, footer }: Props) {
 		switch (item.type) {
 			case "actions":
 				return <ActionButtons key={index} item={item} handlers={actions} />;
+			case "uiLang":
+				return <LanguageChoice key={index} />;
 			case "note":
 				return (
 					<p key={index} className="note">
