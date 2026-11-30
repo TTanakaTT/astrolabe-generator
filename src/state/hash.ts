@@ -1,4 +1,5 @@
 import { DEFAULT_STATE, freshState } from "./defaults";
+import { turnBetween, turnRete, withDerived } from "./derive";
 import type { AstrolabeState, StateKey } from "./types";
 
 /**
@@ -11,7 +12,8 @@ export function stateToHash(st: AstrolabeState): string {
 	for (const k of Object.keys(DEFAULT_STATE) as StateKey[]) {
 		const v = st[k];
 		if (k === "dt" ? st.followNow : v === DEFAULT_STATE[k]) continue;
-		if (k === "lst" && st.linkTime) continue;
+		// The rete's turn follows from the date and the longitude.
+		if (k === "lst") continue;
 		if (k === "ruleAngle" && st.ruleSun) continue;
 		const raw =
 			typeof v === "boolean"
@@ -60,7 +62,14 @@ export function stateFromHash(hash: string): AstrolabeState {
 	// Older links always carried the date and had no notion of following the
 	// present moment; they open at the date they were made for.
 	if (/(^|&)dt=/.test(h) && !/(^|&)followNow=/.test(h)) out.followNow = false;
-	return out as unknown as AstrolabeState;
+	const st = out as unknown as AstrolabeState;
+	// Older links could turn the rete apart from the date; the clock is moved
+	// to where the rete stood.
+	if (/(^|&)linkTime=(0|false)(&|$)/.test(h) && /(^|&)lst=/.test(h)) {
+		const at = withDerived(st);
+		return turnRete(at, turnBetween(at.lst, st.lst));
+	}
+	return st;
 }
 
 export function writeHash(st: AstrolabeState): void {

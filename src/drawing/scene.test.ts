@@ -1,14 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { getChartText } from "../i18n/chart";
 import { DEFAULT_STATE } from "../state/defaults";
-import { computeSun } from "../state/derive";
 import type { AstrolabeState, View } from "../state/types";
 import { buildScene, exportSizeMm, partScene, viewParts } from "./scene";
 
 const VIEWS: View[] = ["front", "back"];
 const st: AstrolabeState = { ...DEFAULT_STATE, dt: "2026-06-21T12:00" };
-const scene = (s: AstrolabeState) =>
-	buildScene(s, getChartText("en"), computeSun(s));
+const scene = (s: AstrolabeState) => buildScene(s, getChartText("en"));
 
 describe("buildScene", () => {
 	// Northern, southern, equatorial and near-polar plates.

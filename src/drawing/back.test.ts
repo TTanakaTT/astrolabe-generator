@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getChartText } from "../i18n/chart";
 import { DEFAULT_STATE } from "../state/defaults";
-import { computeSun } from "../state/derive";
 import type { AstrolabeState } from "../state/types";
 import { backQuadrants, backRings, turnAlidade } from "./back";
 import { RIM, ROUT } from "./constants";
@@ -12,8 +11,7 @@ const st: AstrolabeState = {
 	view: "back",
 	dt: "2026-06-21T12:00",
 };
-const back = (s: AstrolabeState) =>
-	buildScene(s, getChartText("en"), computeSun(s)).base;
+const back = (s: AstrolabeState) => buildScene(s, getChartText("en")).base;
 
 describe("rings on the back", () => {
 	it("lets the middle grow into the room of the rings left off", () => {

@@ -164,6 +164,9 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 					<label className="row check">
 						<input
 							type="checkbox"
+							// Marked as a switch so that iOS gives a tap of haptic feedback
+							// when it is turned (Safari 18 and later). React has no prop for it.
+							ref={(el) => el?.setAttribute("switch", "")}
 							id={id}
 							checked={Boolean(value)}
 							disabled={disabled}

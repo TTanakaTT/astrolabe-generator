@@ -152,7 +152,6 @@ export const PANEL: readonly PanelTab[] = [
 				id: "rete",
 				sub: true,
 				items: [
-					{ type: "check", key: "linkTime" },
 					{ type: "datetime", key: "dt" },
 					{
 						type: "number",
@@ -161,7 +160,6 @@ export const PANEL: readonly PanelTab[] = [
 						max: 180,
 						step: 0.01,
 						unit: "deg",
-						disabled: (s) => !s.linkTime,
 					},
 					{
 						type: "slider",
@@ -172,9 +170,7 @@ export const PANEL: readonly PanelTab[] = [
 						unit: "hours",
 						major: 6,
 						minor: 1,
-						disabled: (s) => s.linkTime,
 					},
-					{ type: "check", key: "showSun" },
 				],
 			},
 			{

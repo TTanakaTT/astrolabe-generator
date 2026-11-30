@@ -45,7 +45,7 @@ function pointerPath(p: Point, u: Point, L: number, w: number): string {
 
 /** The rete (star map): ecliptic ring, star pointers, bars and the index pointer. */
 export function reteSvg(g: Geometry): Rete {
-	const { R, s, eps, lim, RP, st, text: T, sun } = g;
+	const { R, s, eps, lim, RP, st, text: T } = g;
 	const ringW = 7;
 	const bandW = 16;
 	const barW = 5;
@@ -141,12 +141,6 @@ export function reteSvg(g: Geometry): Rete {
 
 	// Star names that turn with the rete; upright names are laid out later in screen space.
 	if (st.starNames && !st.starUpright) deco.push(starLabelsSvg(stars, 0, R));
-
-	// Sun.
-	if (st.showSun && sun) {
-		const p = RP(sun.ra, sun.dec);
-		deco.push(circ(p[0], p[1], 3.6, "n fw") + circ(p[0], p[1], 0.9, "dot"));
-	}
 
 	let body: string;
 	if (st.reteStyle === "cut") {

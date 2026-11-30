@@ -104,14 +104,8 @@
 		"dt": {
 			"label": "観測日時"
 		},
-		"linkTime": {
-			"label": "観測日時に連動"
-		},
 		"lst": {
 			"label": "回転（恒星時）"
-		},
-		"showSun": {
-			"label": "太陽を黄道上に表示"
 		},
 		"ruleSun": {
 			"label": "太陽の方向に設定"

@@ -104,14 +104,8 @@
 		"dt": {
 			"label": "Observation date & time"
 		},
-		"linkTime": {
-			"label": "Follow observation date & time"
-		},
 		"lst": {
 			"label": "Turn (sidereal time)"
-		},
-		"showSun": {
-			"label": "Show the Sun on the ecliptic"
 		},
 		"ruleSun": {
 			"label": "Point at the Sun"

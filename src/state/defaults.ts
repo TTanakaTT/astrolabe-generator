@@ -8,9 +8,7 @@ export const DEFAULT_STATE: AstrolabeState = {
 	lon: 139.54,
 	dt: "",
 	followNow: true,
-	linkTime: true,
 	lst: 0,
-	showSun: true,
 	ruleSun: true,
 	almStep: 5,
 	aziStep: 10,
@@ -54,9 +52,8 @@ export const DEFAULT_STATE: AstrolabeState = {
 	diameter: 180,
 };
 
-/** Current local time formatted for a datetime-local input. */
-export function nowLocal(): string {
-	const d = new Date();
+/** A moment in local time, to the minute, formatted for a datetime-local input. */
+export function formatLocal(d: Date): string {
 	const p = (x: number) => String(x).padStart(2, "0");
 	return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
@@ -65,3 +62,6 @@ export const freshState = (): AstrolabeState => ({
 	...DEFAULT_STATE,
 	dt: nowLocal(),
 });
+
+/** Current local time formatted for a datetime-local input. */
+export const nowLocal = () => formatLocal(new Date());

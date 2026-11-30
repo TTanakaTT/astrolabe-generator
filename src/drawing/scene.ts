@@ -1,5 +1,5 @@
 import type { ChartText } from "../i18n/chart";
-import type { AstrolabeState, SunPosition } from "../state/types";
+import type { AstrolabeState } from "../state/types";
 import { alidadeSvg, backSvg } from "./back";
 import { ROUT } from "./constants";
 import { type Box, frameBox, reteBox } from "./dims";
@@ -48,12 +48,8 @@ export interface Rotation {
 	arm: number;
 }
 
-export function buildScene(
-	st: AstrolabeState,
-	chartText: ChartText,
-	sun: SunPosition | null,
-): Scene {
-	const g = createGeometry(st, chartText, sun);
+export function buildScene(st: AstrolabeState, chartText: ChartText): Scene {
+	const g = createGeometry(st, chartText);
 	const scene: Scene = {
 		style: svgStyle(st),
 		defs: "",

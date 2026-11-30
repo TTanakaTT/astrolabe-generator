@@ -27,7 +27,7 @@ export function App() {
 	const [chartLang, pickChartLang] = useChartLang(state.chartLang, (value) =>
 		dispatch({ type: "set", key: "chartLang", value }),
 	);
-	const scene = useScene(state, chartLang, sun);
+	const scene = useScene(state, chartLang);
 	const back = state.view === "back";
 	const rotation = {
 		rete: reteAngle(state),

@@ -1,12 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_STATE } from "./defaults";
+import { siderealTime, withDerived } from "./derive";
 import { reducer } from "./reducer";
 
-// Pass through the reducer once so that derived values (sidereal time, rule angle) are filled in.
-const base = reducer(
-	{ ...DEFAULT_STATE, dt: "2026-03-20T12:00" },
-	{ type: "set", key: "view", value: "front" },
-);
+// Derived values (sidereal time, rule angle) filled in.
+const base = withDerived({
+	...DEFAULT_STATE,
+	dt: "2026-03-20T12:00",
+	followNow: false,
+});
 const hoursApart = (a: number, b: number) => (((a - b) % 24) + 24) % 24;
 
 describe("reducer", () => {
@@ -25,16 +27,45 @@ describe("reducer", () => {
 		);
 	});
 
-	it("derives sidereal time from the date while linked", () => {
+	it("derives sidereal time from the date and the longitude", () => {
 		const a = reducer(base, { type: "set", key: "lon", value: 0 });
 		const b = reducer(base, { type: "set", key: "lon", value: 15 });
 		expect(hoursApart(b.lst, a.lst)).toBeCloseTo(1, 6);
 	});
 
-	it("unlinks sidereal time when the rete is turned by hand", () => {
-		const st = reducer(base, { type: "rotateRete", delta: 30 });
-		expect(st.linkTime).toBe(false);
+	it("moves the clock when the rete is turned", () => {
+		const st = reducer(
+			{ ...base, followNow: true },
+			{ type: "rotateRete", delta: 30 },
+		);
 		expect(hoursApart(st.lst, base.lst)).toBeCloseTo(2, 6);
+		// Two sidereal hours are a little under two hours of the clock.
+		expect(st.dt).toBe("2026-03-20T14:00");
+		expect(st.followNow).toBe(false);
+		expect(reducer(st, { type: "rotateRete", delta: -30 - 360 }).dt).toBe(
+			"2026-03-19T12:04",
+		);
+	});
+
+	it("turns the rete from the slider by moving the clock too", () => {
+		const st = reducer(base, { type: "set", key: "lst", value: base.lst + 1 });
+		expect(st.lst).toBeCloseTo(base.lst + 1, 9);
+		expect(st.dt).toBe("2026-03-20T13:00");
+	});
+
+	it("keeps turns smaller than a minute of the clock", () => {
+		let st = base;
+		// Four turns of 0.02°, together about a third of a minute.
+		for (let i = 0; i < 4; i++)
+			st = reducer(st, { type: "rotateRete", delta: 0.02 });
+		expect(st.dt).toBe(base.dt);
+		expect(hoursApart(st.lst, base.lst) * 15).toBeCloseTo(0.08, 9);
+		// Other changes leave the turn alone...
+		st = reducer(st, { type: "set", key: "bars", value: false });
+		expect(hoursApart(st.lst, base.lst) * 15).toBeCloseTo(0.08, 9);
+		// ...but setting the date turns the rete to match it.
+		st = reducer(st, { type: "set", key: "dt", value: "2026-03-20T12:01" });
+		expect(st.lst).toBeCloseTo(siderealTime(st) ?? Number.NaN, 9);
 	});
 
 	describe("following the present moment", () => {
@@ -60,12 +91,8 @@ describe("reducer", () => {
 
 		it("follows the present again from the Now button", () => {
 			vi.useFakeTimers({ now: new Date(2026, 5, 1, 9, 30) });
-			const st = reducer(
-				{ ...base, followNow: false, linkTime: false },
-				{ type: "now" },
-			);
+			const st = reducer({ ...base, followNow: false }, { type: "now" });
 			expect(st.followNow).toBe(true);
-			expect(st.linkTime).toBe(true);
 			expect(st.dt).toBe("2026-06-01T09:30");
 		});
 	});

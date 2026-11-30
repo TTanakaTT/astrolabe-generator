@@ -1,7 +1,7 @@
 import { norm360 } from "../astro/math";
 import { turnAlidade } from "../drawing/back";
 import { freshState, nowLocal } from "./defaults";
-import { hemisphereSign, withDerived } from "./derive";
+import { hemisphereSign, turnBetween, turnRete, withDerived } from "./derive";
 import { PRESETS } from "./presets";
 import type { AstrolabeState, StateKey } from "./types";
 
@@ -30,7 +30,6 @@ function setField(
 	}
 	if (key === "lat" || key === "lon") next.preset = "";
 	if (key === "dt") next.followNow = false;
-	if (key === "lst") next.linkTime = false;
 	if (key === "ruleAngle") next.ruleSun = false;
 	return next;
 }
@@ -38,13 +37,11 @@ function setField(
 function apply(st: AstrolabeState, action: Action): AstrolabeState {
 	switch (action.type) {
 		case "set":
+			if (action.key === "lst")
+				return turnRete(st, turnBetween(st.lst, action.value as number));
 			return setField(st, action.key, action.value);
 		case "rotateRete":
-			return {
-				...st,
-				lst: norm360(st.lst * 15 + hemisphereSign(st) * action.delta) / 15,
-				linkTime: false,
-			};
+			return turnRete(st, hemisphereSign(st) * action.delta);
 		case "rotateRule":
 			return {
 				...st,
@@ -57,7 +54,7 @@ function apply(st: AstrolabeState, action: Action): AstrolabeState {
 				alidadeAngle: turnAlidade(st.alidadeAngle, action.delta),
 			};
 		case "now":
-			return { ...st, dt: nowLocal(), followNow: true, linkTime: true };
+			return { ...st, dt: nowLocal(), followNow: true };
 		case "tick": {
 			if (!st.followNow) return st;
 			const dt = nowLocal();
@@ -68,5 +65,19 @@ function apply(st: AstrolabeState, action: Action): AstrolabeState {
 	}
 }
 
-export const reducer = (st: AstrolabeState, action: Action) =>
-	withDerived(apply(st, action));
+/**
+ * Turning the rete sets the date and time; any other change of the date or
+ * the longitude turns the rete to match.
+ */
+export function reducer(st: AstrolabeState, action: Action): AstrolabeState {
+	const next = apply(st, action);
+	const turned =
+		action.type === "rotateRete" ||
+		(action.type === "set" && action.key === "lst");
+	const moved =
+		next.dt !== st.dt ||
+		next.lon !== st.lon ||
+		action.type === "reset" ||
+		action.type === "now";
+	return withDerived(next, moved && !turned);
+}
