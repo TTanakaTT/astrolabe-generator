@@ -19,7 +19,13 @@ npm test           # run the tests (Vitest)
 npm run check      # check formatting and lint (Biome)
 npm run check:fix  # apply formatting and safe lint fixes
 npm run verify     # format, lint, type check and tests in one go
+npm run texture    # regenerate the default texture, src/materials/texture.svg
 ```
+
+Every metal surface of the interface (plates, tabs, keys, switches, faders) is cut from one image,
+`src/materials/texture.svg`, which `applyTexture` in `src/materials/texture.ts` puts in the CSS
+variable `--texture`. Any image can take its place; each surface adds its own light and shade.
+The default is drawn by `scripts/texture/`.
 
 `npm run verify` must pass before changes are pushed. CI (`.github/workflows/ci.yml`) runs it, plus the build, on every pull request and on pushes to `main`. For Claude Code, a hook in `.claude/settings.json` runs it before every commit, push or pull request and blocks the action if it fails.
 
@@ -39,6 +45,7 @@ they are merged. Pull requests from forks are not deployed.
 src/
   astro/       astronomy calculations and star catalog
   drawing/     SVG drawing engine
+  materials/   the texture image every metal surface is cut from
   state/       settings, URL sync and derived values
   components/  React UI
   i18n/        interface translations and chart labels

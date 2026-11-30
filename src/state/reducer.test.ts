@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_STATE } from "./defaults";
-import { siderealTime, withDerived } from "./derive";
+import { effectiveObliquity, siderealTime, withDerived } from "./derive";
 import { reducer } from "./reducer";
 
 // Derived values (sidereal time, rule angle) filled in.
@@ -104,6 +104,35 @@ describe("reducer", () => {
 			expect(st.followNow).toBe(true);
 			expect(st.dt).toBe("2026-06-01T09:30");
 		});
+	});
+
+	it("carries on from the obliquity worked out when it is let go", () => {
+		const held = effectiveObliquity(base);
+		const st = reducer(base, { type: "set", key: "autoEps", value: false });
+		expect(st.eps).toBeCloseTo(held, 2);
+		expect(effectiveObliquity(st)).toBeCloseTo(held, 2);
+	});
+
+	it("carries on from the tropic as the limit when it is let go", () => {
+		const st = reducer(base, { type: "set", key: "limitAuto", value: false });
+		expect(st.limitDec).toBe(-23.5);
+	});
+
+	it("keeps the user's own value when a switch lets it go", () => {
+		const own = { ...base, eps: 22, limitDec: -40 };
+		expect(
+			reducer(own, { type: "set", key: "autoEps", value: false }).eps,
+		).toBe(22);
+		expect(
+			reducer(own, { type: "set", key: "limitAuto", value: false }).limitDec,
+		).toBe(-40);
+	});
+
+	it("keeps the values entered when a switch is turned back on", () => {
+		const off = { ...base, autoEps: false, eps: 22, limitAuto: false };
+		expect(reducer(off, { type: "set", key: "autoEps", value: true }).eps).toBe(
+			22,
+		);
 	});
 
 	it("stops following the Sun when the rule is turned by hand", () => {

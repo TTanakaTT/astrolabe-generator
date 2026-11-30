@@ -1,6 +1,8 @@
 import {
 	type AnimationEvent,
+	type CSSProperties,
 	type KeyboardEvent,
+	type ReactNode,
 	useRef,
 	useState,
 } from "react";
@@ -9,6 +11,8 @@ import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
 import { ActionButtons, type ActionHandlers } from "./ActionButtons";
 import { Control } from "./Control";
+import { LanguageChoice } from "./LanguageChoice";
+import { rackTopHidden } from "./rack";
 import {
 	PANEL,
 	type PanelItem,
@@ -22,6 +26,8 @@ interface Props {
 	sun: SunPosition | null;
 	onChange: (key: StateKey, value: AstrolabeState[StateKey]) => void;
 	actions: ActionHandlers;
+	/** Printed at the foot of every plate. */
+	footer?: ReactNode;
 }
 
 const pageClass = (page: PanelTab, motion: string) =>
@@ -50,8 +56,35 @@ function saveTab(id: TabId) {
 /** A plate being pulled out as another tab is chosen. */
 interface Leaving {
 	id: TabId;
-	/** Counts the changes, so that each one starts its own pull. */
-	n: number;
+	/**
+	 * How far the page was scrolled back to show the rack's top, so that the
+	 * plate leaves from where it was.
+	 */
+	from: number;
+}
+
+/**
+ * Where each plate's texture starts, so that the plates in the stack do not
+ * look cut from one sheet; a plate's tab shows the same piece of metal.
+ */
+const plateShift = (id: TabId) => {
+	const i = PANEL.findIndex((x) => x.id === id);
+	return { "--plate-shift": `${-i * 157}px ${-i * 263}px` } as CSSProperties;
+};
+
+/**
+ * Scrolls the page back, if need be, until the top of the rack is in view, so
+ * that a plate uncovered is seen from its top. Returns how far it went.
+ */
+function showRackTop(rack: HTMLElement | null): number {
+	if (!rack) return 0;
+	const margin = Number.parseFloat(getComputedStyle(rack).scrollMarginTop);
+	if (!rackTopHidden(rack.getBoundingClientRect().top, margin)) return 0;
+	const y = window.scrollY;
+	// "auto" rather than "instant", which older browsers refuse; the page
+	// does not scroll smoothly, so it is just as quick.
+	rack.scrollIntoView({ block: "start", behavior: "auto" });
+	return y - window.scrollY;
 }
 
 /** Name of the keyframes that bring a pulled-out tab back into the rack. */
@@ -64,7 +97,7 @@ const TAB_BACK = "tab-back";
  * whose tab rises; then the pulled-out plate's tab comes back up into the
  * rack behind. The plates move rigidly, as metal would.
  */
-export function ControlPanel({ state, sun, onChange, actions }: Props) {
+export function ControlPanel({ state, sun, onChange, actions, footer }: Props) {
 	const { t } = useTranslation();
 	const [tabId, setTabId] = useState<TabId>(loadTab);
 	const [leaving, setLeaving] = useState<Leaving | null>(null);
@@ -72,17 +105,17 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
 	const [pulled, setPulled] = useState<TabId | null>(null);
 	const tab = PANEL.find((x) => x.id === tabId) ?? PANEL[0];
 	const leavingPage = leaving && PANEL.find((x) => x.id === leaving.id);
-	const turns = useRef(0);
 
 	const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
+	const rack = useRef<HTMLDivElement>(null);
 
 	const selectTab = (id: TabId) => {
 		if (id === tabId) return;
 		setTabId(id);
 		saveTab(id);
+		const from = showRackTop(rack.current);
 		if (prefersReducedMotion()) return;
-		turns.current += 1;
-		setLeaving({ id: tabId, n: turns.current });
+		setLeaving({ id: tabId, from });
 		setPulled(tabId);
 	};
 
@@ -123,6 +156,8 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
 		switch (item.type) {
 			case "actions":
 				return <ActionButtons key={index} item={item} handlers={actions} />;
+			case "uiLang":
+				return <LanguageChoice key={index} />;
 			case "note":
 				return (
 					<p key={index} className="note">
@@ -157,8 +192,15 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
 		);
 	};
 
+	// A plate being pulled out leaves, with its tab, from where it was.
+	const plateStyle = (id: TabId) =>
+		({
+			...plateShift(id),
+			...(leaving?.id === id && { "--from": `${-leaving.from}px` }),
+		}) as CSSProperties;
+
 	return (
-		<div className="rack">
+		<div ref={rack} className="rack">
 			<div
 				className="ptabs"
 				role="tablist"
@@ -173,6 +215,7 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
 						}}
 						type="button"
 						className={tabClass(x.id)}
+						style={plateStyle(x.id)}
 						data-raised={x.id === tab.id || x.id === leaving?.id}
 						role="tab"
 						id={`ptab-${x.id}`}
@@ -193,18 +236,24 @@ export function ControlPanel({ state, sun, onChange, actions }: Props) {
 					role="tabpanel"
 					aria-labelledby={`ptab-${tab.id}`}
 					className={pageClass(tab, "")}
+					style={plateShift(tab.id)}
 				>
 					{tab.sections.map(renderSection)}
+					{footer}
 				</div>
 				{leavingPage && leaving && (
 					<div
-						key={leaving.n}
+						// The plate that was on show, kept as it is rather than drawn
+						// afresh, so the pull starts at once.
+						key={leaving.id}
 						className={pageClass(leavingPage, "out")}
+						style={plateStyle(leavingPage.id)}
 						aria-hidden="true"
 						inert
 						onAnimationEnd={onPulledOut}
 					>
 						{leavingPage.sections.map(renderSection)}
+						{footer}
 					</div>
 				)}
 			</div>

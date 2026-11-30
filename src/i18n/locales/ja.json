@@ -5,7 +5,7 @@
 		"colophon": "恒星位置はJ2000.0の値に歳差を加えたもので、固有運動は含みません。太陽位置と恒星時は簡易式で、誤差は1分程度です。",
 		"svgLabel": "アストロラーベ",
 		"drawing": "作図",
-		"language": "言語"
+		"language": "UI文字"
 	},
 	"languages": {
 		"en": "English",
@@ -111,7 +111,10 @@
 			}
 		},
 		"dt": {
-			"label": "観測日時"
+			"label": "観測日",
+			"time": "時刻",
+			"pickDate": "カレンダーから選ぶ",
+			"pickTime": "時計から選ぶ"
 		},
 		"lst": {
 			"label": "回転（恒星時）"
@@ -319,7 +322,7 @@
 		}
 	},
 	"actions": {
-		"now": "現在時刻",
+		"now": "現在日時",
 		"svg": "SVG保存",
 		"png": "PNG保存",
 		"reset": "初期化"

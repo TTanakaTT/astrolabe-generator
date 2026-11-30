@@ -1,4 +1,10 @@
-import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+import {
+	type CSSProperties,
+	type KeyboardEvent,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import { clamp } from "../../astro/math";
 import { HapticButton } from "../haptics";
 
@@ -8,11 +14,47 @@ interface Props {
 	min: number;
 	max: number;
 	step: number;
-	disabled?: boolean;
+	/**
+	 * Set while a switch holds the value: the field can be focused and typed
+	 * in, but what is typed is not taken, and this is called instead.
+	 */
+	onLocked?: () => void;
 	onCommit: (value: number) => void;
 }
 
-const format = (v: number) => String(+v.toFixed(2));
+/** Places before and after the point of a field's counter. */
+interface Places {
+	whole: number;
+	decimals: number;
+}
+
+/**
+ * The places a field's counter has: before the point, as many as `min` and
+ * `max` need; after it, as many as the steps do.
+ */
+export function placesOf(min: number, max: number, step: number): Places {
+	const largest = Math.floor(Math.max(Math.abs(min), Math.abs(max)));
+	return {
+		whole: String(largest).length,
+		decimals: step >= 1 ? 0 : Math.round(-Math.log10(step)),
+	};
+}
+
+/** How many figures the counter shows, the point included. */
+export const counterCells = ({ whole, decimals }: Places) =>
+	whole + (decimals ? decimals + 1 : 0);
+
+/**
+ * A value as the counter shows it: every place filled, with leading zeros
+ * and zeros after the point (23 becomes 23.00, 5.5 becomes 05.50).
+ */
+export function formatCounter(v: number, { whole, decimals }: Places): string {
+	const [int, frac] = Math.abs(v).toFixed(decimals).split(".");
+	const padded = int.padStart(whole, "0");
+	return (
+		(v < 0 ? "-" : "") + (frac === undefined ? padded : `${padded}.${frac}`)
+	);
+}
 
 /**
  * Keep only what a number of this kind can contain: digits, one decimal
@@ -41,7 +83,8 @@ export const withSign = (typed: number, negative: boolean) =>
 	typed < 0 || !negative ? typed : -typed;
 
 /**
- * Numeric input that keeps the typed text while focused. Only digits (and a
+ * Numeric input that keeps the typed text while focused, drawn as the window
+ * of a counter. Only digits (and a
  * decimal point where the value has one) can be typed, and phones show a
  * number pad. The arrow keys step the value up and down.
  */
@@ -51,13 +94,16 @@ export function NumberInput({
 	min,
 	max,
 	step,
-	disabled,
+	onLocked,
 	onCommit,
 }: Props) {
 	const ref = useRef<HTMLInputElement>(null);
 	const [draft, setDraft] = useState<string | null>(null);
+	const places = placesOf(min, max, step);
+	const format = (v: number) => formatCounter(v, places);
 
 	const commitText = (text: string) => {
+		if (onLocked) return;
 		const v = parseFloat(text);
 		if (Number.isFinite(v)) onCommit(clamp(v, min, max));
 	};
@@ -79,6 +125,7 @@ export function NumberInput({
 		const dir = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0;
 		if (!dir) return;
 		e.preventDefault();
+		if (onLocked) return onLocked();
 		// Step from what has been typed, if it is a number, not only from the
 		// value last committed.
 		const typed = parseFloat(e.currentTarget.value);
@@ -92,7 +139,8 @@ export function NumberInput({
 		<input
 			ref={ref}
 			type="text"
-			className="number"
+			className="number counter"
+			style={{ "--cells": counterCells(places) } as CSSProperties}
 			inputMode={step >= 1 ? "numeric" : "decimal"}
 			autoComplete="off"
 			role="spinbutton"
@@ -100,10 +148,13 @@ export function NumberInput({
 			aria-valuemax={max}
 			aria-valuenow={value}
 			id={id}
-			disabled={disabled}
 			value={draft ?? format(value)}
 			onFocus={(e) => setDraft(e.target.value)}
-			onChange={(e) => setDraft(numberText(e.target.value, step, min))}
+			onChange={(e) => {
+				// While held, the text stays as it was.
+				if (onLocked) return onLocked();
+				setDraft(numberText(e.target.value, step, min));
+			}}
 			onKeyDown={onKeyDown}
 			onBlur={() => setDraft(null)}
 		/>
@@ -125,7 +176,6 @@ export function SignedNumberInput({
 	value,
 	max,
 	signs,
-	disabled,
 	onCommit,
 	...rest
 }: SignedProps) {
@@ -146,7 +196,6 @@ export function SignedNumberInput({
 						key={String(neg)}
 						className="key"
 						aria-pressed={neg === negative}
-						disabled={disabled}
 						onPress={() => choose(neg)}
 					>
 						{neg ? signs.neg : signs.pos}
@@ -158,7 +207,6 @@ export function SignedNumberInput({
 				value={Math.abs(value)}
 				min={-max}
 				max={max}
-				disabled={disabled}
 				onCommit={(v) => onCommit(withSign(v, negative))}
 			/>
 		</>

@@ -5,7 +5,7 @@
 		"colophon": "Star positions are J2000.0 values with precession applied; proper motion is not included. The Sun's position and sidereal time use simplified formulas accurate to about one minute.",
 		"svgLabel": "Astrolabe",
 		"drawing": "Drawing",
-		"language": "Language"
+		"language": "Interface text"
 	},
 	"languages": {
 		"en": "English",
@@ -111,7 +111,10 @@
 			}
 		},
 		"dt": {
-			"label": "Observation date & time"
+			"label": "Observation date",
+			"time": "Time",
+			"pickDate": "Pick a date from the calendar",
+			"pickTime": "Pick a time from the clock"
 		},
 		"lst": {
 			"label": "Turn (sidereal time)"
