@@ -18,17 +18,38 @@ interface Props {
 	onCommit: (value: number) => void;
 }
 
-const format = (v: number) => String(+v.toFixed(2));
+/** Places before and after the point of a field's counter. */
+interface Places {
+	whole: number;
+	decimals: number;
+}
 
 /**
- * How many figures the field is drawn with, one drum of a counter each: the
- * places before the point that `min` and `max` need, and where the steps are
- * fractions, the point and the places after it.
+ * The places a field's counter has: before the point, as many as `min` and
+ * `max` need; after it, as many as the steps do.
  */
-export function counterCells(min: number, max: number, step: number): number {
-	const whole = String(Math.floor(Math.max(Math.abs(min), Math.abs(max))));
-	const decimals = step >= 1 ? 0 : Math.round(-Math.log10(step));
-	return whole.length + (decimals ? decimals + 1 : 0);
+export function placesOf(min: number, max: number, step: number): Places {
+	const largest = Math.floor(Math.max(Math.abs(min), Math.abs(max)));
+	return {
+		whole: String(largest).length,
+		decimals: step >= 1 ? 0 : Math.round(-Math.log10(step)),
+	};
+}
+
+/** How many figures the counter shows, the point included. */
+export const counterCells = ({ whole, decimals }: Places) =>
+	whole + (decimals ? decimals + 1 : 0);
+
+/**
+ * A value as the counter shows it: every place filled, with leading zeros
+ * and zeros after the point (23 becomes 23.00, 5.5 becomes 05.50).
+ */
+export function formatCounter(v: number, { whole, decimals }: Places): string {
+	const [int, frac] = Math.abs(v).toFixed(decimals).split(".");
+	const padded = int.padStart(whole, "0");
+	return (
+		(v < 0 ? "-" : "") + (frac === undefined ? padded : `${padded}.${frac}`)
+	);
 }
 
 /**
@@ -74,6 +95,8 @@ export function NumberInput({
 }: Props) {
 	const ref = useRef<HTMLInputElement>(null);
 	const [draft, setDraft] = useState<string | null>(null);
+	const places = placesOf(min, max, step);
+	const format = (v: number) => formatCounter(v, places);
 
 	const commitText = (text: string) => {
 		const v = parseFloat(text);
@@ -111,7 +134,7 @@ export function NumberInput({
 			ref={ref}
 			type="text"
 			className="number counter"
-			style={{ "--cells": counterCells(min, max, step) } as CSSProperties}
+			style={{ "--cells": counterCells(places) } as CSSProperties}
 			inputMode={step >= 1 ? "numeric" : "decimal"}
 			autoComplete="off"
 			role="spinbutton"

@@ -494,10 +494,10 @@ button:focus-visible {
 
 /*
  * Number, date and time fields look like the window of a barrel counter:
- * brass drums behind a frame, their figures in a monospaced face, lightly
- * shaded toward the top and bottom where the drums curve away. They are
- * typed in as any field. A number field is a figure wide for each place,
- * with a seam between the drums.
+ * brass drums behind a frame, a figure wide each, with a seam between them,
+ * their figures in a monospaced face, lightly shaded toward the top and
+ * bottom where the drums curve away. They are typed in as any field; one
+ * taking figures is lit a little, with no ring round it.
  */
 input.counter {
 	height: 28px;
@@ -508,20 +508,9 @@ input.counter {
 	font: 500 15px / 1 var(--mono);
 	font-variant-numeric: tabular-nums;
 	color: var(--ink);
-	background:
-		linear-gradient(
-			rgba(40, 24, 4, 0.22),
-			transparent 32%,
-			transparent 68%,
-			rgba(40, 24, 4, 0.22)
-		),
-		var(--metal);
-	box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
-}
-input.counter.number {
 	/* The figures, the padding and the frame. */
 	width: calc(var(--cells) * 1ch + 12px);
-	text-align: right;
+	box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
 	background:
 		linear-gradient(
 			rgba(40, 24, 4, 0.22),
@@ -533,9 +522,16 @@ input.counter.number {
 		center / 1ch 100% repeat-x content-box,
 		var(--metal);
 }
-/* Safari centres the date and time in their fields; keep them at the start. */
-input.counter::-webkit-date-and-time-value {
-	text-align: left;
+input.counter.number {
+	text-align: right;
+}
+input.counter:focus-visible {
+	outline: 0;
+}
+input.counter:focus {
+	box-shadow:
+		inset 0 0 0 40px rgba(255, 248, 222, 0.2),
+		inset 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 /*
  * Phones zoom in on a field whose text is smaller than 16px when it takes

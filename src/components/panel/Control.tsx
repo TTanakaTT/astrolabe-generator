@@ -4,6 +4,8 @@ import { clamp } from "../../astro/math";
 import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
 import { markSwitch } from "../haptics";
 import { datePart, timePart, withDate, withTime } from "./datetime";
+import { FixedInput } from "./FixedInput";
+import { DATE_FORM, TIME_FORM } from "./fixedFormat";
 import { NumberInput, SignedNumberInput } from "./NumberInput";
 import { scaleTicks } from "./scale";
 import type { Field } from "./schema";
@@ -201,29 +203,22 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 				<>
 					<div className="row datetime">
 						<label htmlFor={id}>{label}</label>
-						<input
-							type="date"
-							className="counter"
+						<FixedInput
 							id={id}
 							value={datePart(value as string)}
+							form={DATE_FORM}
 							disabled={disabled}
-							onChange={(e) =>
-								commit(withDate(value as string, e.target.value))
-							}
+							onCommit={(v) => commit(withDate(value as string, v))}
 						/>
 					</div>
 					<div className="row datetime">
 						<label htmlFor={`${id}-time`}>{t(`controls.${key}.time`)}</label>
-						<input
-							type="time"
-							className="counter"
+						<FixedInput
 							id={`${id}-time`}
-							step={60}
 							value={timePart(value as string)}
+							form={TIME_FORM}
 							disabled={disabled}
-							onChange={(e) =>
-								commit(withTime(value as string, e.target.value))
-							}
+							onCommit={(v) => commit(withTime(value as string, v))}
 						/>
 						<button
 							type="button"
