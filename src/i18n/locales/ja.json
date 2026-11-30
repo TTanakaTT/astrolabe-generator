@@ -96,10 +96,19 @@
 		},
 		"lat": {
 			"label": "緯度",
-			"prefix": "北緯"
+			"signs": {
+				"pos": "北",
+				"neg": "南",
+				"label": "北緯か南緯か"
+			}
 		},
 		"lon": {
-			"label": "経度"
+			"label": "経度",
+			"signs": {
+				"pos": "東",
+				"neg": "西",
+				"label": "東経か西経か"
+			}
 		},
 		"dt": {
 			"label": "観測日時"

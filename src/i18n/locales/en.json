@@ -96,10 +96,19 @@
 		},
 		"lat": {
 			"label": "Latitude",
-			"prefix": "N"
+			"signs": {
+				"pos": "N",
+				"neg": "S",
+				"label": "North or south latitude"
+			}
 		},
 		"lon": {
-			"label": "Longitude"
+			"label": "Longitude",
+			"signs": {
+				"pos": "E",
+				"neg": "W",
+				"label": "East or west longitude"
+			}
 		},
 		"dt": {
 			"label": "Observation date & time"

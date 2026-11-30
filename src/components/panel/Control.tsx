@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { clamp } from "../../astro/math";
 import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
 import { markSwitch } from "../haptics";
-import { NumberInput } from "./NumberInput";
+import { NumberInput, SignedNumberInput } from "./NumberInput";
 import { scaleTicks } from "./scale";
 import type { Field } from "./schema";
 
@@ -82,18 +82,31 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 				<div className="row number">
 					<label htmlFor={id}>{label}</label>
 					<span className="num">
-						{field.prefix && (
-							<span className="unit">{t(`controls.${key}.prefix`)}</span>
+						{field.signs ? (
+							<SignedNumberInput
+								id={id}
+								value={value as number}
+								max={field.max}
+								step={field.step}
+								signs={{
+									pos: t(`controls.${key}.signs.pos`),
+									neg: t(`controls.${key}.signs.neg`),
+									label: t(`controls.${key}.signs.label`),
+								}}
+								disabled={disabled}
+								onCommit={set}
+							/>
+						) : (
+							<NumberInput
+								id={id}
+								value={value as number}
+								min={field.min}
+								max={field.max}
+								step={field.step}
+								disabled={disabled}
+								onCommit={set}
+							/>
 						)}
-						<NumberInput
-							id={id}
-							value={value as number}
-							min={field.min}
-							max={field.max}
-							step={field.step}
-							disabled={disabled}
-							onCommit={set}
-						/>
 						<span className="unit">
 							{field.unit ? t(`units.${field.unit}`) : ""}
 						</span>
