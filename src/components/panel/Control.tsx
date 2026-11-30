@@ -3,6 +3,12 @@ import { useTranslation } from "react-i18next";
 import { clamp } from "../../astro/math";
 import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
 import { markSwitch } from "../haptics";
+import {
+	type DateTimePart,
+	joinLocal,
+	PART_RANGE,
+	splitLocal,
+} from "./datetimeParts";
 import { NumberInput, SignedNumberInput } from "./NumberInput";
 import { scaleTicks } from "./scale";
 import type { Field } from "./schema";
@@ -191,28 +197,58 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 					)}
 				</>
 			);
-		case "datetime":
-			return (
-				<div className="row datetime">
-					<label htmlFor={id}>{label}</label>
-					<input
-						type="datetime-local"
-						id={id}
-						step={60}
-						value={value as string}
-						disabled={disabled}
-						onChange={(e) => set(e.target.value)}
-					/>
-					<button
-						type="button"
-						className="push btn"
-						disabled={disabled || state.followNow}
-						onClick={onNow}
-					>
-						{t("actions.now")}
-					</button>
-					{hint}
-				</div>
+		case "datetime": {
+			// The date and the time each on a row of barrel counters, one for
+			// each part.
+			const parts = splitLocal(value as string);
+			const part = (k: DateTimePart) => (
+				<NumberInput
+					id={`${id}-${k}`}
+					value={parts[k]}
+					min={PART_RANGE[k][0]}
+					max={PART_RANGE[k][1]}
+					step={1}
+					places={k === "year" ? 4 : 2}
+					label={t(`controls.${key}.parts.${k}`)}
+					disabled={disabled}
+					onCommit={(v) => set(joinLocal({ ...parts, [k]: v }))}
+				/>
 			);
+			return (
+				<>
+					<div className="row datetime">
+						<span className="lab" id={`${id}-date`}>
+							{label}
+						</span>
+						<fieldset className="barrels" aria-labelledby={`${id}-date`}>
+							{part("year")}
+							<span className="barrel-sep">-</span>
+							{part("month")}
+							<span className="barrel-sep">-</span>
+							{part("day")}
+						</fieldset>
+					</div>
+					<div className="row datetime">
+						<span className="lab" id={`${id}-time`}>
+							{t(`controls.${key}.time`)}
+						</span>
+						<fieldset className="barrels" aria-labelledby={`${id}-time`}>
+							{part("hour")}
+							<span className="barrel-sep">:</span>
+							{part("minute")}
+						</fieldset>
+						<button
+							type="button"
+							className="push btn"
+							disabled={disabled || state.followNow}
+							onClick={onNow}
+						>
+							{t("actions.now")}
+						</button>
+					</div>
+					{hint}
+				</>
+			);
+		}
 	}
 }

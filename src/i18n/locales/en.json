@@ -111,7 +111,15 @@
 			}
 		},
 		"dt": {
-			"label": "Observation date & time"
+			"label": "Observation date",
+			"time": "Time",
+			"parts": {
+				"year": "Year",
+				"month": "Month",
+				"day": "Day",
+				"hour": "Hour",
+				"minute": "Minute"
+			}
 		},
 		"lst": {
 			"label": "Turn (sidereal time)"

@@ -111,7 +111,15 @@
 			}
 		},
 		"dt": {
-			"label": "観測日時"
+			"label": "観測日",
+			"time": "時刻",
+			"parts": {
+				"year": "年",
+				"month": "月",
+				"day": "日",
+				"hour": "時",
+				"minute": "分"
+			}
 		},
 		"lst": {
 			"label": "回転（恒星時）"

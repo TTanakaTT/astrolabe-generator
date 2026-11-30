@@ -193,18 +193,24 @@ input {
 	height: 36px;
 	padding: 0 8px;
 }
+/*
+ * Tabs are all one size and move rigidly: one at the back stands 7px lower,
+ * its foot hidden behind the plates.
+ */
 .ptab {
+	--rest: 7px;
 	position: relative;
 	z-index: 0;
-	height: 29px;
-	padding: 2px 6px 0;
+	height: 36px;
+	padding: 2px 6px 7px;
 	border: 0;
 	background: none;
 	font: 600 14px / 1.3 var(--serif);
 	letter-spacing: 0.06em;
 	color: var(--etched);
 	cursor: pointer;
-	transition: height 0.16s var(--fall);
+	transform: translateY(var(--rest));
+	transition: transform 0.16s var(--fall);
 }
 .ptab::before {
 	content: "";
@@ -222,11 +228,11 @@ input {
 	transition: background 0.15s;
 }
 .ptab[data-raised="true"] {
+	--rest: 0px;
 	z-index: 2;
-	height: 36px;
 	color: var(--ink);
 	/* Rises as its plate is uncovered. */
-	transition: height 0.32s var(--lift);
+	transition: transform 0.32s var(--lift);
 }
 .ptab[data-raised="true"]::before {
 	border-bottom-color: transparent;
@@ -335,7 +341,7 @@ input {
 		animation-timing-function: var(--lift);
 	}
 	100% {
-		transform: none;
+		transform: translateY(var(--rest));
 	}
 }
 .psec {
@@ -378,38 +384,6 @@ input {
 .compact .sec {
 	gap: 9px;
 	padding-bottom: 14px;
-}
-
-/* Text fields are written on a line, like a form on paper. */
-input.number,
-input[type="datetime-local"] {
-	height: 30px;
-	border: 0;
-	border-bottom: 1.5px solid var(--ink);
-	border-radius: 0;
-	background: transparent;
-	padding: 2px 2px 1px;
-	font-size: 14px;
-	width: 100%;
-	min-width: 0;
-}
-/* Safari centres the date in its field; keep it on the line's start. */
-input[type="datetime-local"]::-webkit-date-and-time-value {
-	text-align: left;
-}
-input.number {
-	text-align: right;
-	font-variant-numeric: tabular-nums;
-}
-/*
- * Phones zoom in on a field whose text is smaller than 16px when it takes
- * focus, and stay zoomed in after it loses focus.
- */
-@media (pointer: coarse) {
-	input.number,
-	input[type="datetime-local"] {
-		font-size: 16px;
-	}
 }
 
 /* Sliders are faders read against a printed scale, without a number. */
@@ -517,11 +491,113 @@ button:focus-visible {
 	outline: 2px solid var(--ink);
 	outline-offset: 2px;
 }
-input.number:focus-visible,
-input[type="datetime-local"]:focus-visible {
-	outline: 0;
-	background: var(--wash);
-	box-shadow: 0 1.5px 0 var(--ink);
+
+/*
+ * Numbers are read off barrel counters: a window cut into the plate, with a
+ * drum behind it for each digit. The drums are round, so their figures fall
+ * into shade toward the top and bottom of the window, where the figures
+ * before and after come into view; a new value turns them. An unseen text
+ * field over the window takes what is typed.
+ */
+.barrel-field {
+	position: relative;
+	display: inline-flex;
+	flex: none;
+}
+.barrel {
+	--cell: 19px;
+	--win: 26px;
+	display: inline-flex;
+	gap: 1px;
+	height: var(--win);
+	padding: 0 2px;
+	border: 1px solid var(--ink);
+	border-radius: 3px;
+	background: #1c1307;
+	box-shadow:
+		inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+		0 1px 0 rgba(255, 248, 222, 0.6);
+	overflow: hidden;
+}
+.drum {
+	position: relative;
+	width: 13px;
+	overflow: hidden;
+	background: var(--metal);
+	font: 600 15px / var(--cell) var(--ui);
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+	color: var(--ink);
+}
+.drum::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(
+		rgba(28, 16, 0, 0.85),
+		rgba(28, 16, 0, 0.22) 30%,
+		rgba(255, 246, 214, 0.2) 50%,
+		rgba(28, 16, 0, 0.22) 70%,
+		rgba(28, 16, 0, 0.85)
+	);
+	box-shadow: inset 0 3px 3px -1px rgba(0, 0, 0, 0.5);
+	pointer-events: none;
+}
+/* The figures 9, 0–9 and 0, turned so that the drum's digit is centred. */
+.drum-strip {
+	display: block;
+	transform: translateY(
+		calc((var(--win) - 2px - var(--cell)) / 2 - (var(--d) + 1) * var(--cell))
+	);
+	transition: transform 0.5s var(--ease);
+}
+.drum-strip > span {
+	display: block;
+	height: var(--cell);
+}
+.drum-point {
+	width: 5px;
+	background: radial-gradient(
+		circle at 50% 68%,
+		var(--metal-color) 1.4px,
+		transparent 1.9px
+	);
+}
+.barrel-input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	opacity: 0;
+	/* Phones zoom in on a field whose text is smaller than 16px. */
+	font-size: 16px;
+	cursor: text;
+}
+.barrel-input:disabled {
+	opacity: 0;
+}
+/* The field itself is unseen, so the window shows that it is taking figures. */
+.barrel-field:focus-within .barrel {
+	outline: 2px solid var(--ink);
+	outline-offset: 2px;
+}
+.barrel-field:has(.barrel-input:disabled) .barrel {
+	opacity: 0.35;
+}
+.barrels {
+	display: inline-flex;
+	align-items: center;
+	gap: 3px;
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+.barrel-sep {
+	font-weight: 600;
 }
 
 .row {
@@ -535,10 +611,7 @@ input[type="datetime-local"]:focus-visible {
 	font-size: 13px;
 }
 .row.number {
-	grid-template-columns: 1fr 104px;
-}
-.row.number:has(.sign-keys) {
-	grid-template-columns: 1fr 150px;
+	grid-template-columns: 1fr auto;
 }
 /* The pair of keys for the sign of a latitude or longitude. */
 .sign-keys {
@@ -557,9 +630,16 @@ input[type="datetime-local"]:focus-visible {
 	outline: 2px solid currentColor;
 	outline-offset: -4px;
 }
-/* The date and time, with the button that brings it back to now beside it. */
+/*
+ * The date, and below it the time with the button that brings it back to now
+ * beside it; both rows of counters end at the same edge.
+ */
 .row.datetime {
-	grid-template-columns: auto minmax(0, 1fr) auto;
+	grid-template-columns: 1fr auto auto;
+}
+.row.datetime > .barrels:last-child {
+	grid-column: 2 / -1;
+	justify-self: end;
 }
 .row .hint {
 	grid-column: 1 / -1;
@@ -571,11 +651,7 @@ input[type="datetime-local"]:focus-visible {
 .num {
 	display: flex;
 	align-items: center;
-	gap: 4px;
-}
-.num input {
-	width: 100%;
-	min-width: 0;
+	gap: 6px;
 }
 .num .unit {
 	font-size: 12px;
@@ -766,7 +842,7 @@ input[type="datetime-local"]:focus-visible {
  * cuts its piece from its own part of the texture (--shift-x, --shift-y), so
  * that keys side by side do not look struck from one die.
  */
-:is(.push, .key, .row.check input, input[type="range"]) {
+:is(.push, .key, .row.check input, input[type="range"], .drum) {
 	--metal:
 		var(--texture) var(--shift-x, 0px) var(--shift-y, 0px) / var(--texture-size)
 		var(--metal-color);
@@ -777,19 +853,19 @@ input[type="datetime-local"]:focus-visible {
 		linear-gradient(rgba(56, 34, 4, 0.38), rgba(56, 34, 4, 0.16)), var(--metal);
 }
 /* Steps that do not divide each other, so no two neighbours match. */
-:is(.bank, .buttons, .sec) > :nth-child(3n + 2) {
+:is(.bank, .buttons, .sec, .barrel) > :nth-child(3n + 2) {
 	--shift-x: -173px;
 }
-:is(.bank, .buttons, .sec) > :nth-child(3n) {
+:is(.bank, .buttons, .sec, .barrel) > :nth-child(3n) {
 	--shift-x: -347px;
 }
-:is(.bank, .buttons, .sec) > :nth-child(4n + 2) {
+:is(.bank, .buttons, .sec, .barrel) > :nth-child(4n + 2) {
 	--shift-y: -229px;
 }
-:is(.bank, .buttons, .sec) > :nth-child(4n + 3) {
+:is(.bank, .buttons, .sec, .barrel) > :nth-child(4n + 3) {
 	--shift-y: -461px;
 }
-:is(.bank, .buttons, .sec) > :nth-child(4n) {
+:is(.bank, .buttons, .sec, .barrel) > :nth-child(4n) {
 	--shift-y: -97px;
 }
 
@@ -826,8 +902,8 @@ input[type="datetime-local"]:focus-visible {
 	}
 	/* A tab at the back rises a little, ready to be drawn up. */
 	.ptab:not([data-raised="true"]):hover {
-		height: 32px;
-		transition: height 0.2s var(--lift);
+		--rest: 4px;
+		transition: transform 0.2s var(--lift);
 	}
 }
 :is(.push, .key):not(
