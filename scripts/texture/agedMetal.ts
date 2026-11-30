@@ -17,9 +17,9 @@ export interface AgedMetalOptions {
 	size?: number;
 	/** The colour of the bare metal, as #rrggbb. */
 	base?: string;
-	/** Colour of the light caught by the brushing and the sheen. */
+	/** Colour of the light caught by the raised parts and the sheen. */
 	highlight?: string;
-	/** Colour of the grooves left by the brushing. */
+	/** Colour of the hollows and the grain. */
 	shade?: string;
 	/** Colour of the tarnish in the low-lying patches, as #rrggbb. */
 	tarnish?: string;
@@ -32,7 +32,7 @@ export interface AgedMetalOptions {
 const DEFAULTS: Required<AgedMetalOptions> = {
 	title: "Aged metal",
 	seed: 1,
-	size: 480,
+	size: 800,
 	base: "#d4a645",
 	highlight: "#fff4cc",
 	shade: "#5a3608",
@@ -70,8 +70,8 @@ interface Scratch {
 }
 
 /**
- * Scratches mostly follow the grain of the brushing, which runs across; a few
- * run any way, as from knocks.
+ * Scratches of years of handling, faint and running every way: the metal was
+ * finished by hand, with no grain for them to follow.
  */
 export function scratches(
 	count: number,
@@ -80,9 +80,8 @@ export function scratches(
 ): Scratch[] {
 	const out: Scratch[] = [];
 	for (let i = 0; i < count; i++) {
-		const stray = next() < 0.25;
-		const angle = stray ? next() * Math.PI : (next() - 0.5) * (Math.PI / 7);
-		const length = size * (0.04 + next() ** 2 * 0.36);
+		const angle = next() * Math.PI;
+		const length = size * (0.03 + next() ** 2 * 0.25);
 		const x0 = next() * size;
 		const y0 = next() * size;
 		const dx = Math.cos(angle) * length;
@@ -97,7 +96,7 @@ export function scratches(
 			cy: y0 + dy / 2 + Math.cos(angle) * bend,
 			width: 0.35 + next() * 0.8,
 			light: next() < 0.4,
-			opacity: 0.22 + next() * 0.3,
+			opacity: 0.08 + next() * 0.12,
 		});
 	}
 	return out;
@@ -157,16 +156,16 @@ export function agedMetalSvg(options: AgedMetalOptions = {}): string {
 		`<feColorMatrix type="matrix" values="${tint(hex, gain, offset)}"/>`;
 
 	const defs = [
-		// Brushing: long streaks across, some darker, some brighter.
-		filter("brush-dark", noise(0.0025, 0.55, 2) + paint(o.shade, 1.6, -0.78)),
-		filter(
-			"brush-light",
-			noise(0.003, 0.48, 2) + paint(o.highlight, 1.8, -0.86),
-		),
+		// The shallow dents of the hammer that planished the plate by hand:
+		// some hollows in shade, some rises catching the light.
+		filter("dents-dark", noise(0.07, 0.07, 2) + paint(o.shade, 2, -1.02)),
+		filter("dents-light", noise(0.06, 0.06, 2) + paint(o.highlight, 2, -1.02)),
+		// The fine grain of cast metal.
+		filter("grain", noise(0.9, 0.9, 1) + paint(o.shade, 3, -1.5)),
 		// Tarnish gathered in broad, uneven patches.
 		filter(
 			"tarnish",
-			noise(0.004, 0.005, 5) +
+			noise(0.003, 0.0035, 5) +
 				paint(o.tarnish, 1.6 + w * 0.8, -0.86 + w * 0.12),
 		),
 		// A cloudy sheen over the whole plate.
@@ -178,8 +177,9 @@ export function agedMetalSvg(options: AgedMetalOptions = {}): string {
 	const layers = [
 		`<rect width="${s}" height="${s}" fill="${o.base}"/>`,
 		`<rect width="${s}" height="${s}" filter="url(#cloud)" opacity="0.35"/>`,
-		`<rect width="${s}" height="${s}" filter="url(#brush-dark)" opacity="0.22"/>`,
-		`<rect width="${s}" height="${s}" filter="url(#brush-light)" opacity="0.3"/>`,
+		`<rect width="${s}" height="${s}" filter="url(#dents-dark)" opacity="0.16"/>`,
+		`<rect width="${s}" height="${s}" filter="url(#dents-light)" opacity="0.22"/>`,
+		`<rect width="${s}" height="${s}" filter="url(#grain)" opacity="0.18"/>`,
 		`<rect width="${s}" height="${s}" filter="url(#tarnish)" opacity="${f(0.2 + w * 0.5)}"/>`,
 		`<rect width="${s}" height="${s}" filter="url(#pits)" opacity="${f(0.2 + w * 0.4)}"/>`,
 	];

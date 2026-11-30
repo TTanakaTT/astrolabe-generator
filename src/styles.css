@@ -9,26 +9,12 @@
 	 * surface lays its own light and shade over it.
 	 */
 	--texture: none;
-	--texture-size: 480px;
+	--texture-size: 800px;
 	--metal-color: #c99a3c;
-	--metal: var(--texture) 0 0 / var(--texture-size) var(--metal-color);
 	--lit: rgba(255, 246, 214, 0.55);
 	--shaded: rgba(56, 34, 4, 0.3);
 	/* Grey printed on brass, warmed so that it reads. */
 	--etched: #3d2a0e;
-	/* Raised and pressed surfaces for the controls. */
-	--face:
-		linear-gradient(var(--lit), rgba(255, 246, 214, 0) 55%, var(--shaded)),
-		var(--metal);
-	--face-hover:
-		linear-gradient(
-			rgba(255, 246, 214, 0.75),
-			rgba(255, 246, 214, 0.15) 55%,
-			rgba(56, 34, 4, 0.15)
-		),
-		var(--metal);
-	--face-sunk:
-		linear-gradient(rgba(56, 34, 4, 0.38), rgba(56, 34, 4, 0.16)), var(--metal);
 	--raised:
 		inset 0 1px 0 rgba(255, 248, 222, 0.85), 0 1px 1px rgba(0, 0, 0, 0.3),
 		0 3px 7px rgba(0, 0, 0, 0.18);
@@ -86,9 +72,6 @@ input {
 		background 0.15s,
 		color 0.15s;
 }
-.push:hover {
-	background: var(--face-hover);
-}
 .push:active {
 	background: var(--face-sunk);
 	box-shadow: var(--pressed);
@@ -132,9 +115,6 @@ input {
 		box-shadow 0.15s,
 		background 0.15s,
 		color 0.15s;
-}
-.key:hover {
-	background: var(--face-hover);
 }
 .key:active,
 .key[aria-pressed="true"],
@@ -238,11 +218,6 @@ input {
 	transform: perspective(60px) rotateX(6deg);
 	transform-origin: bottom;
 	transition: background 0.15s;
-}
-.ptab:hover::before {
-	background:
-		linear-gradient(rgba(56, 34, 4, 0), rgba(56, 34, 4, 0.28)),
-		var(--texture) var(--plate-shift) / var(--texture-size) var(--metal-color);
 }
 .ptab[data-raised="true"] {
 	z-index: 2;
@@ -710,23 +685,20 @@ input[type="datetime-local"]:focus-visible {
 	border: 1px solid var(--ink);
 	border-radius: 3px;
 	/*
-	 * One pattern twice the slot's width, moved with the knob: its dark half
-	 * ends under the knob's middle, and the dot sits 20px left of that. A
-	 * position of p puts the boundary at (1 − p) of the slot: 25% across when
-	 * off (the dot out of the slot), 75% when on.
+	 * The slot is open to the plate beneath. A dark strip as wide as the slot
+	 * runs in it, moved with the knob: it ends under the knob's middle, 10px
+	 * across the slot when off and 30px when on, and a hole is punched through
+	 * it 20px left of its end, so the plate shows through once it is on.
 	 */
 	background:
-		radial-gradient(circle at 20px 50%, #fff 2.6px, transparent 3.2px),
-		linear-gradient(90deg, #262626 50%, rgba(56, 34, 4, 0.4) 50%), var(--metal);
-	background-size:
-		200% 100%,
-		200% 100%,
-		var(--texture-size);
-	background-position:
-		75% 0,
-		75% 0,
-		0 0;
-	background-repeat: no-repeat, no-repeat, repeat;
+		radial-gradient(
+			circle at 20px 50%,
+			transparent 2.4px,
+			rgba(0, 0, 0, 0.55) 2.9px,
+			#262626 3.6px
+		)
+		-30px 0 / 100% 100% no-repeat,
+		linear-gradient(rgba(56, 34, 4, 0.3), rgba(56, 34, 4, 0.3));
 	box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
 	cursor: pointer;
 	transition: background-position 0.25s var(--ease);
@@ -765,8 +737,7 @@ input[type="datetime-local"]:focus-visible {
 }
 .row.check input:checked {
 	background-position:
-		25% 0,
-		25% 0,
+		-10px 0,
 		0 0;
 }
 .row.check input:checked::before {
@@ -806,6 +777,38 @@ input[type="datetime-local"]:focus-visible {
 	font-size: 12px;
 	color: var(--graphite);
 	line-height: 1.7;
+}
+
+/*
+ * The metal of the controls, and their raised and pressed faces. Each control
+ * cuts its piece from its own part of the texture (--shift-x, --shift-y), so
+ * that keys side by side do not look struck from one die.
+ */
+:is(.push, .key, .row.check input, input[type="range"]) {
+	--metal:
+		var(--texture) var(--shift-x, 0px) var(--shift-y, 0px) / var(--texture-size)
+		var(--metal-color);
+	--face:
+		linear-gradient(var(--lit), rgba(255, 246, 214, 0) 55%, var(--shaded)),
+		var(--metal);
+	--face-sunk:
+		linear-gradient(rgba(56, 34, 4, 0.38), rgba(56, 34, 4, 0.16)), var(--metal);
+}
+/* Steps that do not divide each other, so no two neighbours match. */
+:is(.bank, .buttons, .sec) > :nth-child(3n + 2) {
+	--shift-x: -173px;
+}
+:is(.bank, .buttons, .sec) > :nth-child(3n) {
+	--shift-x: -347px;
+}
+:is(.bank, .buttons, .sec) > :nth-child(4n + 2) {
+	--shift-y: -229px;
+}
+:is(.bank, .buttons, .sec) > :nth-child(4n + 3) {
+	--shift-y: -461px;
+}
+:is(.bank, .buttons, .sec) > :nth-child(4n) {
+	--shift-y: -97px;
 }
 
 /* Stage */
@@ -1067,6 +1070,54 @@ input[type="datetime-local"]:focus-visible {
 }
 .app.expanded .canvas {
 	padding: 58px 8px 8px;
+}
+
+/*
+ * A fingertip's shadow over the controls (see FingerShadow). The finger comes
+ * from below and to the right, so its shadow is a soft, long blot reaching
+ * that way from just past the pointer. Held high over a control it is faint
+ * and blurred; coming down to press, it closes in under the tip and darkens.
+ */
+.finger-shadow {
+	position: fixed;
+	top: 0;
+	left: 0;
+	z-index: 40;
+	width: 0;
+	height: 0;
+	pointer-events: none;
+	mix-blend-mode: multiply;
+}
+.finger-shadow::before {
+	content: "";
+	position: absolute;
+	top: -11px;
+	left: -15px;
+	width: 30px;
+	height: 70px;
+	border-radius: 50% 50% 45% 45% / 32% 32% 68% 68%;
+	background: rgb(70, 42, 6);
+	filter: blur(9px);
+	opacity: 0;
+	transform: translate(12px, 15px) rotate(-38deg);
+	transform-origin: 50% 11px;
+	transition:
+		opacity 0.3s,
+		transform 0.14s var(--ease),
+		filter 0.14s var(--ease);
+}
+.finger-shadow[data-state="over"]::before {
+	opacity: 0.45;
+}
+.finger-shadow[data-state="pressing"]::before {
+	opacity: 0.6;
+	filter: blur(5px);
+	transform: translate(5px, 6px) rotate(-38deg) scale(0.9);
+}
+@media print {
+	.finger-shadow {
+		display: none;
+	}
 }
 
 /* Printing uses pages built from the exported SVG, one part per page. */

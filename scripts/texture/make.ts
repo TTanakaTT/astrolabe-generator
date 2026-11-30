@@ -7,4 +7,4 @@
  */
 import { agedMetalSvg } from "./agedMetal.ts";
 
-console.log(agedMetalSvg({ seed: 3, title: "Aged brass" }));
+console.log(agedMetalSvg({ seed: 3, scratches: 24, title: "Aged brass" }));
