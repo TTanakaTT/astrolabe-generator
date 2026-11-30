@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { clamp } from "../../astro/math";
 import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
+import { markSwitch } from "../haptics";
 import { NumberInput } from "./NumberInput";
 import { scaleTicks } from "./scale";
 import type { Field } from "./schema";
@@ -164,9 +165,7 @@ export function Control({ field, state, sun, onChange, onNow }: Props) {
 					<label className="row check">
 						<input
 							type="checkbox"
-							// Marked as a switch so that iOS gives a tap of haptic feedback
-							// when it is turned (Safari 18 and later). React has no prop for it.
-							ref={(el) => el?.setAttribute("switch", "")}
+							ref={markSwitch}
 							id={id}
 							checked={Boolean(value)}
 							disabled={disabled}
