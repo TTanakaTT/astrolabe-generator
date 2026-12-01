@@ -25,13 +25,11 @@ export interface AstrolabeState {
 	tropics: boolean;
 	plateLabels: boolean;
 	// Rete
-	reteStyle: "cut" | "line";
 	magLimit: number;
+	/** Names engraved along the star pointers, turning with the rete. */
 	starNames: boolean;
-	starUpright: boolean;
 	zodiacStyle: "name" | "symbol";
 	eclTick: number;
-	bars: boolean;
 	// Rule
 	rule: boolean;
 	ruleAngle: number;
@@ -63,6 +61,9 @@ export interface AstrolabeState {
 	// Text and output
 	chartLang: ChartLang;
 	font: "serif" | "sans";
+	/** Black and white line art, or the instrument in coloured metal. */
+	finish: "mono" | "color";
+	/** Line width, for black and white. */
 	lw: number;
 	drag: "rete" | "rule" | "none";
 	diameter: number;

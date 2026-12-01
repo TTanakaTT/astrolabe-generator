@@ -23,16 +23,16 @@ export function isSvg(url: string): boolean {
 }
 
 /**
- * Draws an SVG image once into a bitmap, at up to twice its size for sharp
- * screens, and gives the bitmap's address. Browsers otherwise work out the
- * SVG's noise filters again whenever a surface cut from it is painted, which
- * makes moving plates stutter.
+ * Draws an SVG image once into a bitmap, at up to `maxScale` times its size
+ * for sharp screens, and gives the bitmap's address. Browsers otherwise work
+ * out the SVG's noise filters again whenever a surface cut from it is
+ * painted, which makes moving plates stutter.
  */
-async function rasterize(url: string): Promise<string> {
+export async function rasterize(url: string, maxScale = 2): Promise<string> {
 	const img = new Image();
 	img.src = url;
 	await img.decode();
-	const scale = Math.min(Math.max(window.devicePixelRatio || 1, 1), 2);
+	const scale = Math.min(Math.max(window.devicePixelRatio || 1, 1), maxScale);
 	const canvas = document.createElement("canvas");
 	canvas.width = Math.round(img.naturalWidth * scale);
 	canvas.height = Math.round(img.naturalHeight * scale);

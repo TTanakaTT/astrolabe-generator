@@ -142,6 +142,13 @@ export function plateSvg(g: Geometry): { defs: string; svg: string } {
 		});
 	}
 
-	const svg = `<g id="plate"><g clip-path="url(#cpPlate)">${o}${lab}</g>${circ(0, 0, R, "k")}</g>`;
+	// Sunk in the mater, the plate is shaded by its rim.
+	const shade =
+		st.finish === "color"
+			? `<circle r="${R}" fill="url(#plateShade)" class="shade"/>`
+			: "";
+	const svg =
+		`<g id="plate">${circ(0, 0, R, "m-plate")}<g clip-path="url(#cpPlate)">${o}${lab}</g>` +
+		`${shade}${circ(0, 0, R, "k")}</g>`;
 	return { defs, svg };
 }

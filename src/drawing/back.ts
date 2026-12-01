@@ -4,6 +4,7 @@ import { chartYear } from "../state/derive";
 import type { AstrolabeState } from "../state/types";
 import { type ArmShape, armPath } from "./arm";
 import { RIM, ROUT, ZODIAC_SYMBOLS } from "./constants";
+import { sheen } from "./finish";
 import type { Geometry } from "./geometry";
 import { circ, line, text, textAt, tick } from "./svg";
 
@@ -151,7 +152,9 @@ export function backSvg(g: Geometry): string {
 	// Vernal equinox on the left, increasing clockwise.
 	const thB = (lam: number) => norm360(270 + lam);
 
-	let o = circ(0, 0, ROUT, "k fw") + circ(0, 0, rA0, "n");
+	let o = circ(0, 0, ROUT, "k m-mater");
+	if (st.finish === "color") o += sheen(ROUT);
+	o += circ(0, 0, rA0, "n");
 
 	if (st.altScale) {
 		o += circ(0, 0, rA1, "n");
@@ -232,12 +235,18 @@ export function backSvg(g: Geometry): string {
 	return `<g id="back">${o}</g>`;
 }
 
+/** A turning arm: its artwork, and the outline of its metal for the shadow it casts. */
+export interface ArmArt {
+	art: string;
+	silhouette: string;
+}
+
 /**
  * The alidade (sighting rule) on the back, straight or cranked, with a sight
  * vane on each arm, drawn upright (pointing at the zenith). Turned by
  * `alidadeRotation`.
  */
-export function alidadeSvg(shape: ArmShape): string {
+export function alidadeSvg(shape: ArmShape): ArmArt {
 	const L = ROUT - RIM - 1;
 	const sy = L * 0.6;
 	const d = armPath({
@@ -248,11 +257,16 @@ export function alidadeSvg(shape: ArmShape): string {
 		ends: "both",
 		crankHub: 11,
 	});
-	let o = `<path class="rb" d="${d}"/>${line(0, -L, 0, L, "t")}`;
-	for (const y of [-sy, sy])
-		o += `<rect class="n fw" x="-10" y="${n(y - 3)}" width="20" height="6"/>${circ(0, y, 1.3, "t")}`;
-	o += circ(0, 0, 6.5, "n fw") + circ(0, 0, 1.6, "t");
-	return o;
+	const vane = (y: number) => `x="-10" y="${n(y - 3)}" width="20" height="6"`;
+	let o = `<path class="rb m-alidade" d="${d}"/>${line(0, -L, 0, L, "t")}`;
+	let sil = `<path class="sil" d="${d}"/>`;
+	for (const y of [-sy, sy]) {
+		o += `<rect class="n m-alidade" ${vane(y)}/>${circ(0, y, 1.3, "t")}`;
+		sil += `<rect class="sil" ${vane(y)}/>`;
+	}
+	o += circ(0, 0, 6.5, "n m-alidade") + circ(0, 0, 1.6, "t");
+	sil += circ(0, 0, 6.5, "sil");
+	return { art: o, silhouette: sil };
 }
 
 /** Rotation of the upright alidade for a sighted altitude. */

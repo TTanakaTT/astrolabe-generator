@@ -6,6 +6,7 @@ import {
 	useState,
 } from "react";
 import { atan2, norm180 } from "../astro/math";
+import { materialDefs, SHADOW_OFFSET } from "../drawing/finish";
 import {
 	bestOrientation,
 	type Orientation,
@@ -14,9 +15,9 @@ import {
 	separationLayout,
 	viewBoxString,
 } from "../drawing/layout";
-import type { Rotation, Scene } from "../drawing/scene";
-import { starLabelsSvg } from "../drawing/starLabels";
+import { type Rotation, type Scene, shadowTransform } from "../drawing/scene";
 import { rotate } from "../drawing/svg";
+import { useMaterialImages } from "../hooks/useMaterialImages";
 import { useTween } from "../hooks/useTween";
 import { SvgMarkup } from "./SvgMarkup";
 
@@ -75,12 +76,10 @@ export function AstrolabeCanvas({
 	const t = useTween(separated ? 1 : 0, SEPARATE_MS);
 	const layout = separationLayout(t, orientation, frames);
 
-	const uprightLabels = useMemo(
-		() =>
-			scene.uprightStars
-				? starLabelsSvg(scene.uprightStars, rotation.rete, scene.plateRadius)
-				: null,
-		[scene.uprightStars, scene.plateRadius, rotation.rete],
+	const images = useMaterialImages(scene.finish === "color");
+	const defs = useMemo(
+		() => scene.defs + (images ? materialDefs(images) : ""),
+		[scene.defs, images],
 	);
 
 	/** Angle of the pointer around the centre of the part being turned, clockwise from the top. */
@@ -138,10 +137,18 @@ export function AstrolabeCanvas({
 				aria-label={ariaLabel}
 			>
 				<style>{scene.style}</style>
-				<SvgMarkup tag="defs" markup={scene.defs} />
+				<SvgMarkup tag="defs" markup={defs} />
 				<g transform={translate(layout.plate)}>
 					<SvgMarkup markup={scene.base} />
 				</g>
+				{scene.reteShadow !== null && (
+					<g transform={translate(layout.rete)}>
+						<CastShadow
+							markup={scene.reteShadow}
+							transform={shadowTransform(SHADOW_OFFSET.rete, rotation.rete)}
+						/>
+					</g>
+				)}
 				{scene.rete !== null && (
 					<g ref={reteLayer} transform={translate(layout.rete)}>
 						<SvgMarkup
@@ -149,9 +156,14 @@ export function AstrolabeCanvas({
 							transform={rotate(rotation.rete)}
 							markup={scene.rete}
 						/>
-						{uprightLabels !== null && (
-							<SvgMarkup id="reteLabels" markup={uprightLabels} />
-						)}
+					</g>
+				)}
+				{scene.armShadow !== null && (
+					<g transform={translate(layout.plate)}>
+						<CastShadow
+							markup={scene.armShadow}
+							transform={shadowTransform(SHADOW_OFFSET.arm, rotation.arm)}
+						/>
 					</g>
 				)}
 				{scene.arm !== null && (
@@ -165,5 +177,20 @@ export function AstrolabeCanvas({
 				)}
 			</svg>
 		</div>
+	);
+}
+
+/** The shadow a turning part casts, as in `castShadow`. */
+function CastShadow({
+	markup,
+	transform,
+}: {
+	markup: string;
+	transform: string;
+}) {
+	return (
+		<g opacity={0.45} filter="url(#castShadow)">
+			<SvgMarkup transform={transform} markup={markup} />
+		</g>
 	);
 }

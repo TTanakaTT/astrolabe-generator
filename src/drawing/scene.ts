@@ -1,14 +1,20 @@
 import type { ChartText } from "../i18n/chart";
 import type { AstrolabeState } from "../state/types";
-import { alidadeSvg, backSvg } from "./back";
+import { type ArmArt, alidadeSvg, backSvg } from "./back";
 import { ROUT } from "./constants";
 import { type Box, frameBox, reteBox } from "./dims";
+import {
+	groundShadow,
+	type MaterialImages,
+	materialDefs,
+	SHADOW_OFFSET,
+	shadingDefs,
+} from "./finish";
 import { createGeometry } from "./geometry";
 import { limbSvg } from "./limb";
 import { plateSvg } from "./plate";
-import { type ReteStar, reteSvg } from "./rete";
+import { reteSvg } from "./rete";
 import { ruleSvg } from "./rule";
-import { starLabelsSvg } from "./starLabels";
 import { svgStyle } from "./style";
 import { esc, rotate } from "./svg";
 import { throneSvg } from "./throne";
@@ -24,22 +30,27 @@ export type ArmId = "rule" | "alidade";
 export interface Scene {
 	style: string;
 	defs: string;
+	/** Black and white line art, or the coloured instrument. */
+	finish: AstrolabeState["finish"];
 	/** Frame of the drawing around the instrument. */
 	frame: Box;
 	/** Frame around the rete when it is taken off the plate. */
 	reteFrame: Box;
-	/** Radius of the plate, within which star names are kept. */
-	plateRadius: number;
 	/** Fixed artwork underneath the rete. */
 	base: string;
 	/** Rete artwork at sidereal time 0, or null when not shown. */
 	rete: string | null;
-	/** Stars whose names are laid out in screen space (upright labels), or null. */
-	uprightStars: readonly ReteStar[] | null;
+	/**
+	 * Outline of the rete's metal, for the shadow it casts (colour only), or
+	 * null.
+	 */
+	reteShadow: string | null;
 	/** Which arm `arm` is. */
 	armId: ArmId;
 	/** Rule or alidade artwork drawn unrotated, or null when not shown. */
 	arm: string | null;
+	/** Outline of the arm, for the shadow it casts (colour only), or null. */
+	armShadow: string | null;
 }
 
 export interface Rotation {
@@ -50,37 +61,38 @@ export interface Rotation {
 
 export function buildScene(st: AstrolabeState, chartText: ChartText): Scene {
 	const g = createGeometry(st, chartText);
+	const color = st.finish === "color";
 	const scene: Scene = {
 		style: svgStyle(st),
-		defs: "",
+		defs: color ? shadingDefs() : "",
+		finish: st.finish,
 		frame: frameBox(st.throne),
 		reteFrame: reteBox(g.dims.reach),
-		plateRadius: g.R,
-		base: "",
+		base: color ? groundShadow() : "",
 		rete: null,
-		uprightStars: null,
+		reteShadow: null,
 		armId: st.view === "back" ? "alidade" : "rule",
 		arm: null,
+		armShadow: null,
+	};
+	const setArm = (a: ArmArt) => {
+		scene.arm = a.art;
+		if (color) scene.armShadow = a.silhouette;
 	};
 
-	const addRete = () => {
-		const rete = reteSvg(g);
-		scene.rete = rete.body;
-		if (st.starNames && st.starUpright) scene.uprightStars = rete.stars;
-	};
-
+	if (st.throne) scene.base += throneSvg(color);
 	if (st.view === "back") {
-		if (st.throne) scene.base += throneSvg();
 		scene.base += backSvg(g);
-		scene.arm = alidadeSvg(st.alidadeShape);
+		setArm(alidadeSvg(st.alidadeShape));
 	} else {
-		if (st.throne) scene.base += throneSvg();
 		scene.base += limbSvg(g);
 		const plate = plateSvg(g);
 		scene.defs += plate.defs;
 		scene.base += plate.svg;
-		addRete();
-		if (st.rule) scene.arm = ruleSvg(st, g.dims.reach, st.ruleDec ? g : null);
+		const rete = reteSvg(g);
+		scene.rete = rete.body;
+		if (color) scene.reteShadow = rete.silhouette;
+		if (st.rule) setArm(ruleSvg(st, g.dims.reach, st.ruleDec ? g : null));
 	}
 	return scene;
 }
@@ -104,9 +116,21 @@ export function partScene(scene: Scene, part: Part): Scene {
 		case "front":
 			return scene;
 		case "plate":
-			return { ...scene, rete: null, uprightStars: null, arm: null };
+			return {
+				...scene,
+				rete: null,
+				reteShadow: null,
+				arm: null,
+				armShadow: null,
+			};
 		case "rete":
-			return { ...scene, defs: "", base: "", arm: null };
+			return {
+				...scene,
+				defs: scene.finish === "color" ? shadingDefs() : "",
+				base: "",
+				arm: null,
+				armShadow: null,
+			};
 	}
 }
 
@@ -115,6 +139,8 @@ export interface SerializeOptions {
 	size?: [string, string];
 	/** Paint a white background (needed for raster export). */
 	background?: boolean;
+	/** Images of the metals, for a coloured scene. */
+	materials?: MaterialImages;
 	ariaLabel?: string;
 }
 
@@ -132,20 +158,45 @@ export function serializeScene(
 		? `<rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="#fff"/>`
 		: "";
 	let body = scene.base;
+	if (scene.reteShadow !== null)
+		body += castShadow(scene.reteShadow, SHADOW_OFFSET.rete, rot.rete);
 	if (scene.rete !== null)
 		body += `<g id="rete" transform="${rotate(rot.rete)}">${scene.rete}</g>`;
-	if (scene.uprightStars)
-		body += `<g id="reteLabels">${starLabelsSvg(scene.uprightStars, rot.rete, scene.plateRadius)}</g>`;
+	if (scene.armShadow !== null)
+		body += castShadow(scene.armShadow, SHADOW_OFFSET.arm, rot.arm);
 	if (scene.arm !== null)
 		body += `<g id="${scene.armId}" transform="${rotate(rot.arm)}">${scene.arm}</g>`;
+	const defs =
+		scene.defs +
+		(scene.finish === "color" && opt.materials
+			? materialDefs(opt.materials)
+			: "");
 	const label = opt.ariaLabel
 		? ` role="img" aria-label="${esc(opt.ariaLabel)}"`
 		: "";
 	return (
 		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f.x} ${f.y} ${f.w} ${f.h}"${size}${label}>` +
-		`<style>${scene.style}</style><defs>${scene.defs}</defs>${bg}${body}</svg>`
+		`<style>${scene.style}</style><defs>${defs}</defs>${bg}${body}</svg>`
 	);
 }
+
+/**
+ * The shadow cast by a turning part: its outline, turned with it, blurred
+ * and moved away from the light, which stays put however the part turns.
+ */
+export function castShadow(
+	silhouette: string,
+	offset: readonly [number, number],
+	rot: number,
+): string {
+	return `<g opacity="0.45" filter="url(#castShadow)"><g transform="${shadowTransform(offset, rot)}">${silhouette}</g></g>`;
+}
+
+/** Transform of a shadow cast by a part turned by `rot`. */
+export const shadowTransform = (
+	offset: readonly [number, number],
+	rot: number,
+) => `translate(${offset[0]} ${offset[1]}) ${rotate(rot)}`;
 
 /** Physical export size in millimetres for the configured outer diameter. */
 export function exportSizeMm(st: AstrolabeState): { w: number; h: number } {

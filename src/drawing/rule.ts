@@ -1,6 +1,7 @@
 import { round2 as n } from "../astro/math";
 import type { AstrolabeState } from "../state/types";
 import { armPath } from "./arm";
+import type { ArmArt } from "./back";
 import type { Geometry } from "./geometry";
 import { circ, line, text } from "./svg";
 
@@ -44,7 +45,7 @@ export function ruleSvg(
 	st: Pick<AstrolabeState, "ruleShape" | "ruleEnds">,
 	reach: number,
 	g: Geometry | null,
-): string {
+): ArmArt {
 	const L = reach - 1;
 	const crank = st.ruleShape === "crank";
 	const w = crank ? (g ? 11 : 8) : g ? 7 : 5;
@@ -62,8 +63,10 @@ export function ruleSvg(
 			: declinationScale(g, w * 0.7, -w * 0.45)
 		: "";
 	const edgeEnd = st.ruleEnds === "both" ? L : 0;
-	return (
-		`<path class="rb" d="${d}"/>${line(0, -L, 0, edgeEnd, "t")}${scale}` +
-		`${circ(0, 0, 6, "n fw")}${circ(0, 0, 1.6, "t")}`
-	);
+	return {
+		art:
+			`<path class="rb m-rule" d="${d}"/>${line(0, -L, 0, edgeEnd, "t")}${scale}` +
+			`${circ(0, 0, 6, "n m-rule")}${circ(0, 0, 1.6, "t")}`,
+		silhouette: `<path class="sil" d="${d}"/>${circ(0, 0, 6, "sil")}`,
+	};
 }

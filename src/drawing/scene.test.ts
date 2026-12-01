@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 import { getChartText } from "../i18n/chart";
 import { DEFAULT_STATE } from "../state/defaults";
 import type { AstrolabeState, View } from "../state/types";
-import { buildScene, exportSizeMm, partScene, viewParts } from "./scene";
+import { MATERIALS, type MaterialImages } from "./finish";
+import {
+	buildScene,
+	exportSizeMm,
+	partScene,
+	serializeScene,
+	viewParts,
+} from "./scene";
 
 const VIEWS: View[] = ["front", "back"];
 const st: AstrolabeState = { ...DEFAULT_STATE, dt: "2026-06-21T12:00" };
@@ -16,6 +23,8 @@ describe("buildScene", () => {
 			for (const view of VIEWS) {
 				const sc = scene({ ...st, lat, view });
 				const svg = [sc.defs, sc.base, sc.rete ?? "", sc.arm ?? ""].join("");
+				const color = scene({ ...st, lat, view, finish: "color" });
+				expect(color.reteShadow ?? "").not.toMatch(/NaN|Infinity/);
 				expect(svg.length).toBeGreaterThan(0);
 				expect(svg).not.toMatch(/NaN|Infinity|undefined/);
 			}
@@ -86,14 +95,103 @@ describe("view parts", () => {
 		const sc = scene(st);
 		const plate = partScene(sc, "plate");
 		expect(plate.base).toBe(sc.base);
-		expect([plate.rete, plate.uprightStars, plate.arm]).toEqual([
-			null,
-			null,
-			null,
-		]);
+		expect([plate.rete, plate.arm]).toEqual([null, null]);
 		const rete = partScene(sc, "rete");
 		expect([rete.base, rete.defs, rete.arm]).toEqual(["", "", null]);
-		expect(rete.uprightStars).toBe(sc.uprightStars);
+		expect(rete.rete).toBe(sc.rete);
+	});
+
+	it("takes the rete's shadow with it, and leaves none on the plate", () => {
+		const sc = scene({ ...st, finish: "color" });
+		const plate = partScene(sc, "plate");
+		expect([plate.reteShadow, plate.armShadow]).toEqual([null, null]);
+		const rete = partScene(sc, "rete");
+		expect(rete.reteShadow).toBe(sc.reteShadow);
+		expect(rete.defs).toContain('id="castShadow"');
+	});
+});
+
+describe("rete", () => {
+	const names = (sc: ReturnType<typeof scene>) =>
+		[...(sc.rete ?? "").matchAll(/>([^<]+)<\/text>/g)].map((m) => m[1]);
+
+	it("engraves the star names on the rete, turning with it", () => {
+		const sc = scene(st);
+		expect(names(sc)).toContain("Sirius");
+		expect(names(scene({ ...st, starNames: false }))).not.toContain("Sirius");
+	});
+
+	it("gives a named star a longer pointer to carry its name", () => {
+		const pointers = (s: AstrolabeState) => (scene(s).rete ?? "").length;
+		expect(pointers(st)).toBeGreaterThan(pointers({ ...st, starNames: false }));
+	});
+
+	it("is always cut out, with its cross bars", () => {
+		const rete = scene(st).rete ?? "";
+		expect(rete).toContain('class="re"');
+		expect(rete).toMatch(/class="rf m-rete" d="M-[\d.]+,-2.5H/);
+	});
+});
+
+describe("finish", () => {
+	const color: AstrolabeState = { ...st, finish: "color" };
+
+	it("draws black and white line art without shadows", () => {
+		const sc = scene(st);
+		expect([sc.reteShadow, sc.armShadow]).toEqual([null, null]);
+		expect(sc.style).toContain("fill:#fff");
+		expect(sc.style).not.toContain("url(#tx-");
+	});
+
+	it("fills each part with its own metal in colour", () => {
+		const sc = scene(color);
+		for (const m of MATERIALS) expect(sc.style).toContain(`url(#tx-${m})`);
+		expect(sc.base).toContain("m-mater");
+		expect(sc.base).toContain("m-plate");
+		expect(sc.base).toContain("m-throne");
+		expect(sc.rete).toContain("m-rete");
+		expect(sc.arm).toContain("m-rule");
+		expect(scene({ ...color, view: "back" }).arm).toContain("m-alidade");
+	});
+
+	it("casts the shadows of the turning parts in colour", () => {
+		const sc = scene(color);
+		expect(sc.reteShadow).toContain('class="sil"');
+		expect(sc.armShadow).toContain('class="sil"');
+		const svg = serializeScene(sc, { rete: 30, arm: 10 });
+		expect(svg).toContain('filter="url(#castShadow)"');
+		expect(svg).toContain("translate(1.8 2.4) rotate(30)");
+	});
+
+	it("carries the metals' images in a saved coloured drawing", () => {
+		const images = Object.fromEntries(
+			MATERIALS.map((m) => [m, `data:image/png;base64,${m}`]),
+		) as MaterialImages;
+		const svg = serializeScene(
+			scene(color),
+			{ rete: 0, arm: 0 },
+			{
+				materials: images,
+			},
+		);
+		for (const m of MATERIALS) {
+			expect(svg).toContain(`<pattern id="tx-${m}"`);
+			expect(svg).toContain(images[m]);
+		}
+		const mono = serializeScene(
+			scene(st),
+			{ rete: 0, arm: 0 },
+			{
+				materials: images,
+			},
+		);
+		expect(mono).not.toContain("<pattern");
+	});
+
+	it("applies the line width to black and white only", () => {
+		const style = (s: AstrolabeState) => scene(s).style;
+		expect(style({ ...st, lw: 2 })).not.toBe(style(st));
+		expect(style({ ...color, lw: 2 })).toBe(style(color));
 	});
 });
 

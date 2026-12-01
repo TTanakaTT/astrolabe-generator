@@ -157,21 +157,11 @@
 		"plateLabels": {
 			"label": "Labels"
 		},
-		"reteStyle": {
-			"label": "Rete display",
-			"options": {
-				"cut": "Cut out",
-				"line": "Outline"
-			}
-		},
 		"magLimit": {
 			"label": "Limiting magnitude"
 		},
 		"starNames": {
 			"label": "Star names"
-		},
-		"starUpright": {
-			"label": "Keep names upright"
 		},
 		"zodiacStyle": {
 			"label": "Zodiac sign style",
@@ -187,9 +177,6 @@
 				"2": "2°",
 				"5": "5°"
 			}
-		},
-		"bars": {
-			"label": "Reinforcing bars"
 		},
 		"rule": {
 			"label": "Attach"
@@ -303,6 +290,13 @@
 			"options": {
 				"serif": "Serif",
 				"sans": "Sans"
+			}
+		},
+		"finish": {
+			"label": "Finish",
+			"options": {
+				"mono": "Black & white",
+				"color": "Coloured"
 			}
 		},
 		"lw": {

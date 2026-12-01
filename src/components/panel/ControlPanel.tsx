@@ -165,6 +165,7 @@ export function ControlPanel({ state, sun, onChange, actions, footer }: Props) {
 					</p>
 				);
 			default:
+				if (item.shown && !item.shown(state)) return null;
 				return (
 					<Control
 						key={item.key}

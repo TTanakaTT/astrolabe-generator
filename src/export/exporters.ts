@@ -9,10 +9,15 @@ import {
 	viewParts,
 } from "../drawing/scene";
 import { scopeIds } from "../drawing/svg";
+import { materialImages } from "../materials/parts";
 import type { AstrolabeState } from "../state/types";
 
 const PNG_DPI = 300;
 const PNG_MAX_PX = 7000;
+
+/** The metals a saved drawing carries within itself, when it is coloured. */
+const materialsFor = (scene: Scene) =>
+	scene.finish === "color" ? materialImages() : undefined;
 
 function download(blob: Blob, name: string): void {
 	const a = document.createElement("a");
@@ -40,6 +45,7 @@ function partSvg(
 	return serializeScene(partScene(scene, part), rot, {
 		size: [`${n(size.w)}mm`, `${n(size.h)}mm`],
 		ariaLabel,
+		materials: materialsFor(scene),
 	});
 }
 
@@ -88,6 +94,7 @@ function savePartPng(
 	const svg = serializeScene(partScene(scene, part), rot, {
 		size: [String(w), String(h)],
 		background: true,
+		materials: materialsFor(scene),
 	});
 	const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
 

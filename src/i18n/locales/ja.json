@@ -157,21 +157,11 @@
 		"plateLabels": {
 			"label": "文字"
 		},
-		"reteStyle": {
-			"label": "リートの表示方法",
-			"options": {
-				"cut": "切り抜き",
-				"line": "輪郭線"
-			}
-		},
 		"magLimit": {
 			"label": "限界等級"
 		},
 		"starNames": {
 			"label": "恒星名"
-		},
-		"starUpright": {
-			"label": "恒星名を水平に保持"
 		},
 		"zodiacStyle": {
 			"label": "黄道十二宮の表記",
@@ -187,9 +177,6 @@
 				"2": "2°",
 				"5": "5°"
 			}
-		},
-		"bars": {
-			"label": "補強バー"
 		},
 		"rule": {
 			"label": "装着"
@@ -303,6 +290,13 @@
 			"options": {
 				"serif": "明朝",
 				"sans": "ゴシック"
+			}
+		},
+		"finish": {
+			"label": "仕上げ",
+			"options": {
+				"mono": "白黒",
+				"color": "色付き"
 			}
 		},
 		"lw": {

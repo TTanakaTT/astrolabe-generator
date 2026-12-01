@@ -45,6 +45,8 @@ interface FieldBase {
 	/** A few words after the label saying what the line or scale shows. */
 	note?: boolean;
 	lock?: Lock;
+	/** Shown only while this holds; always shown without it. */
+	shown?: (st: AstrolabeState) => boolean;
 }
 
 /**
@@ -323,13 +325,11 @@ export const PANEL: readonly PanelTab[] = [
 						minor: 0.5,
 					},
 					{ type: "check", key: "starNames" },
-					{ type: "check", key: "starUpright" },
 					{
 						type: "choice",
 						key: "eclTick",
 						options: [1, 2, 5],
 					},
-					{ type: "check", key: "bars" },
 				],
 			},
 			{
@@ -402,6 +402,7 @@ export const PANEL: readonly PanelTab[] = [
 					},
 					{ type: "choice", key: "zodiacStyle", options: ["name", "symbol"] },
 					{ type: "choice", key: "font", options: ["serif", "sans"] },
+					{ type: "choice", key: "finish", options: ["mono", "color"] },
 					{
 						type: "slider",
 						key: "lw",
@@ -410,11 +411,8 @@ export const PANEL: readonly PanelTab[] = [
 						step: 0.05,
 						major: 0.5,
 						minor: 0.1,
-					},
-					{
-						type: "choice",
-						key: "reteStyle",
-						options: ["cut", "line"],
+						// The coloured metal is engraved at fixed widths.
+						shown: (s) => s.finish === "mono",
 					},
 					{ type: "choice", key: "drag", options: ["rete", "rule", "none"] },
 				],
