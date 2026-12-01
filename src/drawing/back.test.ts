@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getChartText } from "../i18n/chart";
 import { DEFAULT_STATE } from "../state/defaults";
 import type { AstrolabeState } from "../state/types";
-import { backQuadrants, backRings, turnAlidade } from "./back";
+import { asrAltitude, backQuadrants, backRings, turnAlidade } from "./back";
 import { RIM, ROUT } from "./constants";
 import { buildScene } from "./scene";
 
@@ -99,5 +99,25 @@ describe("turning the alidade", () => {
 		expect(turnAlidade(85, -10)).toBe(-85);
 		expect(turnAlidade(-85, 10)).toBe(85);
 		expect(turnAlidade(0, 720)).toBe(0);
+	});
+});
+
+describe("ʿaṣr curves", () => {
+	it("give the altitude when the shadow has grown by one or two lengths", () => {
+		expect(asrAltitude(90, 1)).toBeCloseTo(45);
+		expect(asrAltitude(90, 2)).toBeCloseTo(26.565, 3);
+		// Noon at 45°: the shadow at noon is one length, so it must reach two.
+		expect(asrAltitude(45, 1)).toBeCloseTo(26.565, 3);
+	});
+
+	it("are drawn in the unequal-hour quarter, or in its place", () => {
+		const svg = back({ ...st, asr: true });
+		expect(svg.match(/ASR \d/g)).toEqual(["ASR 1", "ASR 2"]);
+		const alone = back({ ...st, asr: true, hourArcs: false, sineQ: false });
+		expect(alone.match(/ASR 1/g)).toHaveLength(2);
+		expect(backQuadrants({ ...st, asr: true, hourArcs: false }).arcs).toEqual([
+			{ sx: 1, sy: -1 },
+		]);
+		expect(back(st)).not.toContain("ASR");
 	});
 });

@@ -4,7 +4,11 @@ import { type ArmArt, alidadeSvg, backSvg } from "./back";
 import { ROUT } from "./constants";
 import { type Box, frameBox, reteBox } from "./dims";
 import {
+	castShadow,
+	gloss,
+	grooves,
 	groundShadow,
+	litEdge,
 	type MaterialImages,
 	materialDefs,
 	SHADOW_OFFSET,
@@ -16,8 +20,8 @@ import { plateSvg } from "./plate";
 import { reteSvg } from "./rete";
 import { ruleSvg } from "./rule";
 import { svgStyle } from "./style";
-import { esc, rotate } from "./svg";
-import { throneSvg } from "./throne";
+import { circlePath, esc, rotate } from "./svg";
+import { throneOutline, throneSvg } from "./throne";
 
 /** The arm turning over the face: the rule on the front, the alidade on the back. */
 export type ArmId = "rule" | "alidade";
@@ -51,6 +55,11 @@ export interface Scene {
 	arm: string | null;
 	/** Outline of the arm, for the shadow it casts (colour only), or null. */
 	armShadow: string | null;
+	/**
+	 * The gloss laid over the assembled instrument, turning parts and all
+	 * (colour only), or null.
+	 */
+	gloss: string | null;
 }
 
 export interface Rotation {
@@ -74,21 +83,28 @@ export function buildScene(st: AstrolabeState, chartText: ChartText): Scene {
 		armId: st.view === "back" ? "alidade" : "rule",
 		arm: null,
 		armShadow: null,
+		gloss: color
+			? gloss(circlePath(0, 0, ROUT) + (st.throne ? throneOutline() : ""))
+			: null,
+	};
+	// In colour the deep lines of each fixed part catch the light below them.
+	const addFixed = (art: string) => {
+		scene.base += color ? art + grooves(art) : art;
 	};
 	const setArm = (a: ArmArt) => {
 		scene.arm = a.art;
 		if (color) scene.armShadow = a.silhouette;
 	};
 
-	if (st.throne) scene.base += throneSvg(color);
+	if (st.throne) addFixed(throneSvg(color));
 	if (st.view === "back") {
-		scene.base += backSvg(g);
+		addFixed(backSvg(g));
 		setArm(alidadeSvg(st.alidadeShape));
 	} else {
-		scene.base += limbSvg(g);
+		addFixed(limbSvg(g));
 		const plate = plateSvg(g);
 		scene.defs += plate.defs;
-		scene.base += plate.svg;
+		addFixed(plate.svg);
 		const rete = reteSvg(g);
 		scene.rete = rete.body;
 		if (color) scene.reteShadow = rete.silhouette;
@@ -122,6 +138,7 @@ export function partScene(scene: Scene, part: Part): Scene {
 				reteShadow: null,
 				arm: null,
 				armShadow: null,
+				gloss: null,
 			};
 		case "rete":
 			return {
@@ -130,6 +147,7 @@ export function partScene(scene: Scene, part: Part): Scene {
 				base: "",
 				arm: null,
 				armShadow: null,
+				gloss: null,
 			};
 	}
 }
@@ -158,14 +176,23 @@ export function serializeScene(
 		? `<rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="#fff"/>`
 		: "";
 	let body = scene.base;
-	if (scene.reteShadow !== null)
-		body += castShadow(scene.reteShadow, SHADOW_OFFSET.rete, rot.rete);
 	if (scene.rete !== null)
-		body += `<g id="rete" transform="${rotate(rot.rete)}">${scene.rete}</g>`;
-	if (scene.armShadow !== null)
-		body += castShadow(scene.armShadow, SHADOW_OFFSET.arm, rot.arm);
+		body += turningPart(
+			"rete",
+			scene.rete,
+			scene.reteShadow,
+			SHADOW_OFFSET.rete,
+			rot.rete,
+		);
 	if (scene.arm !== null)
-		body += `<g id="${scene.armId}" transform="${rotate(rot.arm)}">${scene.arm}</g>`;
+		body += turningPart(
+			scene.armId,
+			scene.arm,
+			scene.armShadow,
+			SHADOW_OFFSET.arm,
+			rot.arm,
+		);
+	if (scene.gloss !== null) body += scene.gloss;
 	const defs =
 		scene.defs +
 		(scene.finish === "color" && opt.materials
@@ -181,22 +208,27 @@ export function serializeScene(
 }
 
 /**
- * The shadow cast by a turning part: its outline, turned with it, blurred
- * and moved away from the light, which stays put however the part turns.
+ * A part turned by `rot`. In colour (when it has an outline, `silhouette`)
+ * it casts its shadow `offset` away from the light, its edge towards the
+ * light is lit, and its deep lines catch the light below them; the light
+ * stays put however the part turns.
  */
-export function castShadow(
-	silhouette: string,
+function turningPart(
+	id: string,
+	art: string,
+	silhouette: string | null,
 	offset: readonly [number, number],
 	rot: number,
 ): string {
-	return `<g opacity="0.45" filter="url(#castShadow)"><g transform="${shadowTransform(offset, rot)}">${silhouette}</g></g>`;
+	const part = `<g id="${id}" transform="${rotate(rot)}">${art}</g>`;
+	if (silhouette === null) return part;
+	return (
+		castShadow(silhouette, offset, rot) +
+		litEdge(silhouette, rot) +
+		part +
+		grooves(art, rot)
+	);
 }
-
-/** Transform of a shadow cast by a part turned by `rot`. */
-export const shadowTransform = (
-	offset: readonly [number, number],
-	rot: number,
-) => `translate(${offset[0]} ${offset[1]}) ${rotate(rot)}`;
 
 /** Physical export size in millimetres for the configured outer diameter. */
 export function exportSizeMm(st: AstrolabeState): { w: number; h: number } {

@@ -25,11 +25,11 @@ npm run texture    # regenerate the default texture, src/materials/texture.svg
 Every metal surface of the interface (plates, tabs, keys, switches, faders) is cut from one image,
 `src/materials/texture.svg`, which `applyTexture` in `src/materials/texture.ts` puts in the CSS
 variable `--texture`. Any image can take its place; each surface adds its own light and shade.
-The default is drawn by `scripts/texture/` with `agedMetalSvg` in `src/materials/agedMetal.ts`.
 
-In the coloured finish the plate of the drawing is cut from the same texture, and every other part
-(mater, throne, ring, rete, rule, alidade) from an older metal of its own, made by `agedMetalSvg` from
-the settings in `src/materials/parts.ts`.
+In the coloured finish each part of the astrolabe is cut from its own SVG file in `src/materials/`:
+the plate from `texture.svg`, and the mater, throne, ring, rete, rule and alidade from older, more
+worn metals (`mater.svg`, `throne.svg` and so on). `npm run texture` makes every one of these files
+with `agedMetalSvg` (`src/materials/agedMetal.ts`) from the settings in `src/materials/metals.ts`.
 
 `npm run verify` must pass before changes are pushed. CI (`.github/workflows/ci.yml`) runs it, plus the build, on every pull request and on pushes to `main`. For Claude Code, a hook in `.claude/settings.json` runs it before every commit, push or pull request and blocks the action if it fails.
 

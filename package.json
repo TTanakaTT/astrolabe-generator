@@ -15,7 +15,7 @@
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"verify": "biome ci && tsc --noEmit && vitest run",
-		"texture": "node --experimental-strip-types --no-warnings scripts/texture/make.ts > src/materials/texture.svg"
+		"texture": "for m in texture mater throne ring rete rule alidade; do node --experimental-strip-types --no-warnings scripts/texture/make.ts $m > src/materials/$m.svg || exit 1; done"
 	},
 	"dependencies": {
 		"i18next": "^27.2.10",

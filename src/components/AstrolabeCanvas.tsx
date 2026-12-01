@@ -6,7 +6,14 @@ import {
 	useState,
 } from "react";
 import { atan2, norm180 } from "../astro/math";
-import { materialDefs, SHADOW_OFFSET } from "../drawing/finish";
+import {
+	GROOVE_OFFSET,
+	grooveArt,
+	lightTransform,
+	materialDefs,
+	RIM_OFFSET,
+	SHADOW_OFFSET,
+} from "../drawing/finish";
 import {
 	bestOrientation,
 	type Orientation,
@@ -15,7 +22,7 @@ import {
 	separationLayout,
 	viewBoxString,
 } from "../drawing/layout";
-import { type Rotation, type Scene, shadowTransform } from "../drawing/scene";
+import type { Rotation, Scene } from "../drawing/scene";
 import { rotate } from "../drawing/svg";
 import { useMaterialImages } from "../hooks/useMaterialImages";
 import { useTween } from "../hooks/useTween";
@@ -81,6 +88,15 @@ export function AstrolabeCanvas({
 		() => scene.defs + (images ? materialDefs(images) : ""),
 		[scene.defs, images],
 	);
+	const reteGrooves = useMemo(
+		() =>
+			scene.reteShadow !== null && scene.rete ? grooveArt(scene.rete) : null,
+		[scene.rete, scene.reteShadow],
+	);
+	const armGrooves = useMemo(
+		() => (scene.armShadow !== null && scene.arm ? grooveArt(scene.arm) : null),
+		[scene.arm, scene.armShadow],
+	);
 
 	/** Angle of the pointer around the centre of the part being turned, clockwise from the top. */
 	const angleAt = (e: PointerEvent, target: DragTarget): number | null => {
@@ -141,38 +157,43 @@ export function AstrolabeCanvas({
 				<g transform={translate(layout.plate)}>
 					<SvgMarkup markup={scene.base} />
 				</g>
-				{scene.reteShadow !== null && (
-					<g transform={translate(layout.rete)}>
-						<CastShadow
-							markup={scene.reteShadow}
-							transform={shadowTransform(SHADOW_OFFSET.rete, rotation.rete)}
-						/>
-					</g>
-				)}
 				{scene.rete !== null && (
-					<g ref={reteLayer} transform={translate(layout.rete)}>
-						<SvgMarkup
-							id="rete"
-							transform={rotate(rotation.rete)}
-							markup={scene.rete}
+					<g transform={translate(layout.rete)}>
+						<LightBelow
+							silhouette={scene.reteShadow}
+							offset={SHADOW_OFFSET.rete}
+							rot={rotation.rete}
 						/>
-					</g>
-				)}
-				{scene.armShadow !== null && (
-					<g transform={translate(layout.plate)}>
-						<CastShadow
-							markup={scene.armShadow}
-							transform={shadowTransform(SHADOW_OFFSET.arm, rotation.arm)}
-						/>
+						<g ref={reteLayer}>
+							<SvgMarkup
+								id="rete"
+								transform={rotate(rotation.rete)}
+								markup={scene.rete}
+							/>
+						</g>
+						<Grooves markup={reteGrooves} rot={rotation.rete} />
 					</g>
 				)}
 				{scene.arm !== null && (
-					<g ref={armLayer} transform={translate(layout.plate)}>
-						<SvgMarkup
-							id={scene.armId}
-							transform={rotate(rotation.arm)}
-							markup={scene.arm}
+					<g transform={translate(layout.plate)}>
+						<LightBelow
+							silhouette={scene.armShadow}
+							offset={SHADOW_OFFSET.arm}
+							rot={rotation.arm}
 						/>
+						<g ref={armLayer}>
+							<SvgMarkup
+								id={scene.armId}
+								transform={rotate(rotation.arm)}
+								markup={scene.arm}
+							/>
+						</g>
+						<Grooves markup={armGrooves} rot={rotation.arm} />
+					</g>
+				)}
+				{scene.gloss !== null && (
+					<g transform={translate(layout.plate)}>
+						<SvgMarkup markup={scene.gloss} />
 					</g>
 				)}
 			</svg>
@@ -180,17 +201,47 @@ export function AstrolabeCanvas({
 	);
 }
 
-/** The shadow a turning part casts, as in `castShadow`. */
-function CastShadow({
-	markup,
-	transform,
+/**
+ * What the light lays under a turning part in colour, as in `turningPart`:
+ * the shadow it casts and its lit edge. The light stays put as it turns.
+ */
+function LightBelow({
+	silhouette,
+	offset,
+	rot,
 }: {
-	markup: string;
-	transform: string;
+	silhouette: string | null;
+	offset: readonly [number, number];
+	rot: number;
 }) {
+	if (silhouette === null) return null;
 	return (
-		<g opacity={0.45} filter="url(#castShadow)">
-			<SvgMarkup transform={transform} markup={markup} />
+		<>
+			<g opacity={0.45} filter="url(#castShadow)">
+				<SvgMarkup
+					transform={lightTransform(offset, rot)}
+					markup={silhouette}
+				/>
+			</g>
+			<g className="lit" opacity={0.7}>
+				<SvgMarkup
+					transform={lightTransform(RIM_OFFSET, rot)}
+					markup={silhouette}
+				/>
+			</g>
+		</>
+	);
+}
+
+/** The light edges of a turning part's grooves, as in `grooves`. */
+function Grooves({ markup, rot }: { markup: string | null; rot: number }) {
+	if (markup === null) return null;
+	return (
+		<g className="gl">
+			<SvgMarkup
+				transform={lightTransform(GROOVE_OFFSET, rot)}
+				markup={markup}
+			/>
 		</g>
 	);
 }

@@ -3,6 +3,7 @@
 	"west": "OCCIDENS",
 	"latNorth": "LATITVDO {value}",
 	"latSouth": "LATITVDO {value} AVSTR.",
+	"asr": "ASR",
 	"months": [
 		"IAN",
 		"FEB",

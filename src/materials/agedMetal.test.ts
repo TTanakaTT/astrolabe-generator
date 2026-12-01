@@ -126,3 +126,17 @@ describe("older metals", () => {
 		expect(Number(m?.[1])).toBeGreaterThan(Number(m?.[2]) * 10);
 	});
 });
+
+describe("scratch size", () => {
+	it("makes the scratches shorter and finer when scaled down", () => {
+		const big = scratches(100, 1000, random(4));
+		const fine = scratches(100, 1000, random(4), 0.1);
+		const len = (s: (typeof big)[number]) =>
+			Math.hypot(s.x1 - s.x0, s.y1 - s.y0);
+		const max = (xs: number[]) => Math.max(...xs);
+		expect(max(fine.map(len))).toBeLessThan(max(big.map(len)) * 0.11);
+		expect(max(fine.map((s) => s.width))).toBeLessThan(
+			max(big.map((s) => s.width)),
+		);
+	});
+});

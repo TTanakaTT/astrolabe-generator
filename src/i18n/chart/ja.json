@@ -3,6 +3,7 @@
 	"west": "西",
 	"latNorth": "北緯 {value}",
 	"latSouth": "南緯 {value}",
+	"asr": "アスル",
 	"months": [
 		"1月",
 		"2月",

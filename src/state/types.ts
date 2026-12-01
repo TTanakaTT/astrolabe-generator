@@ -22,6 +22,8 @@ export interface AstrolabeState {
 	aziStep: number;
 	twilight: "none" | "6" | "12" | "18" | "all";
 	unequal: boolean;
+	/** Lines of the twelve astrological houses below the horizon, and how they are divided. */
+	houses: "none" | "regio" | "campanus";
 	tropics: boolean;
 	plateLabels: boolean;
 	// Rete
@@ -39,7 +41,7 @@ export interface AstrolabeState {
 	/** Pointed at both ends, or at one end only. */
 	ruleEnds: "both" | "one";
 	// Limb and throne
-	hourStyle: "roman" | "0-23" | "24" | "none";
+	hourStyle: "roman" | "arabic" | "0-23" | "24" | "none";
 	hourDiv: number;
 	degStyle: "360" | "quad" | "none";
 	throne: boolean;
@@ -49,6 +51,8 @@ export interface AstrolabeState {
 	calendar: boolean;
 	sineQ: boolean;
 	hourArcs: boolean;
+	/** Curves for the beginning and end of the afternoon prayer (ʿaṣr). */
+	asr: boolean;
 	shadow: boolean;
 	alidadeAngle: number;
 	alidadeShape: "straight" | "crank";

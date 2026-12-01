@@ -45,8 +45,6 @@ interface FieldBase {
 	/** A few words after the label saying what the line or scale shows. */
 	note?: boolean;
 	lock?: Lock;
-	/** Shown only while this holds; always shown without it. */
-	shown?: (st: AstrolabeState) => boolean;
 }
 
 /**
@@ -253,7 +251,7 @@ export const PANEL: readonly PanelTab[] = [
 					{
 						type: "choice",
 						key: "hourStyle",
-						options: ["roman", "0-23", "24", "none"],
+						options: ["roman", "arabic", "0-23", "24", "none"],
 					},
 					{
 						type: "choice",
@@ -276,7 +274,8 @@ export const PANEL: readonly PanelTab[] = [
 						type: "choice",
 						key: "almStep",
 						degreeOptions: true,
-						options: [1, 2, 3, 5, 10, 15],
+						options: [1, 2, 3, 5, 6, 10, 12, 15],
+						columns: 4,
 					},
 					{
 						type: "choice",
@@ -291,6 +290,13 @@ export const PANEL: readonly PanelTab[] = [
 						captions: true,
 					},
 					{ type: "check", key: "unequal", note: true },
+					{
+						type: "choice",
+						key: "houses",
+						options: ["none", "regio", "campanus"],
+						captions: true,
+						note: true,
+					},
 					{ type: "check", key: "tropics", note: true },
 					{ type: "check", key: "plateLabels" },
 					{
@@ -349,6 +355,7 @@ export const PANEL: readonly PanelTab[] = [
 					{ type: "check", key: "calendar" },
 					{ type: "check", key: "zodiacRing" },
 					{ type: "check", key: "hourArcs", note: true },
+					{ type: "check", key: "asr", note: true },
 					{ type: "check", key: "shadow", note: true },
 					{ type: "check", key: "sineQ", note: true },
 				],
@@ -412,7 +419,7 @@ export const PANEL: readonly PanelTab[] = [
 						major: 0.5,
 						minor: 0.1,
 						// The coloured metal is engraved at fixed widths.
-						shown: (s) => s.finish === "mono",
+						note: true,
 					},
 					{ type: "choice", key: "drag", options: ["rete", "rule", "none"] },
 				],

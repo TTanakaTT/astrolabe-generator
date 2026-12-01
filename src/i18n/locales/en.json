@@ -150,6 +150,19 @@
 			"label": "Unequal hour lines",
 			"note": "sunrise to sunset in twelve"
 		},
+		"houses": {
+			"label": "Astrological houses",
+			"note": "The twelve houses below the horizon",
+			"options": {
+				"none": "None",
+				"regio": "Equator",
+				"campanus": "Prime vertical"
+			},
+			"captions": {
+				"regio": "Regiomontanus",
+				"campanus": "Campanus"
+			}
+		},
 		"tropics": {
 			"label": "Tropics and equator",
 			"note": "the Sun at solstices and equinoxes"
@@ -205,6 +218,7 @@
 			"label": "Hour labels",
 			"options": {
 				"roman": "I–XII ×2",
+				"arabic": "1–12×2",
 				"0-23": "0–23",
 				"24": "1–24",
 				"none": "Off"
@@ -247,6 +261,10 @@
 		"hourArcs": {
 			"label": "Unequal hour curves",
 			"note": "finds the hour from the Sun's altitude"
+		},
+		"asr": {
+			"label": "ʿAṣr curves",
+			"note": "Start and end of the afternoon prayer"
 		},
 		"shadow": {
 			"label": "Shadow square",
@@ -300,7 +318,8 @@
 			}
 		},
 		"lw": {
-			"label": "Line weight"
+			"label": "Line weight",
+			"note": "Black and white only"
 		},
 		"drag": {
 			"label": "Drag rotates",

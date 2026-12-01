@@ -1,11 +1,12 @@
 import type { AstrolabeState } from "../state/types";
 import { ROMAN_HOURS, ROUT, W_HOUR } from "./constants";
-import { sheen } from "./finish";
+import { rimLight, sheen } from "./finish";
 import type { Geometry } from "./geometry";
 import { circ, textAt, tick } from "./svg";
 
 function hourLabel(h: number, style: AstrolabeState["hourStyle"]): string {
 	if (style === "roman") return ROMAN_HOURS[h % 12];
+	if (style === "arabic") return String(h % 12 || 12);
 	if (style === "24") return String(h === 0 ? 24 : h);
 	return String(h);
 }
@@ -18,7 +19,7 @@ export function limbSvg(g: Geometry): string {
 	const { s, st } = g;
 	const { R, R1, R2 } = g.dims;
 	let o = circ(0, 0, ROUT, "k m-mater");
-	if (st.finish === "color") o += sheen(ROUT);
+	if (st.finish === "color") o += sheen(ROUT) + rimLight(ROUT);
 	o += circ(0, 0, R2, "n");
 	if (R1 < R2) o += circ(0, 0, R1, "n");
 

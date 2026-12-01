@@ -204,3 +204,33 @@ describe("frame", () => {
 		expect(without.h).toBeCloseTo(without.w);
 	});
 });
+
+describe("limb", () => {
+	it("numbers the hours 1 to 12 twice in Arabic numerals", () => {
+		const base = scene({ ...st, hourStyle: "arabic" }).base;
+		expect(base.match(/>12<\/text>/g)?.length).toBeGreaterThanOrEqual(2);
+		expect(base).not.toContain(">XII<");
+		expect(base).not.toContain('>0</text><text x="0"');
+	});
+});
+
+describe("colour lighting", () => {
+	const color: AstrolabeState = { ...st, finish: "color" };
+
+	it("uses no pure black on the metal", () => {
+		const sc = scene(color);
+		const all = [sc.style, sc.defs, sc.base, sc.rete, sc.arm].join("");
+		expect(all).not.toMatch(/#000\b|#000000|black/);
+	});
+
+	it("gives the deep lines a light edge, and the instrument its gloss", () => {
+		const sc = scene(color);
+		expect(sc.base).toContain('class="gl"');
+		expect(sc.gloss).toContain("url(#gloss)");
+		const svg = serializeScene(sc, { rete: 30, arm: 10 });
+		expect(svg).toContain('class="gl" transform="translate(0 0.5) rotate(30)"');
+		expect(svg).toContain('class="lit"');
+		expect(scene(st).gloss).toBeNull();
+		expect(scene(st).base).not.toContain('class="gl"');
+	});
+});
