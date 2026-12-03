@@ -4,6 +4,7 @@ import { DEFAULT_STATE } from "../state/defaults";
 import type { AstrolabeState, View } from "../state/types";
 import {
 	bevel,
+	bevelShift,
 	grooveArt,
 	MATERIALS,
 	type MaterialImages,
@@ -201,7 +202,7 @@ describe("finish", () => {
 	});
 });
 
-describe("rete", () => {
+describe("star pointers", () => {
 	it("marks each star by its pointer's tip alone, with no dot on it", () => {
 		expect(scene(st).rete).not.toContain('class="dot"');
 	});
@@ -302,6 +303,16 @@ describe("colour lighting", () => {
 			'<g clip-path="url(#c)"><line class="n" x1="1"/><path class="k" d="M0"/>' +
 				'<line class="n dash" x1="2"/><text x="0">A</text></g>',
 		);
+	});
+
+	it("marks the moved copies in the bevel so that it can follow the turn", () => {
+		const b = bevel('<path class="sil" d="M0"/>', "bv-x", 90);
+		expect(b).toContain(`data-shift="1" transform="${bevelShift(90, 1)}"`);
+		expect(b).toContain(`data-shift="-1" transform="${bevelShift(90, -1)}"`);
+		// Light from the upper left: unturned, the light band's copy moves
+		// down and to the right; turned a quarter, the same way on the screen.
+		expect(bevelShift(0, 1)).toBe("translate(0.66 0.88)");
+		expect(bevelShift(90, 1)).toBe("translate(0.88 -0.66)");
 	});
 
 	it("puts the pin's head over the arm, unturned", () => {

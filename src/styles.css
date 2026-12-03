@@ -1154,10 +1154,6 @@ input.counter.with-picker {
 	pointer-events: none;
 	will-change: transform;
 }
-/* The light on a turning part's edges fades while it turns (see BEVEL_DRIFT). */
-.canvas .layer.bevel {
-	transition: opacity 0.2s;
-}
 .canvas.draggable .layers {
 	touch-action: none;
 	cursor: grab;

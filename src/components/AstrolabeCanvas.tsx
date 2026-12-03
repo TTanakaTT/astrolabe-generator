@@ -1,7 +1,7 @@
 import {
 	type CSSProperties,
 	type PointerEvent,
-	useEffect,
+	type Ref,
 	useLayoutEffect,
 	useMemo,
 	useRef,
@@ -11,6 +11,7 @@ import { atan2, norm180 } from "../astro/math";
 import type { Box } from "../drawing/dims";
 import {
 	bevel,
+	bevelShift,
 	GROOVE_OFFSET,
 	grooveArt,
 	litPinHead,
@@ -32,20 +33,6 @@ import { SvgMarkup } from "./SvgMarkup";
 
 /** Time for the rete to come fully off the plate, in milliseconds. */
 const SEPARATE_MS = 1100;
-
-/**
- * How long a turning part must rest before the bevel of its edges is drawn
- * again for its new angle, in milliseconds.
- */
-const BEVEL_SETTLE_MS = 180;
-
-/**
- * How far, in degrees, a part may turn from the angle its bevel was drawn
- * for before the bevel is hidden: further, and the light on its edges would
- * be visibly wrong, and then jump when drawn again. It fades out while the
- * part turns and back in once it rests.
- */
-const BEVEL_DRIFT = 4;
 
 /** Room for the head of the pin about the centre, in drawing units. */
 const PIN_BOX: Box = { x: -8, y: -8, w: 16, h: 16 };
@@ -318,9 +305,8 @@ interface TurningProps {
  * A turning part and, in colour, what the light gives it: its shadow below,
  * the bevel of its edges, and the light edges of its grooves above. The
  * shadow and the grooves' light are moved by their own offsets, which stay
- * put however the part turns. The bevel depends on the angle, so it fades
- * out while the part turns and is drawn again for the new angle once the
- * part comes to rest.
+ * put however the part turns. The bevel depends on the angle, so it is
+ * moved to follow the light as the part turns.
  */
 function TurningLayers({
 	id,
@@ -333,25 +319,37 @@ function TurningLayers({
 	scale,
 	rot,
 }: TurningProps) {
-	const [restRot, setRestRot] = useState(rot);
-	useEffect(() => {
-		if (rot === restRot) return;
-		const timer = setTimeout(() => setRestRot(rot), BEVEL_SETTLE_MS);
-		return () => clearTimeout(timer);
-	}, [rot, restRot]);
 	const bevelMarkup = useMemo(
-		() => (silhouette === null ? null : bevel(silhouette, `bv-${id}`, restRot)),
-		[silhouette, id, restRot],
+		() => (silhouette === null ? null : bevel(silhouette, `bv-${id}`)),
+		[silhouette, id],
 	);
+	// The light on the edges follows the part as it turns: only the moved
+	// copies in the bevel's masks are moved, and the browser paints the
+	// bevel's layer again, as fast as it can, while the part turns smoothly.
+	const bevelRef = useRef<SVGSVGElement>(null);
+	useLayoutEffect(() => {
+		// Runs again once new markup is in, to move its copies too.
+		if (bevelMarkup === null) return;
+		const shifted =
+			bevelRef.current?.querySelectorAll<SVGGElement>("[data-shift]");
+		for (const g of shifted ?? [])
+			g.setAttribute("transform", bevelShift(rot, Number(g.dataset.shift)));
+	}, [rot, bevelMarkup]);
 
 	const layer = (
 		key: string,
 		markup: string,
 		offset: readonly [number, number],
-		extra: { className?: string; opacity?: number; filter?: string } = {},
+		extra: {
+			className?: string;
+			opacity?: number;
+			filter?: string;
+			ref?: Ref<SVGSVGElement>;
+		} = {},
 	) => (
 		<svg
 			key={key}
+			ref={extra.ref}
 			xmlns="http://www.w3.org/2000/svg"
 			className={`layer turning ${key}`}
 			viewBox={viewBoxString(box)}
@@ -375,9 +373,7 @@ function TurningLayers({
 				filter: "url(#castShadow)",
 			})}
 			{layer("art", art, [0, 0])}
-			{layer("bevel", bevelMarkup, [0, 0], {
-				opacity: Math.abs(norm180(rot - restRot)) > BEVEL_DRIFT ? 0 : 1,
-			})}
+			{layer("bevel", bevelMarkup, [0, 0], { ref: bevelRef })}
 			{grooves !== null &&
 				layer("grooves", grooves, GROOVE_OFFSET, { className: "gl" })}
 		</>

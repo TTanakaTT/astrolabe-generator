@@ -131,22 +131,32 @@ export const groundShadow = (outlines: readonly string[]) =>
  * inside its edge away from it. It lies within the part, so it shows on
  * whatever the part lies on. Each band is the part less the part moved
  * away from its edge. `id` names its masks, and must be unique in the page.
+ *
+ * The moved copies are marked `data-shift` (1 for the light band, −1 for
+ * the dark), so that the bevel can follow the part as it turns by setting
+ * their `transform` to `bevelShift(rot, shift)`, without drawing it anew.
  */
 export function bevel(silhouette: string, id: string, rot = 0): string {
 	const shape = silhouette.replace(/ class="sil"/g, "");
-	const band = (name: string, sign: number) => {
-		const [dx, dy] = awayFrom(rot, sign * BEVEL);
-		return (
-			`<mask id="${id}-${name}" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000">` +
-			`<g fill="#fff" fill-rule="evenodd">${shape}</g>` +
-			`<g fill="#000" fill-rule="evenodd" transform="translate(${dx} ${dy})">${shape}</g></mask>`
-		);
-	};
+	const band = (name: string, sign: number) =>
+		`<mask id="${id}-${name}" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000">` +
+		`<g fill="#fff" fill-rule="evenodd">${shape}</g>` +
+		`<g fill="#000" fill-rule="evenodd" data-shift="${sign}" transform="${bevelShift(rot, sign)}">${shape}</g></mask>`;
 	return (
 		`<g class="bevel"><defs>${band("hi", 1)}${band("lo", -1)}</defs>` +
 		`<g mask="url(#${id}-hi)" fill="${STRUCK}" fill-opacity="0.55" fill-rule="evenodd">${shape}</g>` +
 		`<g mask="url(#${id}-lo)" fill="${DARK}" fill-opacity="0.4" fill-rule="evenodd">${shape}</g></g>`
 	);
+}
+
+/**
+ * Transform of the moved copy of a part in one band of its bevel (see
+ * `bevel`), for the part turned by `rot`: away from the light for the light
+ * band (`shift` 1), towards it for the dark band (−1).
+ */
+export function bevelShift(rot: number, shift: number): string {
+	const [dx, dy] = awayFrom(rot, shift * BEVEL);
+	return `translate(${dx} ${dy})`;
 }
 
 /**
