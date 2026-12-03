@@ -147,6 +147,12 @@ describe("ʿaṣr curves", () => {
 describe("calendar ring", () => {
 	const ecc: AstrolabeState = { ...st, calendarCentre: "eccentric" };
 
+	it("bounds the middle with its own circle when eccentric", () => {
+		const r = Math.round(backRings(ecc).inner * 100) / 100;
+		const circle = `<circle class="n" cx="0" cy="0" r="${r}"/>`;
+		expect(back(ecc)).toContain(circle);
+	});
+
 	it("leaves the middle less room when eccentric", () => {
 		expect(backRings(ecc).inner).toBeLessThan(backRings(st).inner);
 		expect(backRings({ ...ecc, calendar: false }).inner).toBe(

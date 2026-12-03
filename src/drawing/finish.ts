@@ -43,11 +43,12 @@ const TILE = 2 * ROUT + 300;
 /**
  * Where the shadows of the turning parts fall, in drawing units, with the
  * light from the upper left. The rule stands higher than the rete, so its
- * shadow falls further.
+ * shadow falls further; the ring lies on the throne.
  */
 export const SHADOW_OFFSET = {
 	rete: [1.8, 2.4],
 	arm: [3, 4],
+	ring: [1.2, 1.6],
 } as const satisfies Record<string, readonly [number, number]>;
 
 /**
@@ -68,8 +69,13 @@ const GROUND_OFFSET = [3, 5] as const;
  */
 export const GROOVE_OFFSET = [0, 0.5] as const;
 
-/** How far towards the light a raised part's lit edge shows. */
-export const RIM_OFFSET = [-0.6, -0.8] as const;
+/**
+ * Width of the bevel on a part's edge, in drawing units: the edge towards
+ * the light (upper left) catches it, the edge away from it is in shade.
+ */
+const BEVEL = 1.1;
+/** Direction away from the light, a unit vector. */
+const AWAY = [0.6, 0.8] as const;
 
 /** The parts seen from behind on the back, whose metal is shown turned over. */
 const TURNED: readonly Material[] = ["mater", "throne", "ring"];
@@ -105,21 +111,49 @@ export function shadingDefs(): string {
 	);
 }
 
+/** Outlines (SVG paths) as the silhouette of a part. */
+export const silhouetteOf = (outlines: readonly string[]) =>
+	outlines.map((d) => `<path class="sil" d="${d}"/>`).join("");
+
 /**
- * What the light gives the fixed pieces, whose outlines are `outlines` (SVG
- * paths): their one shadow on the surface they lie on, and their edge
- * towards the light. Lay it under them.
+ * The one shadow the fixed pieces, whose outlines are `outlines` (SVG
+ * paths), cast on the surface they lie on. Lay it under them.
  */
-export function fixedLight(outlines: readonly string[]): string {
-	const sil = outlines.map((d) => `<path class="sil" d="${d}"/>`).join("");
+export const groundShadow = (outlines: readonly string[]) =>
+	`<g opacity="0.4" filter="url(#groundShadow)"><g transform="translate(${GROUND_OFFSET[0]} ${GROUND_OFFSET[1]})">${silhouetteOf(outlines)}</g></g>`;
+
+/**
+ * The bevel round the edge of a part whose outline is `silhouette`, turned
+ * by `rot`: a light band inside its edge towards the light, a dark band
+ * inside its edge away from it. It lies within the part, so it shows on
+ * whatever the part lies on. Each band is the part less the part moved
+ * away from its edge. `id` names its masks, and must be unique in the page.
+ */
+export function bevel(silhouette: string, id: string, rot = 0): string {
+	const shape = silhouette.replace(/ class="sil"/g, "");
+	// The direction away from the light, in the part's own turned frame.
+	const a = (-rot * Math.PI) / 180;
+	const ax = AWAY[0] * Math.cos(a) - AWAY[1] * Math.sin(a);
+	const ay = AWAY[0] * Math.sin(a) + AWAY[1] * Math.cos(a);
+	const n = (x: number) => Math.round(x * 1000) / 1000;
+	const band = (name: string, sign: number) => {
+		const dx = n(sign * ax * BEVEL);
+		const dy = n(sign * ay * BEVEL);
+		return (
+			`<mask id="${id}-${name}" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000">` +
+			`<g fill="#fff" fill-rule="evenodd">${shape}</g>` +
+			`<g fill="#000" fill-rule="evenodd" transform="translate(${dx} ${dy})">${shape}</g></mask>`
+		);
+	};
 	return (
-		`<g opacity="0.4" filter="url(#groundShadow)"><g transform="translate(${GROUND_OFFSET[0]} ${GROUND_OFFSET[1]})">${sil}</g></g>` +
-		litEdge(sil, 0)
+		`<g class="bevel"><defs>${band("hi", 1)}${band("lo", -1)}</defs>` +
+		`<g mask="url(#${id}-hi)" fill="${STRUCK}" fill-opacity="0.55" fill-rule="evenodd">${shape}</g>` +
+		`<g mask="url(#${id}-lo)" fill="${DARK}" fill-opacity="0.4" fill-rule="evenodd">${shape}</g></g>`
 	);
 }
 
 /**
- * The light edges of the deep lines (and the numbers) cut into a piece of
+ * The light edges of the deepest lines (and the numbers) cut into a piece of
  * artwork: the same lines again, moved down a little. Lay it over the
  * artwork.
  */
@@ -134,14 +168,14 @@ export function grooveArt(art: string): string {
 	return art
 		.replace(/ id="[^"]*"/g, "")
 		.replace(/<(?:line|circle|path|polyline|rect)\b[^>]*\/>/g, (el) =>
-			/ class="(?:n|k)(?: dash)?"/.test(el) ? el : "",
+			/ class="k(?: dash)?"/.test(el) ? el : "",
 		);
 }
 
 /**
- * Transform of something the light gives a turning part (its shadow, its
- * lit edge, the light edges of its grooves): moved by `offset` however the
- * part is turned by `rot`, since the light stays put.
+ * Transform of something the light gives a turning part (its shadow, the
+ * light edges of its grooves): moved by `offset` however the part is turned
+ * by `rot`, since the light stays put.
  */
 export const lightTransform = (
 	offset: readonly [number, number],
@@ -156,10 +190,6 @@ export const castShadow = (
 	rot: number,
 ) =>
 	`<g opacity="0.45" filter="url(#castShadow)"><g transform="${lightTransform(offset, rot)}">${silhouette}</g></g>`;
-
-/** The lit edge of a raised part: its outline in light, peeping out towards the light. */
-export const litEdge = (silhouette: string, rot: number) =>
-	`<g class="lit" opacity="0.7"><g transform="${lightTransform(RIM_OFFSET, rot)}">${silhouette}</g></g>`;
 
 /** Stylesheet rules shared by both finishes, for the given stroke widths. */
 function strokes(ink: string, w: number): string {
@@ -208,11 +238,10 @@ export function colorStyle(back = false): string {
 		".halo{stroke:none}" +
 		`.re{fill:none;stroke:${EDGE};stroke-width:.8;fill-rule:evenodd}` +
 		`.rb,.k[class*="m-"],.n[class*="m-"],.edge{stroke:${EDGE}}.rb{stroke-width:.6}` +
-		`.sil{fill:${DARK};stroke:none;fill-rule:evenodd}.lit .sil{fill:${STRUCK}}` +
-		".shade,.gl,.lit{pointer-events:none}" +
-		// The light edges of the grooves: the deep lines and the numbers.
-		`.gl .n,.gl .k{stroke:${STRUCK};stroke-opacity:.45}.gl .n{stroke-width:.38}.gl .k{stroke-width:.65}` +
-		".gl .edge{display:none}" +
+		`.sil{fill:${DARK};stroke:none;fill-rule:evenodd}` +
+		".shade,.gl,.bevel{pointer-events:none}" +
+		// The light edges of the grooves: the deepest lines and the numbers.
+		`.gl .k{stroke:${STRUCK};stroke-opacity:.45;stroke-width:.65}` +
 		`.gl text{fill:${STRUCK};fill-opacity:.3}`
 	);
 }

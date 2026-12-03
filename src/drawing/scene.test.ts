@@ -3,6 +3,7 @@ import { getChartText } from "../i18n/chart";
 import { DEFAULT_STATE } from "../state/defaults";
 import type { AstrolabeState, View } from "../state/types";
 import {
+	bevel,
 	grooveArt,
 	MATERIALS,
 	type MaterialImages,
@@ -236,14 +237,31 @@ describe("colour lighting", () => {
 		expect(all).not.toMatch(/gloss|sheen|glint|rimLight|mix-blend/);
 	});
 
-	it("gives the deep lines a light edge and the parts a lit edge", () => {
+	it("bevels the edges of every part, on whatever lies below", () => {
 		const sc = scene(color);
-		expect(sc.base).toContain('class="gl"');
-		expect(sc.base).toContain('class="lit"');
+		for (const id of ["bv-mater", "bv-throne", "bv-ring"])
+			expect(sc.base).toContain(`id="${id}-hi"`);
 		const svg = serializeScene(sc, { rete: 30, arm: 10 });
+		expect(svg).toContain('mask id="bv-rete-hi"');
+		expect(svg).toContain('mask id="bv-rule-lo"');
 		expect(svg).toContain('class="gl" transform="translate(0 0.5) rotate(30)"');
 		expect(scene(st).base).not.toContain('class="gl"');
-		expect(scene(st).base).not.toContain('class="lit"');
+		expect(scene(st).base).not.toContain("bevel");
+	});
+
+	it("moves the bevel's band away from the light however the part turns", () => {
+		const band = (rot: number) =>
+			/<mask id="x-hi"[^>]*>.*?translate\(([-\d.]+) ([-\d.]+)\)/
+				.exec(bevel('<path class="sil" d="M0,0"/>', "x", rot))
+				?.slice(1)
+				.map(Number) ?? [];
+		const [x0, y0] = band(0);
+		expect(x0).toBeGreaterThan(0);
+		expect(y0).toBeGreaterThan(0);
+		// Turned half round, the part's own frame is upside down.
+		const [x1, y1] = band(180);
+		expect(x1).toBeCloseTo(-x0);
+		expect(y1).toBeCloseTo(-y0);
 	});
 
 	it("casts one soft shadow for the mater, the throne and the ring", () => {
@@ -258,12 +276,12 @@ describe("colour lighting", () => {
 		expect(noThrone).not.toContain("m-throne");
 	});
 
-	it("keeps only the deep lines and the text in the grooves", () => {
+	it("keeps only the deepest lines and the text in the grooves", () => {
 		const art =
 			'<g id="x" clip-path="url(#c)"><line class="t" x1="0"/><line class="n" x1="1"/>' +
-			'<circle class="k m-mater" r="2"/><path class="n dash" d="M0"/><text x="0">A</text></g>';
+			'<circle class="k m-mater" r="2"/><path class="k" d="M0"/><text x="0">A</text></g>';
 		expect(grooveArt(art)).toBe(
-			'<g clip-path="url(#c)"><line class="n" x1="1"/><path class="n dash" d="M0"/><text x="0">A</text></g>',
+			'<g clip-path="url(#c)"><path class="k" d="M0"/><text x="0">A</text></g>',
 		);
 	});
 

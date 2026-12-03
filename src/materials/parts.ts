@@ -1,5 +1,12 @@
 import type { Material, MaterialImages } from "../drawing/finish";
 import alidade from "./alidade.svg?raw";
+import alidadeBitmap from "./bitmaps/alidade.webp";
+import materBitmap from "./bitmaps/mater.webp";
+import reteBitmap from "./bitmaps/rete.webp";
+import ringBitmap from "./bitmaps/ring.webp";
+import ruleBitmap from "./bitmaps/rule.webp";
+import plateBitmap from "./bitmaps/texture.webp";
+import throneBitmap from "./bitmaps/throne.webp";
 import mater from "./mater.svg?raw";
 import rete from "./rete.svg?raw";
 import ring from "./ring.svg?raw";
@@ -38,3 +45,18 @@ export function materialImages(): MaterialImages {
 	) as MaterialImages;
 	return images;
 }
+
+/**
+ * Each part's metal drawn into a bitmap from its SVG file ahead of time
+ * (`npm run texture:bitmaps`), for the drawing on screen: the browser shows
+ * a bitmap at once, where it works out an SVG's noise filters slowly.
+ */
+export const PART_BITMAPS: MaterialImages = {
+	plate: plateBitmap,
+	mater: materBitmap,
+	throne: throneBitmap,
+	ring: ringBitmap,
+	rete: reteBitmap,
+	rule: ruleBitmap,
+	alidade: alidadeBitmap,
+};

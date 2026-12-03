@@ -1,18 +1,21 @@
 import {
 	type CSSProperties,
 	type PointerEvent,
+	useEffect,
 	useLayoutEffect,
 	useMemo,
 	useRef,
 	useState,
 } from "react";
+import { useTranslation } from "react-i18next";
 import { atan2, norm180 } from "../astro/math";
 import type { Box } from "../drawing/dims";
 import {
+	bevel,
 	GROOVE_OFFSET,
 	grooveArt,
+	type MaterialImages,
 	materialDefs,
-	RIM_OFFSET,
 	SHADOW_OFFSET,
 } from "../drawing/finish";
 import {
@@ -24,12 +27,17 @@ import {
 	viewBoxString,
 } from "../drawing/layout";
 import type { Rotation, Scene } from "../drawing/scene";
-import { useMaterialImages } from "../hooks/useMaterialImages";
 import { useTween } from "../hooks/useTween";
 import { SvgMarkup } from "./SvgMarkup";
 
 /** Time for the rete to come fully off the plate, in milliseconds. */
 const SEPARATE_MS = 1100;
+
+/**
+ * How long a turning part must rest before the bevel of its edges is drawn
+ * again for its new angle, in milliseconds.
+ */
+const BEVEL_SETTLE_MS = 180;
 
 /** What a drag turns: the rete, or the arm (the rule or the alidade). */
 export type DragTarget = "rete" | "arm";
@@ -38,6 +46,10 @@ interface Props {
 	scene: Scene;
 	rotation: Rotation;
 	ariaLabel: string;
+	/** Images of the metals for a coloured scene, or null. */
+	images: MaterialImages | null;
+	/** Something is being got ready: the drawing is dimmed under a dial. */
+	loading: boolean;
 	/** Rete taken off the plate and shown beside it. */
 	separated: boolean;
 	/** What a drag turns, or null when dragging is disabled. */
@@ -64,23 +76,25 @@ function fitBox(vb: Box, w: number, h: number): Fit {
 	};
 }
 
-const translate = (p: Point) => `translate(${p.x} ${p.y})`;
-
 /**
- * Renders a scene. The fixed artwork is drawn once; each turning part (and
- * in colour its shadow, its lit edge and the light edges of its grooves) is
- * drawn once, unturned, in a layer of its own that the browser turns and
- * moves as a whole, so that dragging redraws nothing.
+ * Renders a scene. Every part is drawn once, at rest, in a layer of its own
+ * that the browser moves, turns and scales as a whole: the fixed parts, and
+ * each turning part with its shadow and the light on it. Dragging a part or
+ * taking the rete off the plate redraws nothing; the layers are drawn again
+ * at the new size only once the parts come to rest.
  */
 export function AstrolabeCanvas({
 	scene,
 	rotation,
 	ariaLabel,
+	images,
+	loading,
 	separated,
 	dragTarget,
 	onRotate,
 	onDragging,
 }: Props) {
+	const { t: tr } = useTranslation();
 	const layersRef = useRef<HTMLDivElement>(null);
 	const lastAngle = useRef<number | null>(null);
 	const [dragging, setDragging] = useState(false);
@@ -99,11 +113,17 @@ export function AstrolabeCanvas({
 	// Lay the separated parts out along the longer side of the frame.
 	const frames: PartFrames = { plate: scene.frame, rete: scene.reteFrame };
 	const orientation: Orientation = bestOrientation(size.w, size.h, frames);
-	const t = useTween(separated ? 1 : 0, SEPARATE_MS);
+	const target = separated ? 1 : 0;
+	const t = useTween(target, SEPARATE_MS);
 	const layout = separationLayout(t, orientation, frames);
 	const fit = fitBox(layout.viewBox, size.w, size.h);
+	// The layers are drawn at the scale of the parts at rest, and scaled as a
+	// whole while they move apart or together.
+	const restScale = useRef(fit.scale);
+	if (t === target) restScale.current = fit.scale;
+	const s = restScale.current;
+	const k = fit.scale / s;
 
-	const images = useMaterialImages(scene.finish === "color");
 	const defs = useMemo(
 		() => scene.defs + (images ? materialDefs(images) : ""),
 		[scene.defs, images],
@@ -160,9 +180,15 @@ export function AstrolabeCanvas({
 		"canvas",
 		dragTarget ? "draggable" : "",
 		dragging ? "dragging" : "",
+		loading ? "loading" : "",
 	]
 		.filter(Boolean)
 		.join(" ");
+
+	const f = scene.frame;
+	const worldStyle = {
+		transform: `translate(${fit.x}px, ${fit.y}px) scale(${k})`,
+	} as CSSProperties;
 
 	return (
 		<div
@@ -173,47 +199,73 @@ export function AstrolabeCanvas({
 			onPointerCancel={endDrag}
 		>
 			<div ref={layersRef} className="layers" role="img" aria-label={ariaLabel}>
-				<svg
-					xmlns="http://www.w3.org/2000/svg"
-					className="layer"
-					viewBox={viewBoxString(layout.viewBox)}
-					aria-hidden="true"
-				>
-					<style>{scene.style}</style>
-					<SvgMarkup tag="defs" markup={defs} />
-					<g transform={translate(layout.plate)}>
+				<div className="world" style={worldStyle}>
+					<svg
+						xmlns="http://www.w3.org/2000/svg"
+						className="layer"
+						viewBox={viewBoxString(f)}
+						style={placeStyle(f, layout.plate, [0, 0], 0, s)}
+						aria-hidden="true"
+					>
+						<style>{scene.style}</style>
+						<SvgMarkup tag="defs" markup={defs} />
 						<SvgMarkup markup={scene.base} />
-					</g>
-				</svg>
-				{scene.rete !== null && (
-					<TurningLayers
-						id="rete"
-						art={scene.rete}
-						silhouette={scene.reteShadow}
-						grooves={reteGrooves}
-						shadowOffset={SHADOW_OFFSET.rete}
-						box={reteBox}
-						at={layout.rete}
-						fit={fit}
-						rot={rotation.rete}
-					/>
-				)}
-				{scene.arm !== null && (
-					<TurningLayers
-						id={scene.armId}
-						art={scene.arm}
-						silhouette={scene.armShadow}
-						grooves={armGrooves}
-						shadowOffset={SHADOW_OFFSET.arm}
-						box={armBox}
-						at={layout.plate}
-						fit={fit}
-						rot={rotation.arm}
-					/>
-				)}
+					</svg>
+					{scene.rete !== null && (
+						<TurningLayers
+							id="rete"
+							art={scene.rete}
+							silhouette={scene.reteShadow}
+							grooves={reteGrooves}
+							shadowOffset={SHADOW_OFFSET.rete}
+							box={reteBox}
+							at={layout.rete}
+							scale={s}
+							rot={rotation.rete}
+						/>
+					)}
+					{scene.arm !== null && (
+						<TurningLayers
+							id={scene.armId}
+							art={scene.arm}
+							silhouette={scene.armShadow}
+							grooves={armGrooves}
+							shadowOffset={SHADOW_OFFSET.arm}
+							box={armBox}
+							at={layout.plate}
+							scale={s}
+							rot={rotation.arm}
+						/>
+					)}
+				</div>
 			</div>
+			{loading && <LoadingDial label={tr("app.loading")} />}
 		</div>
 	);
+}
+
+/**
+ * Style that places a layer drawn from `box` (in drawing units, about the
+ * part's centre) with the part's centre at `at`, moved by `offset` and
+ * turned by `rot` degrees, at `s` pixels to the unit.
+ */
+function placeStyle(
+	box: Box,
+	at: Point,
+	offset: readonly [number, number],
+	rot: number,
+	s: number,
+	opacity?: number,
+): CSSProperties {
+	return {
+		left: `${box.x * s}px`,
+		top: `${box.y * s}px`,
+		width: `${box.w * s}px`,
+		height: `${box.h * s}px`,
+		transformOrigin: `${-box.x * s}px ${-box.y * s}px`,
+		transform: `translate(${(at.x + offset[0]) * s}px, ${(at.y + offset[1]) * s}px)${rot ? ` rotate(${rot}deg)` : ""}`,
+		opacity,
+	};
 }
 
 /**
@@ -237,15 +289,17 @@ interface TurningProps {
 	box: Box;
 	/** Where the part's centre lies in the drawing. */
 	at: Point;
-	fit: Fit;
+	/** Pixels to the drawing unit. */
+	scale: number;
 	rot: number;
 }
 
 /**
  * A turning part and, in colour, what the light gives it: its shadow below,
- * its lit edge, and the light edges of its grooves above. Each is a layer
- * moved by its own offset towards or away from the light, which stays put
- * however the part turns.
+ * the bevel of its edges, and the light edges of its grooves above. The
+ * shadow and the grooves' light are moved by their own offsets, which stay
+ * put however the part turns. The bevel depends on the angle, so it is drawn
+ * again for the new angle once the part comes to rest.
  */
 function TurningLayers({
 	id,
@@ -255,54 +309,70 @@ function TurningLayers({
 	shadowOffset,
 	box,
 	at,
-	fit,
+	scale,
 	rot,
 }: TurningProps) {
+	const [restRot, setRestRot] = useState(rot);
+	useEffect(() => {
+		if (rot === restRot) return;
+		const timer = setTimeout(() => setRestRot(rot), BEVEL_SETTLE_MS);
+		return () => clearTimeout(timer);
+	}, [rot, restRot]);
+	const bevelMarkup = useMemo(
+		() => (silhouette === null ? null : bevel(silhouette, `bv-${id}`, restRot)),
+		[silhouette, id, restRot],
+	);
+
 	const layer = (
 		key: string,
 		markup: string,
 		offset: readonly [number, number],
 		extra: { className?: string; opacity?: number; filter?: string } = {},
-	) => {
-		const s = fit.scale;
-		const style = {
-			left: `${fit.x + (at.x + box.x) * s}px`,
-			top: `${fit.y + (at.y + box.y) * s}px`,
-			width: `${box.w * s}px`,
-			height: `${box.h * s}px`,
-			transformOrigin: `${-box.x * s}px ${-box.y * s}px`,
-			transform: `translate(${offset[0] * s}px, ${offset[1] * s}px) rotate(${rot}deg)`,
-			opacity: extra.opacity,
-		} as CSSProperties;
-		return (
-			<svg
-				key={key}
-				xmlns="http://www.w3.org/2000/svg"
-				className="layer turning"
-				viewBox={viewBoxString(box)}
-				style={style}
-				aria-hidden="true"
-			>
-				<SvgMarkup
-					id={key === "art" ? id : undefined}
-					markup={markup}
-					className={extra.className}
-					filter={extra.filter}
-				/>
-			</svg>
-		);
-	};
-	if (silhouette === null) return layer("art", art, [0, 0]);
+	) => (
+		<svg
+			key={key}
+			xmlns="http://www.w3.org/2000/svg"
+			className="layer turning"
+			viewBox={viewBoxString(box)}
+			style={placeStyle(box, at, offset, rot, scale, extra.opacity)}
+			aria-hidden="true"
+		>
+			<SvgMarkup
+				id={key === "art" ? id : undefined}
+				markup={markup}
+				className={extra.className}
+				filter={extra.filter}
+			/>
+		</svg>
+	);
+	if (silhouette === null || bevelMarkup === null)
+		return layer("art", art, [0, 0]);
 	return (
 		<>
 			{layer("shadow", silhouette, shadowOffset, {
 				opacity: 0.45,
 				filter: "url(#castShadow)",
 			})}
-			{layer("lit", silhouette, RIM_OFFSET, { className: "lit", opacity: 0.7 })}
 			{layer("art", art, [0, 0])}
+			{layer("bevel", bevelMarkup, [0, 0])}
 			{grooves !== null &&
 				layer("grooves", grooves, GROOVE_OFFSET, { className: "gl" })}
 		</>
+	);
+}
+
+/**
+ * Shown over the dimmed drawing while it is being got ready: a small brass
+ * dial whose hand sweeps round, as a stopwatch's does. The hand is turned
+ * by the browser alone, so it keeps going while the page is busy.
+ */
+function LoadingDial({ label }: { label: string }) {
+	return (
+		<div className="loading-dial" role="status">
+			<span className="dial" aria-hidden="true">
+				<span className="dial-hand" />
+			</span>
+			<span className="loading-label">{label}</span>
+		</div>
 	);
 }

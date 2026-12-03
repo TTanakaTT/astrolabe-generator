@@ -315,6 +315,10 @@ export function backSvg(g: Geometry): string {
 	}
 
 	if (st.calendar) o += calendarRing(st, rC0, T.months);
+	// An eccentric ring leaves a crescent inside it: the middle is bounded by
+	// its own circle.
+	if (st.calendar && st.calendarCentre === "eccentric")
+		o += circ(0, 0, rIn, "n");
 
 	o += line(-rIn, 0, rIn, 0, "n") + line(0, -rIn, 0, rIn, "n");
 

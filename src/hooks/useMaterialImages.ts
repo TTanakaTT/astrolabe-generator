@@ -1,32 +1,28 @@
 import { useEffect, useState } from "react";
 import { MATERIALS, type MaterialImages } from "../drawing/finish";
-import { materialImages } from "../materials/parts";
-import { rasterize } from "../materials/texture";
+import { PART_BITMAPS } from "../materials/parts";
 
 let screenImages: Promise<MaterialImages> | null = null;
 
 /**
- * The metals drawn once into bitmaps for the screen, so that turning a part
- * does not work out the textures' noise again. A metal that cannot be drawn
- * is shown from its SVG.
+ * The bitmaps of the metals, fetched and decoded once. The browser decodes
+ * them away from the page, so nothing waits on them but the drawing.
  */
 function loadScreenImages(): Promise<MaterialImages> {
-	screenImages ??= (async () => {
-		const svgs = materialImages();
-		const entries = await Promise.all(
-			MATERIALS.map(async (m) => {
-				const url = await rasterize(svgs[m], 1).catch(() => svgs[m]);
-				return [m, url] as const;
-			}),
-		);
-		return Object.fromEntries(entries) as MaterialImages;
-	})();
+	screenImages ??= Promise.all(
+		MATERIALS.map(async (m) => {
+			const img = new Image();
+			img.src = PART_BITMAPS[m];
+			// Shown all the same if it cannot be decoded ahead.
+			await img.decode().catch(() => {});
+		}),
+	).then(() => PART_BITMAPS);
 	return screenImages;
 }
 
 /**
- * The images of the metals for the drawing on screen, made the first time
- * they are wanted; null while they are being made or when `wanted` is false.
+ * The images of the metals for the drawing on screen, loaded the first time
+ * they are wanted; null while they are loading or when `wanted` is false.
  */
 export function useMaterialImages(wanted: boolean): MaterialImages | null {
 	const [images, setImages] = useState<MaterialImages | null>(null);

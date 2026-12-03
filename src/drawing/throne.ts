@@ -1,13 +1,17 @@
 import { cos, round2 as n, sin } from "../astro/math";
 import { ROUT } from "./constants";
-import { circ, circlePath, ringPath } from "./svg";
+import { circ, circlePath } from "./svg";
 
 /** Half the width of the throne's top, and the height of its centre. */
 const W = 21;
 const YC = -ROUT - 25;
-/** Centre and outer radius of the ring hung from the throne. */
-const RING_Y = YC - W - 3;
-const RING_R = 10;
+/** The hole through the throne that the ring hangs from. */
+const HOLE_Y = YC - 11;
+const HOLE_R = 5.2;
+/** Outer and inner radii of the ring, and its centre. */
+const RING_R = 11;
+const RING_IN = 8.8;
+const RING_Y = HOLE_Y - (RING_R + RING_IN) / 2;
 
 /** Outline of the throne, from where it meets the rim. */
 export function throneOutline(): string {
@@ -23,29 +27,51 @@ export function throneOutline(): string {
 }
 
 /**
+ * Outline of the ring as it shows: from the hole, where it passes through
+ * the throne, round over the throne's top and back to the hole.
+ */
+export function ringOutline(): string {
+	const x = Math.sqrt(RING_R ** 2 - (HOLE_Y - RING_Y) ** 2);
+	return (
+		`M${n(-x)},${n(HOLE_Y)}A${RING_R},${RING_R} 0 1 1 ${n(x)},${n(HOLE_Y)}Z` +
+		circlePath(0, RING_Y, RING_IN)
+	);
+}
+
+/**
  * Outlines of the fixed pieces of the instrument as it lies: the mater, and
- * with `throne` the throne and the ring hung from it, whose hole shows
- * through.
+ * with `throne` the throne and the ring hung from it.
  */
 export function instrumentOutline(throne: boolean): string[] {
 	const mater = circlePath(0, 0, ROUT);
 	if (!throne) return [mater];
-	return [mater, throneOutline(), ringPath(0, RING_Y, RING_R, RING_R - 3.2)];
+	return [mater, throneOutline(), ringOutline()];
+}
+
+/** What the light gives the throne and the ring in colour. */
+export interface ThroneLight {
+	/** The bevel round the edge of a piece with this outline. */
+	bevel: (silhouette: string, id: string) => string;
+	/** The ring's shadow on the throne. */
+	ringShadow: (silhouette: string) => string;
 }
 
 /**
- * The suspension throne (kursi) and the ring hung from it, at the top of the
- * instrument.
+ * The suspension throne (kursi) and the ring hung through the hole in it,
+ * at the top of the instrument; in colour, with `light`, the bevels of
+ * their edges and the ring's shadow on the throne.
  */
-export function throneSvg(): string {
+export function throneSvg(light?: ThroneLight): string {
 	const d = throneOutline();
-	const di = `M${n(-W + 6)},${n(YC + 4)}A${W - 6},${W - 6} 0 0 1 ${n(W - 6)},${n(YC + 4)}`;
-	const ring = ringPath(0, RING_Y, RING_R, RING_R - 3.2);
+	const ring = ringOutline();
+	const sil = (path: string) => `<path class="sil" d="${path}"/>`;
 	return (
-		`<g id="throne"><path class="k m-throne" d="${d}"/><path class="t" d="${di}"/>` +
-		circ(0, YC - 8, 4.2, "n hole") +
+		`<g id="throne"><path class="k m-throne" d="${d}"/>` +
+		(light ? light.bevel(sil(d), "bv-throne") : "") +
+		circ(0, HOLE_Y, HOLE_R, "n hole") +
+		(light ? light.ringShadow(sil(ring)) : "") +
 		`<path class="n m-ring" d="${ring}"/>` +
-		circ(0, RING_Y, RING_R, "k edge") +
+		(light ? light.bevel(sil(ring), "bv-ring") : "") +
 		"</g>"
 	);
 }

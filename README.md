@@ -20,6 +20,7 @@ npm run check      # check formatting and lint (Biome)
 npm run check:fix  # apply formatting and safe lint fixes
 npm run verify     # format, lint, type check and tests in one go
 npm run texture    # regenerate the default texture, src/materials/texture.svg
+npm run texture:bitmaps  # redraw the bitmaps of the textures (needs Playwright)
 ```
 
 Every metal surface of the interface (plates, tabs, keys, switches, faders) is cut from one image,
@@ -30,6 +31,12 @@ In the coloured finish each part of the astrolabe is cut from its own SVG file i
 the plate from `texture.svg`, and the mater, throne, ring, rete, rule and alidade from older, more
 worn metals (`mater.svg`, `throne.svg` and so on). `npm run texture` makes every one of these files
 with `agedMetalSvg` (`src/materials/agedMetal.ts`) from the settings in `src/materials/metals.ts`.
+
+The SVG files are the source, but a browser works out their noise filters slowly, so the drawing on
+screen uses WebP bitmaps of them in `src/materials/bitmaps/`. After changing a texture, run
+`npm run texture:bitmaps` to redraw them; it needs Playwright and its Chromium
+(`npx playwright install chromium`). A test fails while a bitmap is older than its SVG. Saved
+drawings still carry the SVG files.
 
 `npm run verify` must pass before changes are pushed. CI (`.github/workflows/ci.yml`) runs it, plus the build, on every pull request and on pushes to `main`. For Claude Code, a hook in `.claude/settings.json` runs it before every commit, push or pull request and blocks the action if it fails.
 

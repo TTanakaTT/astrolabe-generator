@@ -4,10 +4,10 @@ import { type ArmArt, alidadeSvg, backSvg } from "./back";
 import { ROUT } from "./constants";
 import { type Box, frameBox, reteBox } from "./dims";
 import {
+	bevel,
 	castShadow,
-	fixedLight,
 	grooves,
-	litEdge,
+	groundShadow,
 	type MaterialImages,
 	materialDefs,
 	SHADOW_OFFSET,
@@ -19,7 +19,7 @@ import { plateSvg } from "./plate";
 import { reteSvg } from "./rete";
 import { ruleSvg } from "./rule";
 import { svgStyle } from "./style";
-import { esc, rotate } from "./svg";
+import { circlePath, esc, rotate } from "./svg";
 import { instrumentOutline, throneSvg } from "./throne";
 
 /** The arm turning over the face: the rule on the front, the alidade on the back. */
@@ -71,7 +71,7 @@ export function buildScene(st: AstrolabeState, chartText: ChartText): Scene {
 		finish: st.finish,
 		frame: frameBox(st.throne),
 		reteFrame: reteBox(g.dims.reach),
-		base: color ? fixedLight(instrumentOutline(st.throne)) : "",
+		base: color ? groundShadow(instrumentOutline(st.throne)) : "",
 		rete: null,
 		reteShadow: null,
 		armId: st.view === "back" ? "alidade" : "rule",
@@ -87,12 +87,33 @@ export function buildScene(st: AstrolabeState, chartText: ChartText): Scene {
 		if (color) scene.armShadow = a.silhouette;
 	};
 
-	if (st.throne) addFixed(throneSvg());
+	// The bevel round the mater's edge, over its engraving.
+	const materBevel = () => {
+		if (color)
+			scene.base += bevel(
+				`<path class="sil" d="${circlePath(0, 0, ROUT)}"/>`,
+				"bv-mater",
+			);
+	};
+
+	if (st.throne)
+		addFixed(
+			throneSvg(
+				color
+					? {
+							bevel: (sil, id) => bevel(sil, id),
+							ringShadow: (sil) => castShadow(sil, SHADOW_OFFSET.ring, 0),
+						}
+					: undefined,
+			),
+		);
 	if (st.view === "back") {
 		addFixed(backSvg(g));
+		materBevel();
 		setArm(alidadeSvg(st.alidadeShape));
 	} else {
 		addFixed(limbSvg(g));
+		materBevel();
 		const plate = plateSvg(g);
 		scene.defs += plate.defs;
 		addFixed(plate.svg);
@@ -197,9 +218,9 @@ export function serializeScene(
 
 /**
  * A part turned by `rot`. In colour (when it has an outline, `silhouette`)
- * it casts its shadow `offset` away from the light, its edge towards the
- * light is lit, and its deep lines catch the light below them; the light
- * stays put however the part turns.
+ * it casts its shadow `offset` away from the light, its edges are bevelled,
+ * and its deep lines catch the light below them; the light stays put
+ * however the part turns.
  */
 function turningPart(
 	id: string,
@@ -208,12 +229,11 @@ function turningPart(
 	offset: readonly [number, number],
 	rot: number,
 ): string {
-	const part = `<g id="${id}" transform="${rotate(rot)}">${art}</g>`;
-	if (silhouette === null) return part;
+	if (silhouette === null)
+		return `<g id="${id}" transform="${rotate(rot)}">${art}</g>`;
 	return (
 		castShadow(silhouette, offset, rot) +
-		litEdge(silhouette, rot) +
-		part +
+		`<g id="${id}" transform="${rotate(rot)}">${art}${bevel(silhouette, `bv-${id}`, rot)}</g>` +
 		grooves(art, rot)
 	);
 }

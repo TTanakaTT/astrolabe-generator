@@ -10,6 +10,7 @@ import { savePng, saveSvg } from "./export/exporters";
 import { useChartLang } from "./hooks/useChartLang";
 import { useDocumentMeta } from "./hooks/useDocumentMeta";
 import { useExpanded } from "./hooks/useExpanded";
+import { useMaterialImages } from "./hooks/useMaterialImages";
 import { usePrintSheet } from "./hooks/usePrintSheet";
 import { useScene } from "./hooks/useScene";
 import { computeSun, effectiveObliquity, reteAngle } from "./state/derive";
@@ -30,7 +31,15 @@ export function App() {
 	const [chartLang, pickChartLang] = useChartLang(state.chartLang, (value) =>
 		dispatch({ type: "set", key: "chartLang", value }),
 	);
-	const scene = useScene(state, chartLang);
+	// The coloured drawing waits for the metals' images: until they are in,
+	// the drawing stays as it was, dimmed under a running dial.
+	const images = useMaterialImages(state.finish === "color");
+	const loading = state.finish === "color" && images === null;
+	const sceneState = useMemo(
+		() => (loading ? { ...state, finish: "mono" as const } : state),
+		[loading, state],
+	);
+	const scene = useScene(sceneState, chartLang);
 	const back = state.view === "back";
 	const rotation = {
 		rete: reteAngle(state),
@@ -140,6 +149,8 @@ export function App() {
 					// animating the other face's layout.
 					key={state.view}
 					scene={scene}
+					images={images}
+					loading={loading}
 					rotation={rotation}
 					ariaLabel={svgLabel}
 					separated={separated}
