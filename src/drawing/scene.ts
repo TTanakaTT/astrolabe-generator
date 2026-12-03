@@ -64,16 +64,29 @@ export interface Rotation {
 	arm: number;
 }
 
-export function buildScene(st: AstrolabeState, chartText: ChartText): Scene {
+/** How a scene is drawn beyond the settings. */
+export interface SceneOptions {
+	/**
+	 * Size of the ring on the throne, as a fraction of its full size: a big
+	 * ring looks right on a small screen but too big on a large one.
+	 */
+	ring?: number;
+}
+
+export function buildScene(
+	st: AstrolabeState,
+	chartText: ChartText,
+	{ ring = 1 }: SceneOptions = {},
+): Scene {
 	const g = createGeometry(st, chartText);
 	const color = st.finish === "color";
 	const scene: Scene = {
 		style: svgStyle(st),
 		defs: color ? shadingDefs() : "",
 		finish: st.finish,
-		frame: frameBox(st.throne),
+		frame: frameBox(st.throne, ring),
 		reteFrame: reteBox(g.dims.reach),
-		base: color ? groundShadow(instrumentOutline(st.throne)) : "",
+		base: color ? groundShadow(instrumentOutline(st.throne, ring)) : "",
 		rete: null,
 		reteShadow: null,
 		armId: st.view === "back" ? "alidade" : "rule",
@@ -109,6 +122,7 @@ export function buildScene(st: AstrolabeState, chartText: ChartText): Scene {
 							shackleShadow: (sil) => castShadow(sil, SHADOW_OFFSET.ring, 0),
 						}
 					: undefined,
+				ring,
 			),
 		);
 	if (st.view === "back") {
@@ -239,16 +253,20 @@ function turningPart(
 		return `<g id="${id}" transform="${rotate(rot)}">${art}</g>`;
 	return (
 		castShadow(silhouette, offset, rot) +
-		`<g id="${id}" transform="${rotate(rot)}">${art}${bevel(silhouette, `bv-${id}`, rot)}` +
-		(pin ? litPinHead(`pin-${id}`, rot) : "") +
-		"</g>" +
+		`<g id="${id}" transform="${rotate(rot)}">${art}${bevel(silhouette, `bv-${id}`, rot)}</g>` +
+		(pin ? litPinHead(`pin-${id}`) : "") +
 		grooves(art, rot)
 	);
 }
 
-/** Physical export size in millimetres for the configured outer diameter. */
-export function exportSizeMm(st: AstrolabeState): { w: number; h: number } {
+/**
+ * Physical export size in millimetres of a drawing in the frame `f` for the
+ * configured outer diameter.
+ */
+export function exportSizeMm(
+	st: AstrolabeState,
+	f: Box = frameBox(st.throne),
+): { w: number; h: number } {
 	const k = st.diameter / (2 * ROUT); // millimetres per SVG unit
-	const f = frameBox(st.throne);
 	return { w: f.w * k, h: f.h * k };
 }

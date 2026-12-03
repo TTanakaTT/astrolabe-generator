@@ -41,7 +41,7 @@ function partSvg(
 	rot: Rotation,
 	ariaLabel?: string,
 ): string {
-	const size = exportSizeMm(st);
+	const size = exportSizeMm(st, scene.frame);
 	return serializeScene(partScene(scene, part), rot, {
 		size: [`${n(size.w)}mm`, `${n(size.h)}mm`],
 		ariaLabel,
@@ -84,7 +84,7 @@ function savePartPng(
 	part: Part,
 	rot: Rotation,
 ): Promise<void> {
-	const size = exportSizeMm(st);
+	const size = exportSizeMm(st, scene.frame);
 	let w = Math.round((size.w / 25.4) * PNG_DPI);
 	let h = Math.round((size.h / 25.4) * PNG_DPI);
 	const k = Math.min(1, PNG_MAX_PX / Math.max(w, h));

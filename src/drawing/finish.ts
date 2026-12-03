@@ -172,16 +172,17 @@ const PIN_SHADOW = 1.6;
 export const pinHead = () => circ(0, 0, PIN_R, "n m-ring");
 
 /**
- * The head of the pin, in colour, on an arm turned by `rot`: the shadow it
- * casts on the arm, the head itself, and the bevel of its edge. `id` names
- * the bevel's masks.
+ * The head of the pin, in colour: the shadow it casts on the arm, the head
+ * itself, and the bevel of its edge. It is round, so it looks the same
+ * however the arm turns, and is drawn unturned. `id` names the bevel's
+ * masks.
  */
-export function litPinHead(id: string, rot: number): string {
-	const [dx, dy] = awayFrom(rot, PIN_SHADOW);
+export function litPinHead(id: string): string {
+	const [dx, dy] = awayFrom(0, PIN_SHADOW);
 	return (
 		`<g opacity="0.5" filter="url(#pinShadow)">${circ(dx, dy, PIN_R, "sil")}</g>` +
 		pinHead() +
-		bevel(circ(0, 0, PIN_R, "sil"), id, rot)
+		bevel(circ(0, 0, PIN_R, "sil"), id)
 	);
 }
 

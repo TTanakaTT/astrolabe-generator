@@ -183,7 +183,6 @@ export function reteSvg(g: Geometry): Rete {
 			shapes.push(pointerPath(p, u, L, w));
 			deco.push(circ(p[0] + u[0] * L, p[1] + u[1] * L, w * 0.42, "t"));
 		}
-		deco.push(circ(p[0], p[1], 1.05, "dot"));
 	}
 
 	// Cut from the sheet: a thick outline under the fill marks the edge and,

@@ -201,6 +201,12 @@ describe("finish", () => {
 	});
 });
 
+describe("rete", () => {
+	it("marks each star by its pointer's tip alone, with no dot on it", () => {
+		expect(scene(st).rete).not.toContain('class="dot"');
+	});
+});
+
 describe("frame", () => {
 	it("leaves out the room for the throne when it is not shown", () => {
 		const withThrone = exportSizeMm(st);
@@ -208,6 +214,15 @@ describe("frame", () => {
 		expect(without.w).toBe(withThrone.w);
 		expect(without.h).toBeLessThan(withThrone.h);
 		expect(without.h).toBeCloseTo(without.w);
+	});
+
+	it("makes room for the ring at the size asked for", () => {
+		const full = buildScene(st, getChartText("en"));
+		const small = buildScene(st, getChartText("en"), { ring: 0.8 });
+		// 0.2 of the ring's diameter (76) less.
+		expect(full.frame.h - small.frame.h).toBeCloseTo(15.2);
+		expect(exportSizeMm(st, small.frame).h).toBeLessThan(exportSizeMm(st).h);
+		expect(small.base).not.toBe(full.base);
 	});
 });
 
@@ -289,12 +304,16 @@ describe("colour lighting", () => {
 		);
 	});
 
-	it("puts the pin's head on the arm, over the arm's bevel", () => {
+	it("puts the pin's head over the arm, unturned", () => {
 		const front = serializeScene(scene(color), { rete: 0, arm: 30 });
 		const rule = front.slice(front.indexOf('<g id="rule"'));
-		expect(rule.indexOf('mask id="bv-rule-lo"')).toBeLessThan(
-			rule.indexOf('mask id="pin-rule-lo"'),
+		// After the arm's group closes: the head is round, so it does not turn.
+		const armEnd = rule.indexOf(
+			"</g></g>",
+			rule.indexOf('mask id="bv-rule-lo"'),
 		);
+		expect(armEnd).toBeGreaterThan(0);
+		expect(armEnd).toBeLessThan(rule.indexOf('mask id="pin-rule-lo"'));
 		expect(rule).toContain('filter="url(#pinShadow)"');
 		expect(scene({ ...st, finish: "mono" }).arm).toContain('class="n m-ring"');
 		expect(scene(color).arm).not.toContain("m-ring");

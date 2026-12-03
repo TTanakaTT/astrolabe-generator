@@ -39,6 +39,17 @@ const SEPARATE_MS = 1100;
  */
 const BEVEL_SETTLE_MS = 180;
 
+/**
+ * How far, in degrees, a part may turn from the angle its bevel was drawn
+ * for before the bevel is hidden: further, and the light on its edges would
+ * be visibly wrong, and then jump when drawn again. It fades out while the
+ * part turns and back in once it rests.
+ */
+const BEVEL_DRIFT = 4;
+
+/** Room for the head of the pin about the centre, in drawing units. */
+const PIN_BOX: Box = { x: -8, y: -8, w: 16, h: 16 };
+
 /** What a drag turns: the rete, or the arm (the rule or the alidade). */
 export type DragTarget = "rete" | "arm";
 
@@ -133,6 +144,7 @@ export function AstrolabeCanvas({
 		() => (scene.armShadow !== null && scene.arm ? grooveArt(scene.arm) : null),
 		[scene.arm, scene.armShadow],
 	);
+	const pinMarkup = useMemo(() => litPinHead("pin"), []);
 	// Room for a turning part at any angle, with its shadow.
 	const reteBox = scene.reteFrame;
 	const armBox = turningBox(scene.frame);
@@ -230,8 +242,21 @@ export function AstrolabeCanvas({
 							at={layout.plate}
 							scale={s}
 							rot={rotation.arm}
-							pin
 						/>
+					)}
+					{scene.arm !== null && scene.armShadow !== null && (
+						// The head of the pin through the centre, over the arm. It is
+						// round, so it does not turn with the arm, and the light on it
+						// is never drawn again.
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							className="layer"
+							viewBox={viewBoxString(PIN_BOX)}
+							style={placeStyle(PIN_BOX, layout.plate, [0, 0], 0, s)}
+							aria-hidden="true"
+						>
+							<SvgMarkup markup={pinMarkup} />
+						</svg>
 					)}
 				</div>
 			</div>
@@ -287,17 +312,15 @@ interface TurningProps {
 	/** Pixels to the drawing unit. */
 	scale: number;
 	rot: number;
-	/** Whether the part carries the head of the pin (the arm). */
-	pin?: boolean;
 }
 
 /**
  * A turning part and, in colour, what the light gives it: its shadow below,
- * the bevel of its edges (and the pin's head, with its own shadow and
- * bevel, on the arm), and the light edges of its grooves above. The
+ * the bevel of its edges, and the light edges of its grooves above. The
  * shadow and the grooves' light are moved by their own offsets, which stay
- * put however the part turns. The bevel depends on the angle, so it is drawn
- * again for the new angle once the part comes to rest.
+ * put however the part turns. The bevel depends on the angle, so it fades
+ * out while the part turns and is drawn again for the new angle once the
+ * part comes to rest.
  */
 function TurningLayers({
 	id,
@@ -309,7 +332,6 @@ function TurningLayers({
 	at,
 	scale,
 	rot,
-	pin = false,
 }: TurningProps) {
 	const [restRot, setRestRot] = useState(rot);
 	useEffect(() => {
@@ -318,12 +340,8 @@ function TurningLayers({
 		return () => clearTimeout(timer);
 	}, [rot, restRot]);
 	const bevelMarkup = useMemo(
-		() =>
-			silhouette === null
-				? null
-				: bevel(silhouette, `bv-${id}`, restRot) +
-					(pin ? litPinHead(`pin-${id}`, restRot) : ""),
-		[silhouette, id, restRot, pin],
+		() => (silhouette === null ? null : bevel(silhouette, `bv-${id}`, restRot)),
+		[silhouette, id, restRot],
 	);
 
 	const layer = (
@@ -335,7 +353,7 @@ function TurningLayers({
 		<svg
 			key={key}
 			xmlns="http://www.w3.org/2000/svg"
-			className="layer turning"
+			className={`layer turning ${key}`}
 			viewBox={viewBoxString(box)}
 			style={placeStyle(box, at, offset, rot, scale, extra.opacity)}
 			aria-hidden="true"
@@ -357,7 +375,9 @@ function TurningLayers({
 				filter: "url(#castShadow)",
 			})}
 			{layer("art", art, [0, 0])}
-			{layer("bevel", bevelMarkup, [0, 0])}
+			{layer("bevel", bevelMarkup, [0, 0], {
+				opacity: Math.abs(norm180(rot - restRot)) > BEVEL_DRIFT ? 0 : 1,
+			})}
 			{grooves !== null &&
 				layer("grooves", grooves, GROOVE_OFFSET, { className: "gl" })}
 		</>

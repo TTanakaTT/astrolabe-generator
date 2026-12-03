@@ -5,6 +5,7 @@ import {
 	SHACKLE,
 	shackleOutline,
 	THRONE_HOLE,
+	throneHeight,
 	throneSvg,
 	throneWithHole,
 } from "./throne";
@@ -34,6 +35,16 @@ describe("throne", () => {
 		// The ring's lowest wire rests inside the shackle's top bend.
 		expect(lowest).toBeGreaterThan(SHACKLE.top + SHACKLE.wire);
 		expect(lowest - SHACKLE.wire).toBeCloseTo(SHACKLE.top + SHACKLE.wire);
+	});
+
+	it("hangs a smaller ring from the same place", () => {
+		const [right, centre] = numbers(ringOutline(0.8));
+		expect(right).toBeCloseTo(0.8 * numbers(ringOutline())[0]);
+		expect(centre + right).toBeCloseTo(
+			numbers(ringOutline())[1] + numbers(ringOutline())[0],
+		);
+		expect(throneHeight(0.8)).toBeCloseTo(throneHeight() - (0.4 * right) / 0.8);
+		expect(throneSvg(undefined, 0.8)).toContain(ringOutline(0.8));
 	});
 
 	it("draws the ring, then the throne, then the shackle over both", () => {

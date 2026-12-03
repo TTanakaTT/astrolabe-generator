@@ -18,12 +18,20 @@ const WIRE = 4;
 const SHACKLE_TOP = HOLE_Y - 22.5;
 /**
  * The ring, hung from the shackle at right angles to it, so that it is seen
- * face on: its lowest wire rests inside the shackle's top bend. It is big
- * enough to put a finger through, and hangs from the shackle loosely enough
- * to swing.
+ * face on: its lowest wire rests inside the shackle's top bend. At full size
+ * it is big enough to put a finger through, and hangs from the shackle
+ * loosely enough to swing. Each function below takes the ring's size,
+ * `ring`, as a fraction of that.
  */
 const RING_R = 38;
-const RING_Y = SHACKLE_TOP + 2 * WIRE - RING_R;
+const ringRadius = (ring: number) => RING_R * ring;
+const ringY = (ring: number) => SHACKLE_TOP + 2 * WIRE - ringRadius(ring);
+/** Room left above the ring, in drawing units. */
+const ABOVE_RING = 5.5;
+
+/** Height of the throne, with the shackle and the ring, above the rim. */
+export const throneHeight = (ring = 1) =>
+	-(ringY(ring) - ringRadius(ring)) - ROUT + ABOVE_RING;
 
 /** Outline of the throne, from where it meets the rim. */
 export function throneOutline(): string {
@@ -54,8 +62,9 @@ export function shackleOutline(): string {
 }
 
 /** The ring seen face on, a loop of wire (fill with the even-odd rule). */
-export const ringOutline = () =>
-	circlePath(0, RING_Y, RING_R) + circlePath(0, RING_Y, RING_R - WIRE);
+export const ringOutline = (ring = 1) =>
+	circlePath(0, ringY(ring), ringRadius(ring)) +
+	circlePath(0, ringY(ring), ringRadius(ring) - WIRE);
 
 /** Where the hole is, and how big: its centre's height and its radius. */
 export const THRONE_HOLE = { y: HOLE_Y, r: HOLE_R } as const;
@@ -67,10 +76,10 @@ export const SHACKLE = { top: SHACKLE_TOP, wire: WIRE } as const;
  * Outlines of the fixed pieces of the instrument as it lies: the mater, and
  * with `throne` the throne with its hole, the shackle and the ring.
  */
-export function instrumentOutline(throne: boolean): string[] {
+export function instrumentOutline(throne: boolean, ring = 1): string[] {
 	const mater = circlePath(0, 0, ROUT);
 	if (!throne) return [mater];
-	return [mater, throneWithHole(), shackleOutline(), ringOutline()];
+	return [mater, throneWithHole(), shackleOutline(), ringOutline(ring)];
 }
 
 /** What the light gives the throne, the shackle and the ring in colour. */
@@ -89,10 +98,10 @@ export interface ThroneLight {
  * real instrument: the shackle, seen edge on, lies over the throne's face
  * and over the ring's wire where the ring passes through it.
  */
-export function throneSvg(light?: ThroneLight): string {
+export function throneSvg(light?: ThroneLight, ringSize = 1): string {
 	const throne = throneWithHole();
 	const shackle = shackleOutline();
-	const ring = ringOutline();
+	const ring = ringOutline(ringSize);
 	const sil = (d: string) => `<path class="sil" d="${d}"/>`;
 	const face = "throne-face";
 	return (

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { buildScene, type Scene } from "../drawing/scene";
+import { buildScene, type Scene, type SceneOptions } from "../drawing/scene";
 import { getChartText } from "../i18n/chart";
 import { chartYear } from "../state/derive";
 import type { AstrolabeState, ResolvedChartLang } from "../state/types";
@@ -15,7 +15,9 @@ import type { AstrolabeState, ResolvedChartLang } from "../state/types";
 export function useScene(
 	state: AstrolabeState,
 	chartLang: ResolvedChartLang,
+	options: SceneOptions,
 ): Scene {
+	const { ring } = options;
 	const key = JSON.stringify({
 		...state,
 		lst: 0,
@@ -26,7 +28,7 @@ export function useScene(
 		followNow: false,
 	} satisfies AstrolabeState);
 	return useMemo(
-		() => buildScene(JSON.parse(key), getChartText(chartLang)),
-		[key, chartLang],
+		() => buildScene(JSON.parse(key), getChartText(chartLang), { ring }),
+		[key, chartLang, ring],
 	);
 }

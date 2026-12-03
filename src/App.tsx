@@ -11,6 +11,7 @@ import { useChartLang } from "./hooks/useChartLang";
 import { useDocumentMeta } from "./hooks/useDocumentMeta";
 import { useExpanded } from "./hooks/useExpanded";
 import { useMaterialImages } from "./hooks/useMaterialImages";
+import { useMediaQuery } from "./hooks/useMediaQuery";
 import { usePrintSheet } from "./hooks/usePrintSheet";
 import { useScene } from "./hooks/useScene";
 import { computeSun, effectiveObliquity, reteAngle } from "./state/derive";
@@ -20,6 +21,9 @@ import type {
 	StateKey,
 } from "./state/types";
 import { useAstrolabeState } from "./state/useAstrolabeState";
+
+/** Size of the throne's ring on a large screen, as a fraction of its full size. */
+const RING_ON_LARGE_SCREEN = 0.8;
 
 export function App() {
 	const { t } = useTranslation();
@@ -32,14 +36,19 @@ export function App() {
 		dispatch({ type: "set", key: "chartLang", value }),
 	);
 	// The coloured drawing waits for the metals' images: until they are in,
-	// the drawing stays as it was, dimmed under a running dial.
+	// the drawing stays as it was, and the page is covered in grey.
 	const images = useMaterialImages(state.finish === "color");
 	const loading = state.finish === "color" && images === null;
 	const sceneState = useMemo(
 		() => (loading ? { ...state, finish: "mono" as const } : state),
 		[loading, state],
 	);
-	const scene = useScene(sceneState, chartLang);
+	// The ring on the throne is drawn smaller on a large screen, where it
+	// would look too big; the width is where the layout changes for phones.
+	const compact = useMediaQuery("(max-width: 820px)");
+	const scene = useScene(sceneState, chartLang, {
+		ring: compact ? 1 : RING_ON_LARGE_SCREEN,
+	});
 	const back = state.view === "back";
 	const rotation = {
 		rete: reteAngle(state),
