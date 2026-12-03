@@ -1175,7 +1175,7 @@ input.counter.with-picker {
 	content: "";
 	position: absolute;
 	inset: 0;
-	background: rgba(40, 40, 40, 0.2);
+	background: rgba(40, 40, 40, 0.27);
 }
 .veil.shown::before {
 	animation: veil-breathe 1.4s ease-in-out infinite alternate;
