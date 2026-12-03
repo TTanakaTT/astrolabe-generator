@@ -101,3 +101,42 @@ describe("agedMetalSvg", () => {
 		);
 	});
 });
+
+describe("older metals", () => {
+	it("leaves the default tile as it was", () => {
+		const plain = agedMetalSvg({ seed: 3 });
+		expect(agedMetalSvg({ seed: 3, corrosion: 0, filing: 0, grime: 0 })).toBe(
+			plain,
+		);
+		expect(plain).not.toMatch(/verdigris|filing|grime/);
+	});
+
+	it("adds verdigris, file marks and grime when asked", () => {
+		const svg = agedMetalSvg({ corrosion: 0.5, filing: 0.5, grime: 0.5 });
+		for (const id of ["verdigris", "filing-dark", "filing-light", "grime"])
+			expect(svg).toContain(`filter="url(#${id})"`);
+	});
+
+	it("runs the file marks up and down the tile", () => {
+		const svg = agedMetalSvg({ filing: 1 });
+		const m = svg.match(
+			/<filter id="filing-dark"[^>]*><feTurbulence [^>]*baseFrequency="([^ ]+) ([^"]+)"/,
+		);
+		expect(m).not.toBeNull();
+		expect(Number(m?.[1])).toBeGreaterThan(Number(m?.[2]) * 10);
+	});
+});
+
+describe("scratch size", () => {
+	it("makes the scratches shorter and finer when scaled down", () => {
+		const big = scratches(100, 1000, random(4));
+		const fine = scratches(100, 1000, random(4), 0.1);
+		const len = (s: (typeof big)[number]) =>
+			Math.hypot(s.x1 - s.x0, s.y1 - s.y0);
+		const max = (xs: number[]) => Math.max(...xs);
+		expect(max(fine.map(len))).toBeLessThan(max(big.map(len)) * 0.11);
+		expect(max(fine.map((s) => s.width))).toBeLessThan(
+			max(big.map((s) => s.width)),
+		);
+	});
+});

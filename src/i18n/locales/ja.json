@@ -150,6 +150,15 @@
 			"label": "不定時法の時刻線",
 			"note": "日の出から日没までを12等分した時刻"
 		},
+		"houses": {
+			"label": "12ハウス",
+			"note": "占星術の12室（地平線の下）",
+			"options": {
+				"none": "なし",
+				"regio": "レギオモンタヌス",
+				"campanus": "カンパヌス"
+			}
+		},
 		"tropics": {
 			"label": "回帰線と赤道",
 			"note": "夏至・冬至・春分・秋分の太陽"
@@ -157,21 +166,11 @@
 		"plateLabels": {
 			"label": "文字"
 		},
-		"reteStyle": {
-			"label": "リートの表示方法",
-			"options": {
-				"cut": "切り抜き",
-				"line": "輪郭線"
-			}
-		},
 		"magLimit": {
 			"label": "限界等級"
 		},
 		"starNames": {
 			"label": "恒星名"
-		},
-		"starUpright": {
-			"label": "恒星名を水平に保持"
 		},
 		"zodiacStyle": {
 			"label": "黄道十二宮の表記",
@@ -187,9 +186,6 @@
 				"2": "2°",
 				"5": "5°"
 			}
-		},
-		"bars": {
-			"label": "補強バー"
 		},
 		"rule": {
 			"label": "装着"
@@ -218,8 +214,9 @@
 			"label": "時刻表記",
 			"options": {
 				"roman": "I–XII×2",
-				"0-23": "0–23時",
-				"24": "1–24時",
+				"arabic": "1–12×2",
+				"0-23": "0–23",
+				"24": "1–24",
 				"none": "なし"
 			}
 		},
@@ -242,7 +239,7 @@
 			}
 		},
 		"throne": {
-			"label": "スローンとリング"
+			"label": "スローン"
 		},
 		"altScale": {
 			"label": "高度目盛"
@@ -252,6 +249,14 @@
 		},
 		"calendar": {
 			"label": "暦目盛"
+		},
+		"calendarCentre": {
+			"label": "暦目盛の中心",
+			"note": "偏心は日付を等間隔に刻む",
+			"options": {
+				"concentric": "同心",
+				"eccentric": "偏心"
+			}
 		},
 		"sineQ": {
 			"label": "正弦四分儀",
@@ -305,8 +310,16 @@
 				"sans": "ゴシック"
 			}
 		},
+		"finish": {
+			"label": "仕上げ",
+			"options": {
+				"mono": "白黒",
+				"color": "色付き"
+			}
+		},
 		"lw": {
-			"label": "線の太さ"
+			"label": "線の太さ",
+			"note": "白黒のときに使う"
 		},
 		"drag": {
 			"label": "ドラッグの回転対象",

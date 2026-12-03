@@ -20,6 +20,7 @@ describe("rings on the back", () => {
 			altScale: false,
 			zodiacRing: false,
 			calendar: false,
+			calendarCentre: "concentric",
 		});
 		expect(none.inner).toBe(ROUT - RIM);
 		expect(all.inner).toBeLessThan(none.inner);
@@ -99,5 +100,33 @@ describe("turning the alidade", () => {
 		expect(turnAlidade(85, -10)).toBe(-85);
 		expect(turnAlidade(-85, 10)).toBe(85);
 		expect(turnAlidade(0, 720)).toBe(0);
+	});
+});
+
+describe("calendar ring", () => {
+	const ecc: AstrolabeState = { ...st, calendarCentre: "eccentric" };
+
+	it("bounds the middle with its own circle when eccentric", () => {
+		const r = Math.round(backRings(ecc).inner * 100) / 100;
+		const circle = `<circle class="n" cx="0" cy="0" r="${r}"/>`;
+		expect(back(ecc)).toContain(circle);
+	});
+
+	it("leaves the middle less room when eccentric", () => {
+		expect(backRings(ecc).inner).toBeLessThan(backRings(st).inner);
+		expect(backRings({ ...ecc, calendar: false }).inner).toBe(
+			backRings({ ...st, calendar: false }).inner,
+		);
+	});
+
+	it("is centred off the instrument towards the Sun's apogee", () => {
+		const svg = back({ ...ecc, altScale: false, zodiacRing: false });
+		const c = /<circle class="t" cx="(-?[\d.]+)" cy="(-?[\d.]+)"/.exec(svg);
+		const x = Number(c?.[1]);
+		const y = Number(c?.[2]);
+		expect(Math.hypot(x, y)).toBeGreaterThan(5);
+		// The apogee lies near 103° of longitude: the left is 0°, clockwise.
+		const lam = (Math.atan2(x, -y) * 180) / Math.PI + 90;
+		expect(lam).toBeCloseTo(103, 0);
 	});
 });

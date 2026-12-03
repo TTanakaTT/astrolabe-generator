@@ -251,7 +251,7 @@ export const PANEL: readonly PanelTab[] = [
 					{
 						type: "choice",
 						key: "hourStyle",
-						options: ["roman", "0-23", "24", "none"],
+						options: ["roman", "arabic", "0-23", "24", "none"],
 					},
 					{
 						type: "choice",
@@ -274,7 +274,8 @@ export const PANEL: readonly PanelTab[] = [
 						type: "choice",
 						key: "almStep",
 						degreeOptions: true,
-						options: [1, 2, 3, 5, 10, 15],
+						options: [1, 2, 3, 5, 6, 10, 12, 15],
+						columns: 4,
 					},
 					{
 						type: "choice",
@@ -289,6 +290,12 @@ export const PANEL: readonly PanelTab[] = [
 						captions: true,
 					},
 					{ type: "check", key: "unequal", note: true },
+					{
+						type: "choice",
+						key: "houses",
+						options: ["none", "regio", "campanus"],
+						note: true,
+					},
 					{ type: "check", key: "tropics", note: true },
 					{ type: "check", key: "plateLabels" },
 					{
@@ -323,13 +330,11 @@ export const PANEL: readonly PanelTab[] = [
 						minor: 0.5,
 					},
 					{ type: "check", key: "starNames" },
-					{ type: "check", key: "starUpright" },
 					{
 						type: "choice",
 						key: "eclTick",
 						options: [1, 2, 5],
 					},
-					{ type: "check", key: "bars" },
 				],
 			},
 			{
@@ -347,6 +352,12 @@ export const PANEL: readonly PanelTab[] = [
 				items: [
 					{ type: "check", key: "altScale" },
 					{ type: "check", key: "calendar" },
+					{
+						type: "choice",
+						key: "calendarCentre",
+						options: ["concentric", "eccentric"],
+						note: true,
+					},
 					{ type: "check", key: "zodiacRing" },
 					{ type: "check", key: "hourArcs", note: true },
 					{ type: "check", key: "shadow", note: true },
@@ -402,6 +413,7 @@ export const PANEL: readonly PanelTab[] = [
 					},
 					{ type: "choice", key: "zodiacStyle", options: ["name", "symbol"] },
 					{ type: "choice", key: "font", options: ["serif", "sans"] },
+					{ type: "choice", key: "finish", options: ["mono", "color"] },
 					{
 						type: "slider",
 						key: "lw",
@@ -410,11 +422,8 @@ export const PANEL: readonly PanelTab[] = [
 						step: 0.05,
 						major: 0.5,
 						minor: 0.1,
-					},
-					{
-						type: "choice",
-						key: "reteStyle",
-						options: ["cut", "line"],
+						// The coloured metal is engraved at fixed widths.
+						note: true,
 					},
 					{ type: "choice", key: "drag", options: ["rete", "rule", "none"] },
 				],

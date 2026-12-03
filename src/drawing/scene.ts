@@ -1,17 +1,28 @@
 import type { ChartText } from "../i18n/chart";
 import type { AstrolabeState } from "../state/types";
-import { alidadeSvg, backSvg } from "./back";
+import { type ArmArt, alidadeSvg, backSvg } from "./back";
 import { ROUT } from "./constants";
 import { type Box, frameBox, reteBox } from "./dims";
+import {
+	bevel,
+	castShadow,
+	grooves,
+	groundShadow,
+	litPinHead,
+	type MaterialImages,
+	materialDefs,
+	pinHead,
+	SHADOW_OFFSET,
+	shadingDefs,
+} from "./finish";
 import { createGeometry } from "./geometry";
 import { limbSvg } from "./limb";
 import { plateSvg } from "./plate";
-import { type ReteStar, reteSvg } from "./rete";
+import { reteSvg } from "./rete";
 import { ruleSvg } from "./rule";
-import { starLabelsSvg } from "./starLabels";
 import { svgStyle } from "./style";
-import { esc, rotate } from "./svg";
-import { throneSvg } from "./throne";
+import { circlePath, esc, rotate } from "./svg";
+import { instrumentOutline, throneSvg } from "./throne";
 
 /** The arm turning over the face: the rule on the front, the alidade on the back. */
 export type ArmId = "rule" | "alidade";
@@ -24,22 +35,27 @@ export type ArmId = "rule" | "alidade";
 export interface Scene {
 	style: string;
 	defs: string;
+	/** Black and white line art, or the coloured instrument. */
+	finish: AstrolabeState["finish"];
 	/** Frame of the drawing around the instrument. */
 	frame: Box;
 	/** Frame around the rete when it is taken off the plate. */
 	reteFrame: Box;
-	/** Radius of the plate, within which star names are kept. */
-	plateRadius: number;
 	/** Fixed artwork underneath the rete. */
 	base: string;
 	/** Rete artwork at sidereal time 0, or null when not shown. */
 	rete: string | null;
-	/** Stars whose names are laid out in screen space (upright labels), or null. */
-	uprightStars: readonly ReteStar[] | null;
+	/**
+	 * Outline of the rete's metal, for the shadow it casts (colour only), or
+	 * null.
+	 */
+	reteShadow: string | null;
 	/** Which arm `arm` is. */
 	armId: ArmId;
 	/** Rule or alidade artwork drawn unrotated, or null when not shown. */
 	arm: string | null;
+	/** Outline of the arm, for the shadow it casts (colour only), or null. */
+	armShadow: string | null;
 }
 
 export interface Rotation {
@@ -48,39 +64,81 @@ export interface Rotation {
 	arm: number;
 }
 
-export function buildScene(st: AstrolabeState, chartText: ChartText): Scene {
+/** How a scene is drawn beyond the settings. */
+export interface SceneOptions {
+	/**
+	 * Size of the ring on the throne, as a fraction of its full size: a big
+	 * ring looks right on a small screen but too big on a large one.
+	 */
+	ring?: number;
+}
+
+export function buildScene(
+	st: AstrolabeState,
+	chartText: ChartText,
+	{ ring = 1 }: SceneOptions = {},
+): Scene {
 	const g = createGeometry(st, chartText);
+	const color = st.finish === "color";
 	const scene: Scene = {
 		style: svgStyle(st),
-		defs: "",
-		frame: frameBox(st.throne),
+		defs: color ? shadingDefs(frameBox(st.throne, ring)) : "",
+		finish: st.finish,
+		frame: frameBox(st.throne, ring),
 		reteFrame: reteBox(g.dims.reach),
-		plateRadius: g.R,
-		base: "",
+		base: color ? groundShadow(instrumentOutline(st.throne, ring)) : "",
 		rete: null,
-		uprightStars: null,
+		reteShadow: null,
 		armId: st.view === "back" ? "alidade" : "rule",
 		arm: null,
+		armShadow: null,
+	};
+	// In colour the deep lines of each fixed part catch the light below them.
+	const addFixed = (art: string) => {
+		scene.base += color ? art + grooves(art) : art;
+	};
+	// The arm lies on top, held by the pin through the centre; in colour the
+	// pin's head is drawn with the light on the arm (see `turningPart`).
+	const setArm = (a: ArmArt) => {
+		scene.arm = color ? a.art : a.art + pinHead();
+		if (color) scene.armShadow = a.silhouette;
 	};
 
-	const addRete = () => {
-		const rete = reteSvg(g);
-		scene.rete = rete.body;
-		if (st.starNames && st.starUpright) scene.uprightStars = rete.stars;
+	// The bevel round the mater's edge, over its engraving.
+	const materBevel = () => {
+		if (color)
+			scene.base += bevel(
+				`<path class="sil" d="${circlePath(0, 0, ROUT)}"/>`,
+				"bv-mater",
+			);
 	};
 
+	if (st.throne)
+		addFixed(
+			throneSvg(
+				color
+					? {
+							bevel: (sil, id) => bevel(sil, id),
+							shackleShadow: (sil) => castShadow(sil, SHADOW_OFFSET.ring, 0),
+						}
+					: undefined,
+				ring,
+			),
+		);
 	if (st.view === "back") {
-		if (st.throne) scene.base += throneSvg();
-		scene.base += backSvg(g);
-		scene.arm = alidadeSvg(st.alidadeShape);
+		addFixed(backSvg(g));
+		materBevel();
+		setArm(alidadeSvg(st.alidadeShape));
 	} else {
-		if (st.throne) scene.base += throneSvg();
-		scene.base += limbSvg(g);
+		addFixed(limbSvg(g));
+		materBevel();
 		const plate = plateSvg(g);
 		scene.defs += plate.defs;
-		scene.base += plate.svg;
-		addRete();
-		if (st.rule) scene.arm = ruleSvg(st, g.dims.reach, st.ruleDec ? g : null);
+		addFixed(plate.svg);
+		const rete = reteSvg(g);
+		scene.rete = rete.body;
+		if (color) scene.reteShadow = rete.silhouette;
+		if (st.rule) setArm(ruleSvg(st, g.dims.reach, st.ruleDec ? g : null));
 	}
 	return scene;
 }
@@ -104,9 +162,21 @@ export function partScene(scene: Scene, part: Part): Scene {
 		case "front":
 			return scene;
 		case "plate":
-			return { ...scene, rete: null, uprightStars: null, arm: null };
+			return {
+				...scene,
+				rete: null,
+				reteShadow: null,
+				arm: null,
+				armShadow: null,
+			};
 		case "rete":
-			return { ...scene, defs: "", base: "", arm: null };
+			return {
+				...scene,
+				defs: scene.finish === "color" ? shadingDefs(scene.reteFrame) : "",
+				base: "",
+				arm: null,
+				armShadow: null,
+			};
 	}
 }
 
@@ -115,6 +185,8 @@ export interface SerializeOptions {
 	size?: [string, string];
 	/** Paint a white background (needed for raster export). */
 	background?: boolean;
+	/** Images of the metals, for a coloured scene. */
+	materials?: MaterialImages;
 	ariaLabel?: string;
 }
 
@@ -133,23 +205,68 @@ export function serializeScene(
 		: "";
 	let body = scene.base;
 	if (scene.rete !== null)
-		body += `<g id="rete" transform="${rotate(rot.rete)}">${scene.rete}</g>`;
-	if (scene.uprightStars)
-		body += `<g id="reteLabels">${starLabelsSvg(scene.uprightStars, rot.rete, scene.plateRadius)}</g>`;
+		body += turningPart(
+			"rete",
+			scene.rete,
+			scene.reteShadow,
+			SHADOW_OFFSET.rete,
+			rot.rete,
+		);
 	if (scene.arm !== null)
-		body += `<g id="${scene.armId}" transform="${rotate(rot.arm)}">${scene.arm}</g>`;
+		body += turningPart(
+			scene.armId,
+			scene.arm,
+			scene.armShadow,
+			SHADOW_OFFSET.arm,
+			rot.arm,
+			true,
+		);
+	const defs =
+		scene.defs +
+		(scene.finish === "color" && opt.materials
+			? materialDefs(opt.materials)
+			: "");
 	const label = opt.ariaLabel
 		? ` role="img" aria-label="${esc(opt.ariaLabel)}"`
 		: "";
 	return (
 		`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f.x} ${f.y} ${f.w} ${f.h}"${size}${label}>` +
-		`<style>${scene.style}</style><defs>${scene.defs}</defs>${bg}${body}</svg>`
+		`<style>${scene.style}</style><defs>${defs}</defs>${bg}${body}</svg>`
 	);
 }
 
-/** Physical export size in millimetres for the configured outer diameter. */
-export function exportSizeMm(st: AstrolabeState): { w: number; h: number } {
+/**
+ * A part turned by `rot`. In colour (when it has an outline, `silhouette`)
+ * it casts its shadow `offset` away from the light, its edges are bevelled,
+ * and its deep lines catch the light below them; the light stays put
+ * however the part turns. The arm, `pin`, carries the head of the pin.
+ */
+function turningPart(
+	id: string,
+	art: string,
+	silhouette: string | null,
+	offset: readonly [number, number],
+	rot: number,
+	pin = false,
+): string {
+	if (silhouette === null)
+		return `<g id="${id}" transform="${rotate(rot)}">${art}</g>`;
+	return (
+		castShadow(silhouette, offset, rot) +
+		`<g id="${id}" transform="${rotate(rot)}">${art}${bevel(silhouette, `bv-${id}`, rot)}</g>` +
+		(pin ? litPinHead(`pin-${id}`) : "") +
+		grooves(art, rot)
+	);
+}
+
+/**
+ * Physical export size in millimetres of a drawing in the frame `f` for the
+ * configured outer diameter.
+ */
+export function exportSizeMm(
+	st: AstrolabeState,
+	f: Box = frameBox(st.throne),
+): { w: number; h: number } {
 	const k = st.diameter / (2 * ROUT); // millimetres per SVG unit
-	const f = frameBox(st.throne);
 	return { w: f.w * k, h: f.h * k };
 }

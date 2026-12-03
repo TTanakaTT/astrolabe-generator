@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useDeferredValue, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AstrolabeCanvas, type DragTarget } from "./components/AstrolabeCanvas";
 import type { ActionHandlers } from "./components/panel/ActionButtons";
@@ -10,11 +10,20 @@ import { savePng, saveSvg } from "./export/exporters";
 import { useChartLang } from "./hooks/useChartLang";
 import { useDocumentMeta } from "./hooks/useDocumentMeta";
 import { useExpanded } from "./hooks/useExpanded";
+import { useMaterialImages } from "./hooks/useMaterialImages";
+import { useMediaQuery } from "./hooks/useMediaQuery";
 import { usePrintSheet } from "./hooks/usePrintSheet";
 import { useScene } from "./hooks/useScene";
 import { computeSun, effectiveObliquity, reteAngle } from "./state/derive";
-import type { ResolvedChartLang } from "./state/types";
+import type {
+	AstrolabeState,
+	ResolvedChartLang,
+	StateKey,
+} from "./state/types";
 import { useAstrolabeState } from "./state/useAstrolabeState";
+
+/** Size of the throne's ring on a large screen, as a fraction of its full size. */
+const RING_ON_LARGE_SCREEN = 0.8;
 
 export function App() {
 	const { t } = useTranslation();
@@ -26,7 +35,20 @@ export function App() {
 	const [chartLang, pickChartLang] = useChartLang(state.chartLang, (value) =>
 		dispatch({ type: "set", key: "chartLang", value }),
 	);
-	const scene = useScene(state, chartLang);
+	// The coloured drawing waits for the metals' images: until they are in,
+	// the drawing stays as it was, and the page is covered in grey.
+	const images = useMaterialImages(state.finish === "color");
+	const loading = state.finish === "color" && images === null;
+	const sceneState = useMemo(
+		() => (loading ? { ...state, finish: "mono" as const } : state),
+		[loading, state],
+	);
+	// The ring on the throne is drawn smaller on a large screen, where it
+	// would look too big; the width is where the layout changes for phones.
+	const compact = useMediaQuery("(max-width: 820px)");
+	const scene = useScene(sceneState, chartLang, {
+		ring: compact ? 1 : RING_ON_LARGE_SCREEN,
+	});
 	const back = state.view === "back";
 	const rotation = {
 		rete: reteAngle(state),
@@ -44,7 +66,28 @@ export function App() {
 		else if (state.rule) dragTarget = "arm";
 	}
 
-	const actions: ActionHandlers = {
+	// While the drawing is dragged the panel follows when there is time, so
+	// that turning the rete or the rule is not held up by redrawing it.
+	const [dragging, setDragging] = useState(false);
+	const deferred = useDeferredValue(state);
+	const panelSource = dragging ? deferred : state;
+	const panelState = useMemo(
+		() => ({ ...panelSource, chartLang }),
+		[panelSource, chartLang],
+	);
+	const panelSun = useMemo(
+		() => (panelSource === state ? sun : computeSun(panelSource)),
+		[panelSource, state, sun],
+	);
+
+	const handlers = {
+		onChange: (key: StateKey, value: AstrolabeState[StateKey]) =>
+			key === "chartLang"
+				? pickChartLang(value as ResolvedChartLang)
+				: dispatch({ type: "set", key, value }),
+		actions: {} as ActionHandlers,
+	};
+	handlers.actions = {
 		now: () => {
 			dispatch({ type: "now" });
 		},
@@ -62,6 +105,27 @@ export function App() {
 			dispatch({ type: "reset" });
 		},
 	};
+	// The panel is handed handlers that keep their identity and call the
+	// latest ones, so that it draws again only when its settings change.
+	const latest = useRef(handlers);
+	latest.current = handlers;
+	const stable = useMemo(
+		() => ({
+			onChange: (key: StateKey, value: AstrolabeState[StateKey]) =>
+				latest.current.onChange(key, value),
+			actions: {
+				now: () => latest.current.actions.now(),
+				svg: () => latest.current.actions.svg(),
+				png: () => latest.current.actions.png(),
+				reset: () => latest.current.actions.reset(),
+			} satisfies ActionHandlers,
+		}),
+		[],
+	);
+	const footer = useMemo(
+		() => <p className="colophon">{t("app.colophon")}</p>,
+		[t],
+	);
 
 	return (
 		<div className={expanded ? "app expanded" : "app"}>
@@ -94,10 +158,12 @@ export function App() {
 					// animating the other face's layout.
 					key={state.view}
 					scene={scene}
+					images={images}
 					rotation={rotation}
 					ariaLabel={svgLabel}
 					separated={separated}
 					dragTarget={dragTarget}
+					onDragging={setDragging}
 					onRotate={(target, delta) =>
 						dispatch({
 							type:
@@ -119,17 +185,19 @@ export function App() {
 			</section>
 			<aside className="panel">
 				<ControlPanel
-					state={{ ...state, chartLang }}
-					sun={sun}
-					onChange={(key, value) =>
-						key === "chartLang"
-							? pickChartLang(value as ResolvedChartLang)
-							: dispatch({ type: "set", key, value })
-					}
-					actions={actions}
-					footer={<p className="colophon">{t("app.colophon")}</p>}
+					state={panelState}
+					sun={panelSun}
+					onChange={stable.onChange}
+					actions={stable.actions}
+					footer={footer}
 				/>
 			</aside>
+			{/*
+			 * While the metals load the page is covered in grey. The cover is
+			 * always there, so that it fades in only when the wait is long
+			 * enough to notice and a short one shows nothing.
+			 */}
+			<div className={loading ? "veil shown" : "veil"} aria-hidden="true" />
 		</div>
 	);
 }

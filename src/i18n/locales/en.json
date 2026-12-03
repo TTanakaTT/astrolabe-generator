@@ -150,6 +150,15 @@
 			"label": "Unequal hour lines",
 			"note": "sunrise to sunset in twelve"
 		},
+		"houses": {
+			"label": "Astrological houses",
+			"note": "The twelve houses below the horizon",
+			"options": {
+				"none": "None",
+				"regio": "Regiomontanus",
+				"campanus": "Campanus"
+			}
+		},
 		"tropics": {
 			"label": "Tropics and equator",
 			"note": "the Sun at solstices and equinoxes"
@@ -157,21 +166,11 @@
 		"plateLabels": {
 			"label": "Labels"
 		},
-		"reteStyle": {
-			"label": "Rete display",
-			"options": {
-				"cut": "Cut out",
-				"line": "Outline"
-			}
-		},
 		"magLimit": {
 			"label": "Limiting magnitude"
 		},
 		"starNames": {
 			"label": "Star names"
-		},
-		"starUpright": {
-			"label": "Keep names upright"
 		},
 		"zodiacStyle": {
 			"label": "Zodiac sign style",
@@ -187,9 +186,6 @@
 				"2": "2°",
 				"5": "5°"
 			}
-		},
-		"bars": {
-			"label": "Reinforcing bars"
 		},
 		"rule": {
 			"label": "Attach"
@@ -218,6 +214,7 @@
 			"label": "Hour labels",
 			"options": {
 				"roman": "I–XII ×2",
+				"arabic": "1–12×2",
 				"0-23": "0–23",
 				"24": "1–24",
 				"none": "Off"
@@ -242,7 +239,7 @@
 			}
 		},
 		"throne": {
-			"label": "Throne and ring"
+			"label": "Throne"
 		},
 		"altScale": {
 			"label": "Altitude scale"
@@ -252,6 +249,14 @@
 		},
 		"calendar": {
 			"label": "Calendar scale"
+		},
+		"calendarCentre": {
+			"label": "Calendar centre",
+			"note": "Eccentric spaces the days evenly",
+			"options": {
+				"concentric": "Concentric",
+				"eccentric": "Eccentric"
+			}
 		},
 		"sineQ": {
 			"label": "Sine quadrant",
@@ -305,8 +310,16 @@
 				"sans": "Sans"
 			}
 		},
+		"finish": {
+			"label": "Finish",
+			"options": {
+				"mono": "Black & white",
+				"color": "Coloured"
+			}
+		},
 		"lw": {
-			"label": "Line weight"
+			"label": "Line weight",
+			"note": "Black and white only"
 		},
 		"drag": {
 			"label": "Drag rotates",

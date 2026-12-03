@@ -9,6 +9,7 @@ export interface ChartText {
 	west: string;
 	latNorth: string;
 	latSouth: string;
+	/** Name of the afternoon prayer, on its curves on the back. */
 	months: string[];
 	zodiac: string[];
 	/** Localized star names keyed by catalog name; missing entries fall back to the catalog name. */

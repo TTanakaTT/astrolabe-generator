@@ -467,6 +467,10 @@ input[type="range"]:active::-moz-range-thumb {
 	height: 22px;
 	margin: -2px 7px 0;
 }
+/*
+ * Each tick is cut into the metal: the wall away from the light (upper
+ * left) catches it, as on the instrument.
+ */
 .tick {
 	position: absolute;
 	top: 0;
@@ -474,9 +478,12 @@ input[type="range"]:active::-moz-range-thumb {
 	height: 4px;
 	margin-left: -0.5px;
 	background: var(--ink);
+	box-shadow: 1px 1px 0 var(--struck);
 }
 .tick.major {
+	width: 1.5px;
 	height: 8px;
+	margin-left: -0.75px;
 }
 .tick-label {
 	position: absolute;
@@ -681,8 +688,9 @@ input.counter.with-picker {
 	grid-template-columns: 1fr;
 	gap: 7px;
 }
+/* Keys share the row evenly, but a long name widens its key rather than being cut. */
 .chips {
-	grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+	grid-template-columns: repeat(var(--cols, 4), minmax(min-content, 1fr));
 }
 /* Action buttons share a row. */
 .buttons {
@@ -1115,6 +1123,7 @@ input.counter.with-picker {
 	display: none;
 }
 .canvas {
+	position: relative;
 	flex: 1;
 	min-height: 0;
 	display: flex;
@@ -1122,17 +1131,71 @@ input.counter.with-picker {
 	justify-content: center;
 	padding: 14px 72px;
 }
-.canvas svg {
+/*
+ * The drawing in layers: the fixed parts, and above them each turning part.
+ * Each layer is drawn once and moved, turned and scaled by the browser.
+ */
+.canvas .layers {
+	position: relative;
 	width: 100%;
 	height: 100%;
-	display: block;
+	overflow: hidden;
 }
-.canvas.draggable svg {
+.canvas .world {
+	position: absolute;
+	left: 0;
+	top: 0;
+	transform-origin: 0 0;
+	will-change: transform;
+}
+.canvas .layer {
+	position: absolute;
+	display: block;
+	pointer-events: none;
+	will-change: transform;
+}
+.canvas.draggable .layers {
 	touch-action: none;
 	cursor: grab;
 }
-.canvas.dragging svg {
+.canvas.dragging .layers {
 	cursor: grabbing;
+}
+/*
+ * While the metals load the whole page is covered in a light grey that
+ * slowly breathes, so that it reads as a wait. The cover fades in only after
+ * a moment, so that a short wait shows nothing, and goes at once.
+ */
+.veil {
+	position: fixed;
+	inset: 0;
+	z-index: 10;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity 0.12s;
+}
+.veil.shown {
+	opacity: 1;
+	transition: opacity 0.35s 0.2s;
+}
+.veil::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: rgba(40, 40, 40, 0.27);
+}
+.veil.shown::before {
+	animation: veil-breathe 1.4s ease-in-out infinite alternate;
+}
+@keyframes veil-breathe {
+	to {
+		opacity: 0.45;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.veil.shown::before {
+		animation: none;
+	}
 }
 /*
  * The foot of the drawing: the readout in the middle, and on a computer the

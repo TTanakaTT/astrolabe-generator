@@ -7,7 +7,8 @@ export const W_DEG = 20;
 export const RIM = 4;
 /** Outer radius of the instrument. */
 export const ROUT = 244;
-export const THRONE_H = 58;
+/** Radius of the head of the pin through the centre, that holds the parts together. */
+export const PIN_R = 3;
 
 export const ZODIAC_SYMBOLS = [
 	"♈",

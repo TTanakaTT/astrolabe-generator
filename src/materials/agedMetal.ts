@@ -4,8 +4,11 @@
  * without a seam: the noise is stitched across the tile's edges and every
  * scratch that runs off one edge comes back in at the opposite one.
  *
- * This only makes the app's default texture file (see make.ts); the app reads
- * the file like any other image, so any picture can take its place.
+ * It makes the texture files in this folder (see scripts/texture/make.mjs):
+ * the default one, which every metal surface of the interface is cut from,
+ * and the older metals of the instrument's parts (see metals.ts). The app
+ * reads the files like any other image, so any picture can take a file's
+ * place.
  */
 
 export interface AgedMetalOptions {
@@ -25,8 +28,24 @@ export interface AgedMetalOptions {
 	tarnish?: string;
 	/** How many scratches cross the tile. */
 	scratches?: number;
+	/**
+	 * Size of the scratches, as a fraction of the default: smaller ones are
+	 * shorter and finer.
+	 */
+	scratchScale?: number;
 	/** Strength of the tarnish, from 0 (bright) to 1 (heavily tarnished). */
 	wear?: number;
+	/** Colour of the verdigris, as #rrggbb. */
+	verdigris?: string;
+	/** How much verdigris has crept into the hollows, from 0 (none) to 1. */
+	corrosion?: number;
+	/**
+	 * Strength of the marks left by the file that shaped a cut part, running
+	 * up and down the tile, from 0 (none) to 1.
+	 */
+	filing?: number;
+	/** Dark grime of handling in broad patches, from 0 (none) to 1. */
+	grime?: number;
 }
 
 const DEFAULTS: Required<AgedMetalOptions> = {
@@ -38,7 +57,12 @@ const DEFAULTS: Required<AgedMetalOptions> = {
 	shade: "#5a3608",
 	tarnish: "#43290a",
 	scratches: 20,
+	scratchScale: 1,
 	wear: 0.45,
+	verdigris: "#5c8a6a",
+	corrosion: 0,
+	filing: 0,
+	grime: 0,
 };
 
 /** A small, fast generator of repeatable pseudo-random numbers in [0, 1). */
@@ -77,11 +101,12 @@ export function scratches(
 	count: number,
 	size: number,
 	next: () => number,
+	scale = 1,
 ): Scratch[] {
 	const out: Scratch[] = [];
 	for (let i = 0; i < count; i++) {
 		const angle = next() * Math.PI;
-		const length = size * (0.03 + next() ** 2 * 0.25);
+		const length = size * (0.03 + next() ** 2 * 0.25) * scale;
 		const x0 = next() * size;
 		const y0 = next() * size;
 		const dx = Math.cos(angle) * length;
@@ -94,7 +119,7 @@ export function scratches(
 			y1: y0 + dy,
 			cx: x0 + dx / 2 - Math.sin(angle) * bend,
 			cy: y0 + dy / 2 + Math.cos(angle) * bend,
-			width: 0.35 + next() * 0.8,
+			width: (0.35 + next() * 0.8) * Math.min(1, Math.sqrt(scale) * 1.2),
 			// Burnished lines catching the light; dark ones read as dirt.
 			light: true,
 			opacity: 0.08 + next() * 0.12,
@@ -174,6 +199,35 @@ export function agedMetalSvg(options: AgedMetalOptions = {}): string {
 		// Pits and specks of corrosion.
 		filter("pits", noise(0.35, 0.35, 2) + paint(o.tarnish, 16, -11.6)),
 	];
+	const layer = (id: string, opacity: number) =>
+		`<rect width="${s}" height="${s}" filter="url(#${id})" opacity="${f(opacity)}"/>`;
+	const extra: string[] = [];
+	// The older metals only, so that the default texture stays as it was.
+	if (o.grime > 0) {
+		defs.push(
+			filter("grime", noise(0.006, 0.005, 4) + paint(o.shade, 2.4, -1.1)),
+		);
+		extra.push(layer("grime", o.grime * 0.8));
+	}
+	if (o.corrosion > 0) {
+		defs.push(
+			filter("verdigris", noise(0.02, 0.022, 4) + paint(o.verdigris, 7, -4.5)),
+		);
+		extra.push(layer("verdigris", o.corrosion * 0.85));
+	}
+	if (o.filing > 0) {
+		defs.push(
+			filter("filing-dark", noise(0.55, 0.004, 2) + paint(o.shade, 3, -1.45)),
+			filter(
+				"filing-light",
+				noise(0.7, 0.005, 2) + paint(o.highlight, 3, -1.5),
+			),
+		);
+		extra.push(
+			layer("filing-dark", o.filing * 0.45),
+			layer("filing-light", o.filing * 0.35),
+		);
+	}
 
 	const layers = [
 		`<rect width="${s}" height="${s}" fill="${o.base}"/>`,
@@ -183,9 +237,10 @@ export function agedMetalSvg(options: AgedMetalOptions = {}): string {
 		`<rect width="${s}" height="${s}" filter="url(#grain)" opacity="0.18"/>`,
 		`<rect width="${s}" height="${s}" filter="url(#tarnish)" opacity="${f(0.25 + w * 0.6)}"/>`,
 		`<rect width="${s}" height="${s}" filter="url(#pits)" opacity="${f(0.2 + w * 0.4)}"/>`,
+		...extra,
 	];
 
-	const lines = scratches(o.scratches, s, next).flatMap((sc) =>
+	const lines = scratches(o.scratches, s, next, o.scratchScale).flatMap((sc) =>
 		wrapShifts(sc, s).map(([dx, dy]) => {
 			const d = `M${f(sc.x0 + dx)} ${f(sc.y0 + dy)}Q${f(sc.cx + dx)} ${f(sc.cy + dy)} ${f(sc.x1 + dx)} ${f(sc.y1 + dy)}`;
 			const color = sc.light ? o.highlight : o.shade;

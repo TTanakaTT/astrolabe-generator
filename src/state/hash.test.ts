@@ -13,7 +13,7 @@ const sample: AstrolabeState = {
 	lon: 151.21,
 	preset: "parkes",
 	twilight: "all",
-	bars: false,
+	finish: "color",
 };
 
 describe("URL hash", () => {

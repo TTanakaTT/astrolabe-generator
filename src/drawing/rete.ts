@@ -5,42 +5,81 @@ import { starName } from "../i18n/chart";
 import { chartYear } from "../state/derive";
 import { ZODIAC_SYMBOLS } from "./constants";
 import type { Geometry } from "./geometry";
-import { starLabelsSvg } from "./starLabels";
 import { circ, circlePath, line, ringPath, text } from "./svg";
 
-/** A star placed on the rete, used later for label layout. */
-export interface ReteStar {
-	/** Star position. */
-	p: Point;
-	/** Unit vector from the star toward the base of its pointer. */
-	u: Point;
-	label: string;
-}
-
+/** The rete, drawn unrotated (sidereal time 0). */
 export interface Rete {
-	/** Rete artwork, drawn unrotated (sidereal time 0). */
+	/** The artwork: the cut metal with its engraving. */
 	body: string;
-	stars: ReteStar[];
+	/** The outline of the metal alone, for the shadow it casts. */
+	silhouette: string;
 }
 
-/** A flame-shaped star pointer whose tip sits on the star. */
-function pointerPath(p: Point, u: Point, L: number, w: number): string {
+/** Size of the star names engraved on the pointers. */
+const NAME_SIZE = 5.8;
+
+/** Rough text width estimate; CJK glyphs are treated as full width. */
+export function textWidth(str: string, size: number): number {
+	let w = 0;
+	for (const ch of str) {
+		const c = ch.codePointAt(0) ?? 0;
+		w +=
+			c > 0x2e80
+				? size
+				: /[A-Z]/.test(ch)
+					? size * 0.68
+					: ch === " "
+						? size * 0.3
+						: size * 0.52;
+	}
+	return w;
+}
+
+const pt = (p: Point) => `${n(p[0])},${n(p[1])}`;
+
+/** The point `a` along `u` and `b` across it (along `v`) from `p`. */
+const at = (p: Point, u: Point, v: Point, a: number, b: number): Point => [
+	p[0] + u[0] * a + v[0] * b,
+	p[1] + u[1] * a + v[1] * b,
+];
+
+/**
+ * A star pointer whose tip sits on the star: a flame `L` long, `w` wide at
+ * its base, swelling into a straight blade `blade` long when it carries a
+ * name, rounded off at the end.
+ */
+export function pointerPath(
+	p: Point,
+	u: Point,
+	L: number,
+	w: number,
+	blade = 0,
+): string {
 	const v: Point = [-u[1], u[0]];
-	const B: Point = [p[0] + u[0] * L, p[1] + u[1] * L];
-	const c1: Point = [
-		p[0] + u[0] * L * 0.5 + v[0] * w * 1.25,
-		p[1] + u[1] * L * 0.5 + v[1] * w * 1.25,
-	];
-	const c2: Point = [
-		p[0] + u[0] * L * 0.5 - v[0] * w * 1.25,
-		p[1] + u[1] * L * 0.5 - v[1] * w * 1.25,
-	];
-	const b1: Point = [B[0] + v[0] * w, B[1] + v[1] * w];
-	const b2: Point = [B[0] - v[0] * w, B[1] - v[1] * w];
+	const end = L + blade;
+	// A plain flame bellies out beyond its base; a blade runs on straight.
+	const belly = blade > 0 ? 1.05 : 1.25;
+	const c1 = at(p, u, v, L * 0.5, w * belly);
+	const c2 = at(p, u, v, L * 0.5, -w * belly);
+	const a1 = at(p, u, v, L, w);
+	const b1 = at(p, u, v, end, w);
+	const b2 = at(p, u, v, end, -w);
+	const a2 = at(p, u, v, L, -w);
+	const run = blade > 0 ? `L${pt(b1)}` : "";
+	const back = blade > 0 ? `L${pt(a2)}` : "";
 	return (
-		`M${n(p[0])},${n(p[1])}Q${n(c1[0])},${n(c1[1])} ${n(b1[0])},${n(b1[1])}` +
-		`A${n(w)},${n(w)} 0 0 0 ${n(b2[0])},${n(b2[1])}Q${n(c2[0])},${n(c2[1])} ${n(p[0])},${n(p[1])}Z`
+		`M${pt(p)}Q${pt(c1)} ${pt(a1)}${run}` +
+		`A${n(w)},${n(w)} 0 0 0 ${pt(b2)}${back}Q${pt(c2)} ${pt(p)}Z`
 	);
+}
+
+/**
+ * Angle that lays text along `u`, turned half round where it would otherwise
+ * read upside down on the unturned rete.
+ */
+export function alongAngle(u: Point): number {
+	const a = atan2(u[1], u[0]);
+	return a > 90 ? a - 180 : a < -90 ? a + 180 : a;
 }
 
 /** The rete (star map): ecliptic ring, star pointers, bars and the index pointer. */
@@ -108,11 +147,10 @@ export function reteSvg(g: Geometry): Rete {
 		);
 	}
 
-	if (st.bars) {
-		const a = R - ringW / 2;
-		shapes.push(`M${-a},${-barW / 2}H${a}V${barW / 2}H${-a}Z`);
-		shapes.push(`M${-barW / 2},${-a}H${barW / 2}V${a}H${-barW / 2}Z`);
-	}
+	// The cross bars that hold the rings together.
+	const a = R - ringW / 2;
+	shapes.push(`M${-a},${-barW / 2}H${a}V${barW / 2}H${-a}Z`);
+	shapes.push(`M${-barW / 2},${-a}H${barW / 2}V${a}H${-barW / 2}Z`);
 	shapes.push(circlePath(0, 0, 7.5));
 	// Index pointer (almuri) at right ascension 0h, reaching into the limb's scale.
 	shapes.push(
@@ -120,8 +158,8 @@ export function reteSvg(g: Geometry): Rete {
 	);
 	deco.push(circ(0, 0, 1.8, "t"));
 
-	// Stars.
-	const stars: ReteStar[] = [];
+	// Stars, each named along its own pointer when names are shown. Names
+	// are not kept apart: where the stars crowd, so do their pointers.
 	const year = chartYear(st);
 	for (const S of STARS) {
 		if (S.mag > st.magLimit) continue;
@@ -131,25 +169,27 @@ export function reteSvg(g: Geometry): Rete {
 		const r = Math.hypot(p[0], p[1]);
 		if (r > R - ringW - 1.5 || r < 9) continue;
 		const u: Point = r > 30 ? [-p[0] / r, -p[1] / r] : [p[0] / r, p[1] / r];
-		const L = clamp(17 - 3 * S.mag, 9, 19);
-		const w = clamp(3.3 - 0.55 * S.mag, 1.7, 3.8);
-		shapes.push(pointerPath(p, u, L, w));
-		deco.push(circ(p[0] + u[0] * L, p[1] + u[1] * L, w * 0.42, "t"));
-		deco.push(circ(p[0], p[1], 1.05, "dot"));
-		stars.push({ p, u, label: starName(T, S.name) });
+		if (st.starNames) {
+			const name = starName(T, S.name);
+			const L = clamp(12 - 1.6 * S.mag, 7.5, 13);
+			const w = clamp(4.8 - 0.25 * S.mag, 4.2, 5);
+			const blade = textWidth(name, NAME_SIZE) + 3;
+			shapes.push(pointerPath(p, u, L, w, blade));
+			const c = at(p, u, [0, 0], L + blade / 2 + 0.6, 0);
+			deco.push(text(c[0], c[1], name, NAME_SIZE, { rot: alongAngle(u) }));
+		} else {
+			const L = clamp(19 - 3 * S.mag, 11, 21);
+			const w = clamp(3.8 - 0.6 * S.mag, 2, 4.3);
+			shapes.push(pointerPath(p, u, L, w));
+			deco.push(circ(p[0] + u[0] * L, p[1] + u[1] * L, w * 0.42, "t"));
+		}
 	}
 
-	// Star names that turn with the rete; upright names are laid out later in screen space.
-	if (st.starNames && !st.starUpright) deco.push(starLabelsSvg(stars, 0, R));
-
-	let body: string;
-	if (st.reteStyle === "cut") {
-		// A thick outline under a white fill hides the plate lines below.
-		body =
-			`<g>${shapes.map((d) => `<path class="re" d="${d}"/>`).join("")}</g>` +
-			`<g>${shapes.map((d) => `<path class="rf" d="${d}"/>`).join("")}</g>`;
-	} else {
-		body = shapes.map((d) => `<path class="rl" d="${d}"/>`).join("");
-	}
-	return { body: body + deco.join(""), stars };
+	// Cut from the sheet: a thick outline under the fill marks the edge and,
+	// in black and white, hides the plate lines below.
+	const body =
+		`<g>${shapes.map((d) => `<path class="re" d="${d}"/>`).join("")}</g>` +
+		`<g>${shapes.map((d) => `<path class="rf m-rete" d="${d}"/>`).join("")}</g>`;
+	const silhouette = shapes.map((d) => `<path class="sil" d="${d}"/>`).join("");
+	return { body: body + deco.join(""), silhouette };
 }

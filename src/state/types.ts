@@ -22,16 +22,16 @@ export interface AstrolabeState {
 	aziStep: number;
 	twilight: "none" | "6" | "12" | "18" | "all";
 	unequal: boolean;
+	/** Lines of the twelve astrological houses below the horizon, and how they are divided. */
+	houses: "none" | "regio" | "campanus";
 	tropics: boolean;
 	plateLabels: boolean;
 	// Rete
-	reteStyle: "cut" | "line";
 	magLimit: number;
+	/** Names engraved along the star pointers, turning with the rete. */
 	starNames: boolean;
-	starUpright: boolean;
 	zodiacStyle: "name" | "symbol";
 	eclTick: number;
-	bars: boolean;
 	// Rule
 	rule: boolean;
 	ruleAngle: number;
@@ -41,7 +41,7 @@ export interface AstrolabeState {
 	/** Pointed at both ends, or at one end only. */
 	ruleEnds: "both" | "one";
 	// Limb and throne
-	hourStyle: "roman" | "0-23" | "24" | "none";
+	hourStyle: "roman" | "arabic" | "0-23" | "24" | "none";
 	hourDiv: number;
 	degStyle: "360" | "quad" | "none";
 	throne: boolean;
@@ -49,6 +49,12 @@ export interface AstrolabeState {
 	altScale: boolean;
 	zodiacRing: boolean;
 	calendar: boolean;
+	/**
+	 * Where the calendar ring is centred: on the instrument, with the days
+	 * spaced unevenly, or moved towards the Sun's apogee, with the days
+	 * spaced evenly.
+	 */
+	calendarCentre: "concentric" | "eccentric";
 	sineQ: boolean;
 	hourArcs: boolean;
 	shadow: boolean;
@@ -63,6 +69,9 @@ export interface AstrolabeState {
 	// Text and output
 	chartLang: ChartLang;
 	font: "serif" | "sans";
+	/** Black and white line art, or the instrument in coloured metal. */
+	finish: "mono" | "color";
+	/** Line width, for black and white. */
 	lw: number;
 	drag: "rete" | "rule" | "none";
 	diameter: number;

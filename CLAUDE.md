@@ -17,3 +17,7 @@ React + TypeScript + Vite app that draws an astrolabe as SVG. See README.md for 
   disabled rules. If a finding truly cannot be fixed, ask before suppressing it.
 - Add or update tests in `*.test.ts` next to the code they cover when behaviour changes.
 - User-facing text lives in `src/i18n/locales/{en,ja}.json`; keep both languages in step.
+
+## Design direction
+
+- The UI is analog in style.

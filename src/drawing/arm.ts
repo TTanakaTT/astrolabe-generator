@@ -19,6 +19,12 @@ export interface ArmOptions {
 	ends: ArmEnds;
 	/** Half the height of the block joining the arms of a cranked bar. */
 	crankHub: number;
+	/**
+	 * Radius of the round boss about the centre, where the pin passes
+	 * through. Where the bar is narrower than the boss, its outline swells
+	 * round it, so that bar and boss are one piece of metal.
+	 */
+	hub: number;
 }
 
 /**
@@ -29,14 +35,22 @@ export interface ArmOptions {
  * on the left.
  */
 export function armPath(o: ArmOptions): string {
-	const { length: L, width: w, taper: t, crankHub: h } = o;
+	const { length: L, width: w, taper: t, crankHub: h, hub: r } = o;
 	const tip = `M0,${n(-L)}`;
 	if (o.shape === "straight") {
 		const upper = `${tip}L${n(w)},${n(-L + t)}`;
 		const back = `V${n(-L + t)}Z`;
+		if (r <= w)
+			return o.ends === "both"
+				? `${upper}V${n(L - t)}L0,${n(L)}L${n(-w)},${n(L - t)}${back}`
+				: `${upper}V0A${n(w)},${n(w)} 0 0 1 ${n(-w)},0${back}`;
+		// Where each side of the bar meets the boss.
+		const y = n(Math.sqrt(r * r - w * w));
+		const arc = (large: number, x: number, to: number) =>
+			`A${n(r)},${n(r)} 0 ${large} 1 ${n(x)},${to}`;
 		return o.ends === "both"
-			? `${upper}V${n(L - t)}L0,${n(L)}L${n(-w)},${n(L - t)}${back}`
-			: `${upper}V0A${n(w)},${n(w)} 0 0 1 ${n(-w)},0${back}`;
+			? `${upper}V${-y}${arc(0, w, y)}V${n(L - t)}L0,${n(L)}L${n(-w)},${n(L - t)}V${y}${arc(0, -w, -y)}${back}`
+			: `${upper}V${-y}${arc(1, -w, -y)}${back}`;
 	}
 	return o.ends === "both"
 		? `${tip}L${n(w)},${n(-L + t)}V${n(h)}H0V${n(L)}L${n(-w)},${n(L - t)}V${n(-h)}H0Z`

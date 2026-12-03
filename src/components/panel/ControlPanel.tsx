@@ -2,6 +2,7 @@ import {
 	type AnimationEvent,
 	type CSSProperties,
 	type KeyboardEvent,
+	memo,
 	type ReactNode,
 	useRef,
 	useState,
@@ -97,7 +98,17 @@ const TAB_BACK = "tab-back";
  * whose tab rises; then the pulled-out plate's tab comes back up into the
  * rack behind. The plates move rigidly, as metal would.
  */
-export function ControlPanel({ state, sun, onChange, actions, footer }: Props) {
+/**
+ * The control panel. It draws again only when what it is given changes, so
+ * that its handlers and footer should keep their identity between renders.
+ */
+export const ControlPanel = memo(function ControlPanel({
+	state,
+	sun,
+	onChange,
+	actions,
+	footer,
+}: Props) {
 	const { t } = useTranslation();
 	const [tabId, setTabId] = useState<TabId>(loadTab);
 	const [leaving, setLeaving] = useState<Leaving | null>(null);
@@ -259,4 +270,4 @@ export function ControlPanel({ state, sun, onChange, actions, footer }: Props) {
 			</div>
 		</div>
 	);
-}
+});

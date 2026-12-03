@@ -1,11 +1,11 @@
-import { isLeapYear, jdCal, sunLon } from "../astro/astronomy";
-import { cos, round2 as n, norm360, sin } from "../astro/math";
+import { isLeapYear, jdCal, sunLon, sunMean } from "../astro/astronomy";
+import { cos, round2 as n, norm360, type Point, sin } from "../astro/math";
 import { chartYear } from "../state/derive";
 import type { AstrolabeState } from "../state/types";
 import { type ArmShape, armPath } from "./arm";
 import { RIM, ROUT, ZODIAC_SYMBOLS } from "./constants";
 import type { Geometry } from "./geometry";
-import { circ, line, text, textAt, tick } from "./svg";
+import { circ, line, polar, seg, text, textAt, tick } from "./svg";
 
 /** Widths of the rings on the back, from the rim inwards. */
 const ALT_W = 16;
@@ -29,14 +29,33 @@ export interface BackRings {
  * the rings inside it and the quadrants in the middle grow to fill it.
  */
 export function backRings(
-	st: Pick<AstrolabeState, "altScale" | "zodiacRing" | "calendar">,
+	st: Pick<
+		AstrolabeState,
+		"altScale" | "zodiacRing" | "calendar" | "calendarCentre"
+	>,
 ): BackRings {
 	const alt = ROUT - RIM;
 	const zodiac = alt - (st.altScale ? ALT_W : 0);
 	const calendar = zodiac - (st.zodiacRing ? ZODIAC_W : 0);
-	const inner = calendar - (st.calendar ? CALENDAR_W : 0);
+	// An eccentric ring lies wholly within its circle, so it leaves the
+	// middle less room by twice its offset.
+	const shift =
+		st.calendarCentre === "eccentric" ? 2 * calendarOffset(calendar) : 0;
+	const inner = calendar - (st.calendar ? CALENDAR_W + shift : 0);
 	return { alt, zodiac, calendar, inner };
 }
+
+/**
+ * Eccentricity of the Sun's circle in the eccentric model (Hipparchus): its
+ * centre lies this fraction of its radius from the Earth, towards the
+ * apogee. It makes the greatest difference between the Sun's mean and true
+ * longitudes about 1.9°.
+ */
+export const SUN_ECCENTRICITY = 0.0334;
+
+/** How far an eccentric calendar ring within radius `r` is moved off centre. */
+export const calendarOffset = (r: number) =>
+	SUN_ECCENTRICITY * (r - CALENDAR_W / 2);
 
 /** -1 for the left (or upper) side, +1 for the right (or lower). */
 type Side = -1 | 1;
@@ -103,6 +122,78 @@ function hourArcs(rIn: number, { sx, sy }: Quarter): string {
 	return o;
 }
 
+/** Direction of an ecliptic longitude on the back: the vernal equinox on the left, increasing clockwise. */
+export const thB = (lam: number) => norm360(270 + lam);
+
+/** Lengths of the months of year `y`. */
+const monthLengths = (y: number) => [
+	31,
+	isLeapYear(y) ? 29 : 28,
+	31,
+	30,
+	31,
+	30,
+	31,
+	31,
+	30,
+	31,
+	30,
+	31,
+];
+
+/**
+ * The calendar ring, within radius `r0`, marking each day of the year
+ * against the Sun's longitude on the ring outside it. Concentric, the days
+ * are spaced unevenly, at the Sun's true longitude. Eccentric, as on many
+ * European astrolabes, the days are spaced evenly round a ring whose centre
+ * is moved towards the Sun's apogee: a line from the instrument's centre
+ * through a day then meets the Sun's true longitude.
+ */
+function calendarRing(
+	st: AstrolabeState,
+	r0: number,
+	months: readonly string[],
+): string {
+	const y = chartYear(st);
+	const eccentric = st.calendarCentre === "eccentric";
+	const c = eccentric ? calendarOffset(r0) : 0;
+	const { apogee } = sunMean(jdCal(y, 7, 1));
+	const E = polar(c, thB(apogee));
+	const rOut = r0 - c;
+	const rMid = rOut - 11;
+	const rIn = rOut - CALENDAR_W;
+	// Direction of a day round the ring's own centre.
+	const dir = (jd: number) => thB(eccentric ? sunMean(jd).lon : sunLon(jd));
+	const at = (r: number, th: number): Point => {
+		const p = polar(r, th);
+		return [E[0] + p[0], E[1] + p[1]];
+	};
+	const mark = (r1: number, r2: number, th: number, cls: string) =>
+		seg(at(r1, th), at(r2, th), cls);
+	const label = (r: number, th: number, str: string | number, size: number) => {
+		const p = at(r, th);
+		return text(p[0], p[1], str, size, { rot: th });
+	};
+
+	let o = circ(E[0], E[1], rMid, "t") + circ(E[0], E[1], rIn, "n");
+	if (eccentric) o += circ(E[0], E[1], rOut, "n");
+	const ml = monthLengths(y);
+	for (let m = 1; m <= 12; m++) {
+		for (let dd = 1; dd <= ml[m - 1]; dd++) {
+			const th = dir(jdCal(y, m, dd));
+			if (dd === 1) {
+				o += mark(rIn, rOut, th, "n");
+				continue;
+			}
+			const L = dd % 10 === 0 ? 5.2 : dd % 5 === 0 ? 4 : 2.5;
+			o += mark(rOut - L, rOut, th, dd % 5 === 0 ? "n" : "t");
+			if (dd % 10 === 0 && dd < 30) o += label(rOut - 8.2, th, dd, 4.8);
+		}
+		o += label((rMid + rIn) / 2, dir(jdCal(y, m, 16)), months[m - 1], 7.6);
+	}
+	return o;
+}
+
 /** Shadow square in the lower half (`sy` = 1) or, upside down, the upper (`sy` = -1). */
 function shadowSquare(rIn: number, sy: Side): string {
 	const sq = rIn * 0.66;
@@ -145,13 +236,10 @@ export function backSvg(g: Geometry): string {
 	const rB1 = rB0 - 11;
 	const rB2 = rB0 - ZODIAC_W;
 	const rC0 = rings.calendar;
-	const rC1 = rC0 - 11;
-	const rC2 = rC0 - CALENDAR_W;
 	const rIn = rings.inner;
-	// Vernal equinox on the left, increasing clockwise.
-	const thB = (lam: number) => norm360(270 + lam);
 
-	let o = circ(0, 0, ROUT, "k fw") + circ(0, 0, rA0, "n");
+	let o = circ(0, 0, ROUT, "k m-mater");
+	o += circ(0, 0, rA0, "n");
 
 	if (st.altScale) {
 		o += circ(0, 0, rA1, "n");
@@ -184,42 +272,11 @@ export function backSvg(g: Geometry): string {
 		}
 	}
 
-	if (st.calendar) {
-		o += circ(0, 0, rC1, "t") + circ(0, 0, rC2, "n");
-		const y = chartYear(st);
-		const ml = [
-			31,
-			isLeapYear(y) ? 29 : 28,
-			31,
-			30,
-			31,
-			30,
-			31,
-			31,
-			30,
-			31,
-			30,
-			31,
-		];
-		for (let m = 1; m <= 12; m++) {
-			for (let dd = 1; dd <= ml[m - 1]; dd++) {
-				const th = thB(sunLon(jdCal(y, m, dd)));
-				if (dd === 1) {
-					o += tick(rC2, rC0, th, "n");
-					continue;
-				}
-				const L = dd % 10 === 0 ? 5.2 : dd % 5 === 0 ? 4 : 2.5;
-				o += tick(rC0 - L, rC0, th, dd % 5 === 0 ? "n" : "t");
-				if (dd % 10 === 0 && dd < 30) o += textAt(rC0 - 8.2, th, dd, 4.8);
-			}
-			o += textAt(
-				(rC1 + rC2) / 2,
-				thB(sunLon(jdCal(y, m, 16))),
-				T.months[m - 1],
-				7.6,
-			);
-		}
-	}
+	if (st.calendar) o += calendarRing(st, rC0, T.months);
+	// An eccentric ring leaves a crescent inside it: the middle is bounded by
+	// its own circle.
+	if (st.calendar && st.calendarCentre === "eccentric")
+		o += circ(0, 0, rIn, "n");
 
 	o += line(-rIn, 0, rIn, 0, "n") + line(0, -rIn, 0, rIn, "n");
 
@@ -232,12 +289,18 @@ export function backSvg(g: Geometry): string {
 	return `<g id="back">${o}</g>`;
 }
 
+/** A turning arm: its artwork, and the outline of its metal for the shadow it casts. */
+export interface ArmArt {
+	art: string;
+	silhouette: string;
+}
+
 /**
  * The alidade (sighting rule) on the back, straight or cranked, with a sight
  * vane on each arm, drawn upright (pointing at the zenith). Turned by
  * `alidadeRotation`.
  */
-export function alidadeSvg(shape: ArmShape): string {
+export function alidadeSvg(shape: ArmShape): ArmArt {
 	const L = ROUT - RIM - 1;
 	const sy = L * 0.6;
 	const d = armPath({
@@ -247,12 +310,16 @@ export function alidadeSvg(shape: ArmShape): string {
 		shape,
 		ends: "both",
 		crankHub: 11,
+		hub: 6.5,
 	});
-	let o = `<path class="rb" d="${d}"/>${line(0, -L, 0, L, "t")}`;
-	for (const y of [-sy, sy])
-		o += `<rect class="n fw" x="-10" y="${n(y - 3)}" width="20" height="6"/>${circ(0, y, 1.3, "t")}`;
-	o += circ(0, 0, 6.5, "n fw") + circ(0, 0, 1.6, "t");
-	return o;
+	const vane = (y: number) => `x="-10" y="${n(y - 3)}" width="20" height="6"`;
+	let o = `<path class="rb m-alidade" d="${d}"/>${line(0, -L, 0, L, "t")}`;
+	let sil = `<path class="sil" d="${d}"/>`;
+	for (const y of [-sy, sy]) {
+		o += `<rect class="n m-alidade" ${vane(y)}/>${circ(0, y, 1.3, "t")}`;
+		sil += `<rect class="sil" ${vane(y)}/>`;
+	}
+	return { art: o, silhouette: sil };
 }
 
 /** Rotation of the upright alidade for a sighted altitude. */
