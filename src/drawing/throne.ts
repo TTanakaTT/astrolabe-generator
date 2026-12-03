@@ -7,9 +7,9 @@ const W = 21;
 const YC = -ROUT - 25;
 /** The hole cut through the throne, that the shackle passes through. */
 const HOLE_Y = YC - 12;
-const HOLE_R = 3.8;
+const HOLE_R = 4.4;
 /** Thickness of the wire the shackle and the ring are bent from. */
-const WIRE = 3.2;
+const WIRE = 4;
 /**
  * The shackle: a small loop through the hole, standing at right angles to
  * the throne, so that it is seen edge on, as a bar from the hole up past
@@ -22,7 +22,7 @@ const SHACKLE_TOP = HOLE_Y - 22.5;
  * enough to put a finger through, and hangs from the shackle loosely enough
  * to swing.
  */
-const RING_R = 19;
+const RING_R = 38;
 const RING_Y = SHACKLE_TOP + 2 * WIRE - RING_R;
 
 /** Outline of the throne, from where it meets the rim. */

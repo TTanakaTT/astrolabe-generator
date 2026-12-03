@@ -355,6 +355,7 @@ export function alidadeSvg(shape: ArmShape): ArmArt {
 		shape,
 		ends: "both",
 		crankHub: 11,
+		hub: 6.5,
 	});
 	const vane = (y: number) => `x="-10" y="${n(y - 3)}" width="20" height="6"`;
 	let o = `<path class="rb m-alidade" d="${d}"/>${line(0, -L, 0, L, "t")}`;
@@ -363,8 +364,6 @@ export function alidadeSvg(shape: ArmShape): ArmArt {
 		o += `<rect class="n m-alidade" ${vane(y)}/>${circ(0, y, 1.3, "t")}`;
 		sil += `<rect class="sil" ${vane(y)}/>`;
 	}
-	o += circ(0, 0, 6.5, "n m-alidade") + circ(0, 0, 1.6, "t");
-	sil += circ(0, 0, 6.5, "sil");
 	return { art: o, silhouette: sil };
 }
 

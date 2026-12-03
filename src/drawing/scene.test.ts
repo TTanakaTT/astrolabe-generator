@@ -244,7 +244,9 @@ describe("colour lighting", () => {
 		const svg = serializeScene(sc, { rete: 30, arm: 10 });
 		expect(svg).toContain('mask id="bv-rete-hi"');
 		expect(svg).toContain('mask id="bv-rule-lo"');
-		expect(svg).toContain('class="gl" transform="translate(0 0.5) rotate(30)"');
+		expect(svg).toContain(
+			'class="gl" transform="translate(0.3 0.4) rotate(30)"',
+		);
 		expect(scene(st).base).not.toContain('class="gl"');
 		expect(scene(st).base).not.toContain("bevel");
 	});
@@ -276,13 +278,26 @@ describe("colour lighting", () => {
 		expect(noThrone).not.toContain("m-throne");
 	});
 
-	it("keeps only the deepest lines and the text in the grooves", () => {
+	it("keeps only the thick and middling lines and the text in the grooves", () => {
 		const art =
 			'<g id="x" clip-path="url(#c)"><line class="t" x1="0"/><line class="n" x1="1"/>' +
-			'<circle class="k m-mater" r="2"/><path class="k" d="M0"/><text x="0">A</text></g>';
+			'<circle class="k m-mater" r="2"/><rect class="n m-alidade"/><path class="k" d="M0"/>' +
+			'<line class="n dash" x1="2"/><text x="0">A</text></g>';
 		expect(grooveArt(art)).toBe(
-			'<g clip-path="url(#c)"><path class="k" d="M0"/><text x="0">A</text></g>',
+			'<g clip-path="url(#c)"><line class="n" x1="1"/><path class="k" d="M0"/>' +
+				'<line class="n dash" x1="2"/><text x="0">A</text></g>',
 		);
+	});
+
+	it("puts the pin's head on the arm, over the arm's bevel", () => {
+		const front = serializeScene(scene(color), { rete: 0, arm: 30 });
+		const rule = front.slice(front.indexOf('<g id="rule"'));
+		expect(rule.indexOf('mask id="bv-rule-lo"')).toBeLessThan(
+			rule.indexOf('mask id="pin-rule-lo"'),
+		);
+		expect(rule).toContain('filter="url(#pinShadow)"');
+		expect(scene({ ...st, finish: "mono" }).arm).toContain('class="n m-ring"');
+		expect(scene(color).arm).not.toContain("m-ring");
 	});
 
 	it("turns the metal over on the back for the parts seen from behind", () => {

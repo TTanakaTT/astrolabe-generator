@@ -467,6 +467,10 @@ input[type="range"]:active::-moz-range-thumb {
 	height: 22px;
 	margin: -2px 7px 0;
 }
+/*
+ * Each tick is cut into the metal: the wall away from the light (upper
+ * left) catches it, as on the instrument.
+ */
 .tick {
 	position: absolute;
 	top: 0;
@@ -474,9 +478,12 @@ input[type="range"]:active::-moz-range-thumb {
 	height: 4px;
 	margin-left: -0.5px;
 	background: var(--ink);
+	box-shadow: 1px 1px 0 var(--struck);
 }
 .tick.major {
+	width: 1.5px;
 	height: 8px;
+	margin-left: -0.75px;
 }
 .tick-label {
 	position: absolute;

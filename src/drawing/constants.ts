@@ -7,8 +7,10 @@ export const W_DEG = 20;
 export const RIM = 4;
 /** Outer radius of the instrument. */
 export const ROUT = 244;
+/** Radius of the head of the pin through the centre, that holds the parts together. */
+export const PIN_R = 3;
 /** Height of the throne, with the shackle and the ring, above the rim. */
-export const THRONE_H = 96;
+export const THRONE_H = 133;
 
 export const ZODIAC_SYMBOLS = [
 	"♈",

@@ -13,6 +13,7 @@ import {
 	bevel,
 	GROOVE_OFFSET,
 	grooveArt,
+	litPinHead,
 	type MaterialImages,
 	materialDefs,
 	SHADOW_OFFSET,
@@ -229,6 +230,7 @@ export function AstrolabeCanvas({
 							at={layout.plate}
 							scale={s}
 							rot={rotation.arm}
+							pin
 						/>
 					)}
 				</div>
@@ -285,11 +287,14 @@ interface TurningProps {
 	/** Pixels to the drawing unit. */
 	scale: number;
 	rot: number;
+	/** Whether the part carries the head of the pin (the arm). */
+	pin?: boolean;
 }
 
 /**
  * A turning part and, in colour, what the light gives it: its shadow below,
- * the bevel of its edges, and the light edges of its grooves above. The
+ * the bevel of its edges (and the pin's head, with its own shadow and
+ * bevel, on the arm), and the light edges of its grooves above. The
  * shadow and the grooves' light are moved by their own offsets, which stay
  * put however the part turns. The bevel depends on the angle, so it is drawn
  * again for the new angle once the part comes to rest.
@@ -304,6 +309,7 @@ function TurningLayers({
 	at,
 	scale,
 	rot,
+	pin = false,
 }: TurningProps) {
 	const [restRot, setRestRot] = useState(rot);
 	useEffect(() => {
@@ -312,8 +318,12 @@ function TurningLayers({
 		return () => clearTimeout(timer);
 	}, [rot, restRot]);
 	const bevelMarkup = useMemo(
-		() => (silhouette === null ? null : bevel(silhouette, `bv-${id}`, restRot)),
-		[silhouette, id, restRot],
+		() =>
+			silhouette === null
+				? null
+				: bevel(silhouette, `bv-${id}`, restRot) +
+					(pin ? litPinHead(`pin-${id}`, restRot) : ""),
+		[silhouette, id, restRot, pin],
 	);
 
 	const layer = (

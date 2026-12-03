@@ -3,7 +3,7 @@ import type { AstrolabeState } from "../state/types";
 import { armPath } from "./arm";
 import type { ArmArt } from "./back";
 import type { Geometry } from "./geometry";
-import { circ, line, text } from "./svg";
+import { line, text } from "./svg";
 
 /** Declination of the innermost tick, near the hub. */
 const DEC_TOP = 80;
@@ -56,6 +56,7 @@ export function ruleSvg(
 		shape: st.ruleShape,
 		ends: st.ruleEnds,
 		crankHub: 10,
+		hub: 6,
 	});
 	const scale = g
 		? crank
@@ -65,8 +66,8 @@ export function ruleSvg(
 	const edgeEnd = st.ruleEnds === "both" ? L : 0;
 	return {
 		art:
-			`<path class="rb m-rule" d="${d}"/>${line(0, -L, 0, edgeEnd, "t")}${scale}` +
-			`${circ(0, 0, 6, "n m-rule")}${circ(0, 0, 1.6, "t")}`,
-		silhouette: `<path class="sil" d="${d}"/>${circ(0, 0, 6, "sil")}`,
+			`<path class="rb m-rule" d="${d}"/>${line(0, -L, 0, edgeEnd, "t")}` +
+			scale,
+		silhouette: `<path class="sil" d="${d}"/>`,
 	};
 }

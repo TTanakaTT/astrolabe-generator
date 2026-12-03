@@ -8,8 +8,10 @@ import {
 	castShadow,
 	grooves,
 	groundShadow,
+	litPinHead,
 	type MaterialImages,
 	materialDefs,
+	pinHead,
 	SHADOW_OFFSET,
 	shadingDefs,
 } from "./finish";
@@ -82,8 +84,10 @@ export function buildScene(st: AstrolabeState, chartText: ChartText): Scene {
 	const addFixed = (art: string) => {
 		scene.base += color ? art + grooves(art) : art;
 	};
+	// The arm lies on top, held by the pin through the centre; in colour the
+	// pin's head is drawn with the light on the arm (see `turningPart`).
 	const setArm = (a: ArmArt) => {
-		scene.arm = a.art;
+		scene.arm = color ? a.art : a.art + pinHead();
 		if (color) scene.armShadow = a.silhouette;
 	};
 
@@ -201,6 +205,7 @@ export function serializeScene(
 			scene.armShadow,
 			SHADOW_OFFSET.arm,
 			rot.arm,
+			true,
 		);
 	const defs =
 		scene.defs +
@@ -220,7 +225,7 @@ export function serializeScene(
  * A part turned by `rot`. In colour (when it has an outline, `silhouette`)
  * it casts its shadow `offset` away from the light, its edges are bevelled,
  * and its deep lines catch the light below them; the light stays put
- * however the part turns.
+ * however the part turns. The arm, `pin`, carries the head of the pin.
  */
 function turningPart(
 	id: string,
@@ -228,12 +233,15 @@ function turningPart(
 	silhouette: string | null,
 	offset: readonly [number, number],
 	rot: number,
+	pin = false,
 ): string {
 	if (silhouette === null)
 		return `<g id="${id}" transform="${rotate(rot)}">${art}</g>`;
 	return (
 		castShadow(silhouette, offset, rot) +
-		`<g id="${id}" transform="${rotate(rot)}">${art}${bevel(silhouette, `bv-${id}`, rot)}</g>` +
+		`<g id="${id}" transform="${rotate(rot)}">${art}${bevel(silhouette, `bv-${id}`, rot)}` +
+		(pin ? litPinHead(`pin-${id}`, rot) : "") +
+		"</g>" +
 		grooves(art, rot)
 	);
 }

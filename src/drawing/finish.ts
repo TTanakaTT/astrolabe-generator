@@ -1,5 +1,5 @@
-import { ROUT } from "./constants";
-import { esc } from "./svg";
+import { PIN_R, ROUT } from "./constants";
+import { circ, esc } from "./svg";
 
 /**
  * The parts the instrument is made of. In colour each is cut from its own
@@ -64,10 +64,11 @@ const STRUCK = "#fff6d6";
 const GROUND_OFFSET = [3, 5] as const;
 
 /**
- * How far below an engraved line its light edge shows, in drawing units:
- * the lower wall of the groove catches the light from above.
+ * Where an engraved line's light edge shows, in drawing units: the wall of
+ * the groove away from the light (upper left) catches it, so the edge lies
+ * below and to the right of the line, along the lines that run every way.
  */
-export const GROOVE_OFFSET = [0, 0.5] as const;
+export const GROOVE_OFFSET = [0.3, 0.4] as const;
 
 /**
  * Width of the bevel on a part's edge, in drawing units: the edge towards
@@ -103,6 +104,8 @@ export function shadingDefs(): string {
 	return (
 		'<filter id="castShadow" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.5"/></filter>' +
 		'<filter id="groundShadow" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3"/></filter>' +
+		// The pin's head is small, so its shadow needs room of its own.
+		'<filter id="pinShadow" filterUnits="userSpaceOnUse" x="-12" y="-12" width="24" height="24"><feGaussianBlur stdDeviation="0.8"/></filter>' +
 		// The plate lies sunk in the mater: the rim shades its upper left edge.
 		'<radialGradient id="plateShade" cx="0.53" cy="0.535" r="0.52">' +
 		`<stop offset="0.86" stop-color="${DARK}" stop-opacity="0"/>` +
@@ -131,14 +134,8 @@ export const groundShadow = (outlines: readonly string[]) =>
  */
 export function bevel(silhouette: string, id: string, rot = 0): string {
 	const shape = silhouette.replace(/ class="sil"/g, "");
-	// The direction away from the light, in the part's own turned frame.
-	const a = (-rot * Math.PI) / 180;
-	const ax = AWAY[0] * Math.cos(a) - AWAY[1] * Math.sin(a);
-	const ay = AWAY[0] * Math.sin(a) + AWAY[1] * Math.cos(a);
-	const n = (x: number) => Math.round(x * 1000) / 1000;
 	const band = (name: string, sign: number) => {
-		const dx = n(sign * ax * BEVEL);
-		const dy = n(sign * ay * BEVEL);
+		const [dx, dy] = awayFrom(rot, sign * BEVEL);
 		return (
 			`<mask id="${id}-${name}" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="4000" height="4000">` +
 			`<g fill="#fff" fill-rule="evenodd">${shape}</g>` +
@@ -153,22 +150,59 @@ export function bevel(silhouette: string, id: string, rot = 0): string {
 }
 
 /**
- * The light edges of the deepest lines (and the numbers) cut into a piece of
+ * A step of `length` away from the light, in the frame of a part turned by
+ * `rot`.
+ */
+function awayFrom(rot: number, length: number): [number, number] {
+	const a = (-rot * Math.PI) / 180;
+	const n = (x: number) => Math.round(x * 1000) / 1000;
+	return [
+		n((AWAY[0] * Math.cos(a) - AWAY[1] * Math.sin(a)) * length),
+		n((AWAY[0] * Math.sin(a) + AWAY[1] * Math.cos(a)) * length),
+	];
+}
+
+/** How far the pin's head stands above the arm it holds, as the length of its shadow. */
+const PIN_SHADOW = 1.6;
+
+/**
+ * The head of the pin through the centre, in black and white. It holds the
+ * arm (and the rete under it) to the plate.
+ */
+export const pinHead = () => circ(0, 0, PIN_R, "n m-ring");
+
+/**
+ * The head of the pin, in colour, on an arm turned by `rot`: the shadow it
+ * casts on the arm, the head itself, and the bevel of its edge. `id` names
+ * the bevel's masks.
+ */
+export function litPinHead(id: string, rot: number): string {
+	const [dx, dy] = awayFrom(rot, PIN_SHADOW);
+	return (
+		`<g opacity="0.5" filter="url(#pinShadow)">${circ(dx, dy, PIN_R, "sil")}</g>` +
+		pinHead() +
+		bevel(circ(0, 0, PIN_R, "sil"), id, rot)
+	);
+}
+
+/**
+ * The light edges of the deep lines (and the numbers) cut into a piece of
  * artwork: the same lines again, moved down a little. Lay it over the
- * artwork.
+ * artwork. The fine lines are too shallow to show one.
  */
 export const grooves = (art: string, rot = 0) =>
 	`<g class="gl" transform="${lightTransform(GROOVE_OFFSET, rot)}">${grooveArt(art)}</g>`;
 
 /**
  * The artwork that `grooves` draws, before it is moved: only the deep lines
- * and the text, which are all that show of it.
+ * (the thick and the middling ones, not the edges of the parts) and the
+ * text, which are all that show of it.
  */
 export function grooveArt(art: string): string {
 	return art
 		.replace(/ id="[^"]*"/g, "")
 		.replace(/<(?:line|circle|path|polyline|rect)\b[^>]*\/>/g, (el) =>
-			/ class="k(?: dash)?"/.test(el) ? el : "",
+			/ class="[kn](?: dash)?"/.test(el) ? el : "",
 		);
 }
 
@@ -239,8 +273,9 @@ export function colorStyle(back = false): string {
 		`.rb,.k[class*="m-"],.n[class*="m-"],.edge{stroke:${EDGE}}.rb{stroke-width:.6}` +
 		`.sil{fill:${DARK};stroke:none;fill-rule:evenodd}` +
 		".shade,.gl,.bevel{pointer-events:none}" +
-		// The light edges of the grooves: the deepest lines and the numbers.
+		// The light edges of the grooves: the deep lines and the numbers.
 		`.gl .k{stroke:${STRUCK};stroke-opacity:.45;stroke-width:.65}` +
+		`.gl .n{stroke:${STRUCK};stroke-opacity:.4;stroke-width:.4}` +
 		`.gl text{fill:${STRUCK};fill-opacity:.3}`
 	);
 }
