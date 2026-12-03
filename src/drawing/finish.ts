@@ -198,7 +198,7 @@ function strokes(ink: string, w: number): string {
 		`.t{fill:none;stroke:${ink};stroke-width:${n(0.32 * w)}}.n{fill:none;stroke:${ink};stroke-width:${n(0.6 * w)}}` +
 		`.k{fill:none;stroke:${ink};stroke-width:${n(1.1 * w)}}.dash{stroke-dasharray:3 2}.dot{fill:${ink};stroke:none}` +
 		`.rl{fill:none;stroke:${ink};stroke-width:${n(0.7 * w)};fill-rule:evenodd}.rf{stroke:none;fill-rule:evenodd}` +
-		`.m-ring{fill-rule:evenodd}`
+		`.m-ring,.m-throne{fill-rule:evenodd}`
 	);
 }
 
@@ -212,7 +212,7 @@ export function monoStyle(w: number): string {
 	const fills = MATERIALS.map((m) => `.m-${m}`).join(",");
 	return (
 		strokes("#000", w) +
-		`${fills}{fill:#fff}.hole{fill:#fff}` +
+		`${fills}{fill:#fff}` +
 		`.halo{paint-order:stroke;stroke:#fff;stroke-width:2.2;stroke-linejoin:round}` +
 		`.re{fill:none;stroke:#000;stroke-width:${n(2.2 * w)};fill-rule:evenodd}` +
 		`.rb{fill-opacity:.82;stroke:#000;stroke-width:${n(0.8 * w)}}`
@@ -233,7 +233,6 @@ export function colorStyle(back = false): string {
 	return (
 		strokes("#000", 1) +
 		fills +
-		`.hole{fill:${DARK};fill-opacity:.7}` +
 		// Engraved in the metal: no white ground behind the numbers.
 		".halo{stroke:none}" +
 		`.re{fill:none;stroke:${EDGE};stroke-width:.8;fill-rule:evenodd}` +

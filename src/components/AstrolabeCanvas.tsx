@@ -48,7 +48,7 @@ interface Props {
 	ariaLabel: string;
 	/** Images of the metals for a coloured scene, or null. */
 	images: MaterialImages | null;
-	/** Something is being got ready: the drawing is dimmed under a dial. */
+	/** Something is being got ready: the drawing is covered in grey. */
 	loading: boolean;
 	/** Rete taken off the plate and shown beside it. */
 	separated: boolean;
@@ -239,7 +239,13 @@ export function AstrolabeCanvas({
 					)}
 				</div>
 			</div>
-			{loading && <LoadingDial label={tr("app.loading")} />}
+			{/*
+			 * Always there, so that it fades in only when the wait is long
+			 * enough to notice and a short one shows nothing.
+			 */}
+			<div className="veil" role="status" aria-live="polite">
+				{loading && <span className="sr-only">{tr("app.loading")}</span>}
+			</div>
 		</div>
 	);
 }
@@ -358,21 +364,5 @@ function TurningLayers({
 			{grooves !== null &&
 				layer("grooves", grooves, GROOVE_OFFSET, { className: "gl" })}
 		</>
-	);
-}
-
-/**
- * Shown over the dimmed drawing while it is being got ready: a small brass
- * dial whose hand sweeps round, as a stopwatch's does. The hand is turned
- * by the browser alone, so it keeps going while the page is busy.
- */
-function LoadingDial({ label }: { label: string }) {
-	return (
-		<div className="loading-dial" role="status">
-			<span className="dial" aria-hidden="true">
-				<span className="dial-hand" />
-			</span>
-			<span className="loading-label">{label}</span>
-		</div>
 	);
 }

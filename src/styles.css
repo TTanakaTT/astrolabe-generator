@@ -1133,9 +1133,6 @@ input.counter.with-picker {
 	width: 100%;
 	height: 100%;
 	overflow: hidden;
-	transition:
-		opacity 0.3s,
-		filter 0.3s;
 }
 .canvas .world {
 	position: absolute;
@@ -1157,93 +1154,22 @@ input.counter.with-picker {
 .canvas.dragging .layers {
 	cursor: grabbing;
 }
-/* While the drawing is got ready it fades back, and a dial runs over it. */
-.canvas.loading .layers {
-	opacity: 0.35;
-	filter: grayscale(1);
-}
-.loading-dial {
+/*
+ * While the drawing is got ready it is covered in grey. The cover fades in
+ * only after a moment, so that a short wait shows nothing, and goes at once.
+ */
+.canvas .veil {
 	position: absolute;
 	inset: 0;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	gap: 10px;
+	background: rgba(128, 128, 128, 0.55);
+	opacity: 0;
 	pointer-events: none;
+	transition: opacity 0.12s;
 }
-/*
- * A small brass stopwatch face: twelve marks struck round its edge and a
- * hand sweeping round once a second.
- */
-.dial {
-	position: relative;
-	width: 64px;
-	height: 64px;
-	border: 1px solid var(--rim);
-	border-radius: 50%;
-	background:
-		repeating-conic-gradient(
-			from -1.5deg,
-			var(--etched) 0deg 3deg,
-			transparent 3deg 30deg
-		),
-		var(--texture) center / var(--texture-size) var(--metal-color);
-	box-shadow: var(--raised);
-}
-.dial::before {
-	/* The face inside the marks, so that they are short strokes at the edge. */
-	content: "";
-	position: absolute;
-	inset: 7px;
-	border-radius: 50%;
-	background: var(--texture) center / var(--texture-size) var(--metal-color);
-	box-shadow: inset 0 1px 2px var(--shaded);
-}
-.dial-hand {
-	position: absolute;
-	left: calc(50% - 1px);
-	top: 9px;
-	width: 2px;
-	height: calc(50% - 9px);
-	background: var(--etched);
-	border-radius: 1px;
-	transform-origin: 50% 100%;
-	animation: dial-sweep 1s steps(12) infinite;
-	will-change: transform;
-}
-.dial-hand::after {
-	/* The hub the hand turns on. */
-	content: "";
-	position: absolute;
-	left: -2px;
-	bottom: -3px;
-	width: 6px;
-	height: 6px;
-	border-radius: 50%;
-	background: var(--etched);
-}
-@keyframes dial-sweep {
-	to {
-		transform: rotate(360deg);
-	}
-}
-@media (prefers-reduced-motion: reduce) {
-	.dial-hand {
-		animation-duration: 6s;
-	}
-}
-/* The words on a small brass tag below the dial. */
-.loading-label {
-	padding: 1px 10px;
-	border: 1px solid var(--rim);
-	border-radius: 3px;
-	background:
-		var(--texture) -37px -29px / var(--texture-size) var(--metal-color);
-	box-shadow: var(--raised);
-	font-size: 13px;
-	color: var(--etched);
-	letter-spacing: 0.1em;
+.canvas.loading .veil {
+	opacity: 1;
+	cursor: progress;
+	transition: opacity 0.3s 0.2s;
 }
 /*
  * The foot of the drawing: the readout in the middle, and on a computer the
@@ -1407,4 +1333,14 @@ input.counter.with-picker {
 	.print-page svg {
 		display: block;
 	}
+}
+
+/* Read out by screen readers, not shown. */
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
