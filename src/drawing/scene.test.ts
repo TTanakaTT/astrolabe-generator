@@ -315,6 +315,16 @@ describe("colour lighting", () => {
 		expect(bevelShift(90, 1)).toBe("translate(0.88 -0.66)");
 	});
 
+	it("blurs the shadows within the frame, not within each narrow part", () => {
+		const sc = scene(color);
+		const f = sc.frame;
+		expect(sc.defs).toContain(
+			`<filter id="castShadow" filterUnits="userSpaceOnUse" x="${f.x - 10}" y="${f.y - 10}" width="${f.w + 20}" height="${f.h + 20}">`,
+		);
+		const rete = partScene(sc, "rete");
+		expect(rete.defs).toContain(`x="${sc.reteFrame.x - 10}"`);
+	});
+
 	it("puts the pin's head over the arm, unturned", () => {
 		const front = serializeScene(scene(color), { rete: 0, arm: 30 });
 		const rule = front.slice(front.indexOf('<g id="rule"'));

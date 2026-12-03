@@ -15,7 +15,7 @@
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"verify": "biome ci && tsc --noEmit && vitest run",
-		"texture": "for m in texture mater throne ring rete rule alidade; do node --experimental-strip-types --no-warnings scripts/texture/make.ts $m > src/materials/$m.svg || exit 1; done",
+		"texture": "node --experimental-strip-types --no-warnings scripts/texture/make.mjs",
 		"texture:bitmaps": "node scripts/texture/bitmaps.mjs"
 	},
 	"dependencies": {

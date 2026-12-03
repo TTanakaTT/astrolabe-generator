@@ -1,7 +1,7 @@
 import type { AgedMetalOptions } from "./agedMetal";
 
 /**
- * How each texture file in this folder is made (see scripts/texture/make.ts).
+ * How each texture file in this folder is made (see scripts/texture/make.mjs).
  *
  * `texture` is the interface's own brass, which the plate of the coloured
  * astrolabe is cut from too. Every other part is older and more worn, and

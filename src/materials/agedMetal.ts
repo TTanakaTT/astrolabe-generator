@@ -4,7 +4,7 @@
  * without a seam: the noise is stitched across the tile's edges and every
  * scratch that runs off one edge comes back in at the opposite one.
  *
- * It makes the texture files in this folder (see scripts/texture/make.ts):
+ * It makes the texture files in this folder (see scripts/texture/make.mjs):
  * the default one, which every metal surface of the interface is cut from,
  * and the older metals of the instrument's parts (see metals.ts). The app
  * reads the files like any other image, so any picture can take a file's

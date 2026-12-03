@@ -1,4 +1,5 @@
 import { PIN_R, ROUT } from "./constants";
+import type { Box } from "./dims";
 import { circ, esc } from "./svg";
 
 /**
@@ -99,10 +100,16 @@ export function materialDefs(images: MaterialImages): string {
 	);
 }
 
-/** Light and shade: the shadows cast, and the shade of the sunk plate. */
-export function shadingDefs(): string {
+/**
+ * Light and shade: the shadows cast, and the shade of the sunk plate. The
+ * shadows a part casts are blurred within the drawing's frame `frame`, not
+ * within the part's own bounds, which for a narrow part (the rule, the
+ * shackle) would cut the blur off short of its edge.
+ */
+export function shadingDefs(frame: Box): string {
+	const m = 10;
 	return (
-		'<filter id="castShadow" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.5"/></filter>' +
+		`<filter id="castShadow" filterUnits="userSpaceOnUse" x="${frame.x - m}" y="${frame.y - m}" width="${frame.w + 2 * m}" height="${frame.h + 2 * m}"><feGaussianBlur stdDeviation="1.5"/></filter>` +
 		'<filter id="groundShadow" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3"/></filter>' +
 		// The pin's head is small, so its shadow needs room of its own.
 		'<filter id="pinShadow" filterUnits="userSpaceOnUse" x="-12" y="-12" width="24" height="24"><feGaussianBlur stdDeviation="0.8"/></filter>' +
@@ -242,7 +249,7 @@ function strokes(ink: string, w: number): string {
 	return (
 		`.t{fill:none;stroke:${ink};stroke-width:${n(0.32 * w)}}.n{fill:none;stroke:${ink};stroke-width:${n(0.6 * w)}}` +
 		`.k{fill:none;stroke:${ink};stroke-width:${n(1.1 * w)}}.dash{stroke-dasharray:3 2}.dot{fill:${ink};stroke:none}` +
-		`.rl{fill:none;stroke:${ink};stroke-width:${n(0.7 * w)};fill-rule:evenodd}.rf{stroke:none;fill-rule:evenodd}` +
+		`.rf{stroke:none;fill-rule:evenodd}` +
 		`.m-ring,.m-throne{fill-rule:evenodd}`
 	);
 }

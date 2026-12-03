@@ -82,7 +82,7 @@ export function buildScene(
 	const color = st.finish === "color";
 	const scene: Scene = {
 		style: svgStyle(st),
-		defs: color ? shadingDefs() : "",
+		defs: color ? shadingDefs(frameBox(st.throne, ring)) : "",
 		finish: st.finish,
 		frame: frameBox(st.throne, ring),
 		reteFrame: reteBox(g.dims.reach),
@@ -172,7 +172,7 @@ export function partScene(scene: Scene, part: Part): Scene {
 		case "rete":
 			return {
 				...scene,
-				defs: scene.finish === "color" ? shadingDefs() : "",
+				defs: scene.finish === "color" ? shadingDefs(scene.reteFrame) : "",
 				base: "",
 				arm: null,
 				armShadow: null,

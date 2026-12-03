@@ -52,6 +52,13 @@ export function jdCal(year: number, month: number, day: number): number {
 }
 
 /** Apparent ecliptic longitude of the Sun (low-precision formula). */
+export function sunLon(jd: number): number {
+	const d = jd - 2451545;
+	const L = 280.46 + 0.9856474 * d;
+	const g = 357.528 + 0.9856003 * d;
+	return norm360(L + 1.915 * sin(g) + 0.02 * sin(2 * g));
+}
+
 /**
  * The Sun's mean longitude, which grows evenly through the year, and the
  * longitude of its apogee, where it moves slowest, for a Julian day.
@@ -61,13 +68,6 @@ export function sunMean(jd: number): { lon: number; apogee: number } {
 	const L = 280.46 + 0.9856474 * d;
 	const g = 357.528 + 0.9856003 * d;
 	return { lon: norm360(L), apogee: norm360(L - g + 180) };
-}
-
-export function sunLon(jd: number): number {
-	const d = jd - 2451545;
-	const L = 280.46 + 0.9856474 * d;
-	const g = 357.528 + 0.9856003 * d;
-	return norm360(L + 1.915 * sin(g) + 0.02 * sin(2 * g));
 }
 
 /** Greenwich mean sidereal time in degrees. */

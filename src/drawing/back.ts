@@ -77,10 +77,9 @@ export interface Quarter {
 export function backQuadrants(
 	st: Pick<AstrolabeState, "sineQ" | "hourArcs" | "shadow">,
 ): { sine: Quarter[]; arcs: Quarter[]; shadow: Side[] } {
-	const sine = st.sineQ;
-	const upper = sine || st.hourArcs;
-	const sineX: Side[] = sine ? (st.hourArcs ? [-1] : [-1, 1]) : [];
-	const arcsX: Side[] = st.hourArcs ? (sine ? [1] : [1, -1]) : [];
+	const upper = st.sineQ || st.hourArcs;
+	const sineX: Side[] = st.sineQ ? (st.hourArcs ? [-1] : [-1, 1]) : [];
+	const arcsX: Side[] = st.hourArcs ? (st.sineQ ? [1] : [1, -1]) : [];
 	const rows: Side[] = st.shadow ? [-1] : [-1, 1];
 	const quarters = (xs: Side[]) =>
 		rows.flatMap((sy) => xs.map((sx): Quarter => ({ sx, sy })));
