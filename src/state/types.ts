@@ -49,6 +49,12 @@ export interface AstrolabeState {
 	altScale: boolean;
 	zodiacRing: boolean;
 	calendar: boolean;
+	/**
+	 * Where the calendar ring is centred: on the instrument, with the days
+	 * spaced unevenly, or moved towards the Sun's apogee, with the days
+	 * spaced evenly.
+	 */
+	calendarCentre: "concentric" | "eccentric";
 	sineQ: boolean;
 	hourArcs: boolean;
 	/** Curves for the beginning and end of the afternoon prayer (ʿaṣr). */

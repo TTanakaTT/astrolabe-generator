@@ -1,6 +1,5 @@
 import type { AstrolabeState } from "../state/types";
 import { ROMAN_HOURS, ROUT, W_HOUR } from "./constants";
-import { rimLight, sheen } from "./finish";
 import type { Geometry } from "./geometry";
 import { circ, textAt, tick } from "./svg";
 
@@ -19,7 +18,6 @@ export function limbSvg(g: Geometry): string {
 	const { s, st } = g;
 	const { R, R1, R2 } = g.dims;
 	let o = circ(0, 0, ROUT, "k m-mater");
-	if (st.finish === "color") o += sheen(ROUT) + rimLight(ROUT);
 	o += circ(0, 0, R2, "n");
 	if (R1 < R2) o += circ(0, 0, R1, "n");
 

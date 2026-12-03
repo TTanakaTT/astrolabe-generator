@@ -1,5 +1,5 @@
 import type { AstrolabeState } from "../state/types";
-import { colorStyle, INK, monoStyle } from "./finish";
+import { colorStyle, monoStyle } from "./finish";
 
 const FONTS: Record<AstrolabeState["font"], string> = {
 	serif:
@@ -14,9 +14,10 @@ const FONTS: Record<AstrolabeState["font"], string> = {
  * The line width setting applies to black and white only.
  */
 export function svgStyle(st: AstrolabeState): string {
-	const ink = st.finish === "color" ? INK : "#000";
 	return (
-		(st.finish === "color" ? colorStyle() : monoStyle(st.lw)) +
-		`text{font-family:${FONTS[st.font] ?? FONTS.serif};fill:${ink};stroke:none}`
+		(st.finish === "color"
+			? colorStyle(st.view === "back")
+			: monoStyle(st.lw)) +
+		`text{font-family:${FONTS[st.font] ?? FONTS.serif};fill:#000;stroke:none}`
 	);
 }

@@ -9,6 +9,8 @@ interface Props {
 	markup: string;
 	id?: string;
 	transform?: string;
+	className?: string;
+	filter?: string;
 }
 
 /**
@@ -16,7 +18,14 @@ interface Props {
  * as XML, not HTML, and the resulting nodes are inserted into the element, so
  * a malformed string fails loudly instead of being guessed at.
  */
-export function SvgMarkup({ tag: Tag = "g", markup, id, transform }: Props) {
+export function SvgMarkup({
+	tag: Tag = "g",
+	markup,
+	id,
+	transform,
+	className,
+	filter,
+}: Props) {
 	const ref = useRef<SVGGElement & SVGDefsElement>(null);
 
 	useLayoutEffect(() => {
@@ -35,5 +44,13 @@ export function SvgMarkup({ tag: Tag = "g", markup, id, transform }: Props) {
 		);
 	}, [markup]);
 
-	return <Tag ref={ref} id={id} transform={transform} />;
+	return (
+		<Tag
+			ref={ref}
+			id={id}
+			transform={transform}
+			className={className}
+			filter={filter}
+		/>
+	);
 }

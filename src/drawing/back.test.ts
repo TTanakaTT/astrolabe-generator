@@ -20,6 +20,7 @@ describe("rings on the back", () => {
 			altScale: false,
 			zodiacRing: false,
 			calendar: false,
+			calendarCentre: "concentric",
 		});
 		expect(none.inner).toBe(ROUT - RIM);
 		expect(all.inner).toBeLessThan(none.inner);
@@ -110,14 +111,57 @@ describe("ʿaṣr curves", () => {
 		expect(asrAltitude(45, 1)).toBeCloseTo(26.565, 3);
 	});
 
-	it("are drawn in the unequal-hour quarter, or in its place", () => {
+	it("are drawn over the sine quadrant, or in its place", () => {
 		const svg = back({ ...st, asr: true });
 		expect(svg.match(/ASR \d/g)).toEqual(["ASR 1", "ASR 2"]);
 		const alone = back({ ...st, asr: true, hourArcs: false, sineQ: false });
 		expect(alone.match(/ASR 1/g)).toHaveLength(2);
-		expect(backQuadrants({ ...st, asr: true, hourArcs: false }).arcs).toEqual([
-			{ sx: 1, sy: -1 },
+		expect(backQuadrants({ ...st, asr: true, sineQ: false }).sine).toEqual([
+			{ sx: -1, sy: -1 },
 		]);
 		expect(back(st)).not.toContain("ASR");
+	});
+
+	it("run from the rim to the vertical radius", () => {
+		const svg = back({
+			...st,
+			asr: true,
+			sineQ: false,
+			hourArcs: true,
+		});
+		const r = backRings(st).inner;
+		const lines = [
+			...svg.matchAll(/<polyline class="n( dash)?" points="([^"]+)"/g),
+		].filter((m) => m[2].startsWith(`${-Math.round(r * 100) / 100},0 `));
+		expect(lines).toHaveLength(2);
+		for (const m of lines) {
+			const end = m[2].split(" ").at(-1)?.split(",").map(Number) ?? [];
+			expect(end[0]).toBeCloseTo(0, 1);
+			// At noon overhead, one shadow length is 45° and two are 26.57°.
+			const h = m[1] ? Math.sin((26.565 * Math.PI) / 180) : Math.SQRT1_2;
+			expect(end[1]).toBeCloseTo(-r * h, 1);
+		}
+	});
+});
+
+describe("calendar ring", () => {
+	const ecc: AstrolabeState = { ...st, calendarCentre: "eccentric" };
+
+	it("leaves the middle less room when eccentric", () => {
+		expect(backRings(ecc).inner).toBeLessThan(backRings(st).inner);
+		expect(backRings({ ...ecc, calendar: false }).inner).toBe(
+			backRings({ ...st, calendar: false }).inner,
+		);
+	});
+
+	it("is centred off the instrument towards the Sun's apogee", () => {
+		const svg = back({ ...ecc, altScale: false, zodiacRing: false });
+		const c = /<circle class="t" cx="(-?[\d.]+)" cy="(-?[\d.]+)"/.exec(svg);
+		const x = Number(c?.[1]);
+		const y = Number(c?.[2]);
+		expect(Math.hypot(x, y)).toBeGreaterThan(5);
+		// The apogee lies near 103° of longitude: the left is 0°, clockwise.
+		const lam = (Math.atan2(x, -y) * 180) / Math.PI + 90;
+		expect(lam).toBeCloseTo(103, 0);
 	});
 });

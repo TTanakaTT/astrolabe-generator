@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import { getChartText } from "../i18n/chart";
 import { DEFAULT_STATE } from "../state/defaults";
 import type { AstrolabeState, View } from "../state/types";
-import { MATERIALS, type MaterialImages } from "./finish";
+import {
+	grooveArt,
+	MATERIALS,
+	type MaterialImages,
+	materialDefs,
+} from "./finish";
 import {
 	buildScene,
 	exportSizeMm,
@@ -217,20 +222,63 @@ describe("limb", () => {
 describe("colour lighting", () => {
 	const color: AstrolabeState = { ...st, finish: "color" };
 
-	it("uses no pure black on the metal", () => {
+	it("engraves in black and edges the parts in darker brass", () => {
 		const sc = scene(color);
-		const all = [sc.style, sc.defs, sc.base, sc.rete, sc.arm].join("");
-		expect(all).not.toMatch(/#000\b|#000000|black/);
+		expect(sc.style).toMatch(/\.n\{fill:none;stroke:#000/);
+		expect(sc.style).toMatch(/text\{[^}]*fill:#000/);
+		expect(sc.style).toMatch(/\.edge\{stroke:rgba/);
+		expect(sc.base).toContain('class="k edge"');
 	});
 
-	it("gives the deep lines a light edge, and the instrument its gloss", () => {
+	it("lights only the edges: no gloss or sheen over the faces", () => {
+		const sc = scene(color);
+		const all = [sc.defs, sc.base, sc.style].join("");
+		expect(all).not.toMatch(/gloss|sheen|glint|rimLight|mix-blend/);
+	});
+
+	it("gives the deep lines a light edge and the parts a lit edge", () => {
 		const sc = scene(color);
 		expect(sc.base).toContain('class="gl"');
-		expect(sc.gloss).toContain("url(#gloss)");
+		expect(sc.base).toContain('class="lit"');
 		const svg = serializeScene(sc, { rete: 30, arm: 10 });
 		expect(svg).toContain('class="gl" transform="translate(0 0.5) rotate(30)"');
-		expect(svg).toContain('class="lit"');
-		expect(scene(st).gloss).toBeNull();
 		expect(scene(st).base).not.toContain('class="gl"');
+		expect(scene(st).base).not.toContain('class="lit"');
+	});
+
+	it("casts one soft shadow for the mater, the throne and the ring", () => {
+		const sc = scene(color);
+		expect(sc.base.match(/filter="url\(#groundShadow\)"/g)).toHaveLength(1);
+		const ground =
+			/<g opacity="0.4" filter="url\(#groundShadow\)">(.*?)<\/g><\/g>/.exec(
+				sc.base,
+			)?.[1];
+		expect(ground?.match(/class="sil"/g)).toHaveLength(3);
+		const noThrone = scene({ ...color, throne: false }).base;
+		expect(noThrone).not.toContain("m-throne");
+	});
+
+	it("keeps only the deep lines and the text in the grooves", () => {
+		const art =
+			'<g id="x" clip-path="url(#c)"><line class="t" x1="0"/><line class="n" x1="1"/>' +
+			'<circle class="k m-mater" r="2"/><path class="n dash" d="M0"/><text x="0">A</text></g>';
+		expect(grooveArt(art)).toBe(
+			'<g clip-path="url(#c)"><line class="n" x1="1"/><path class="n dash" d="M0"/><text x="0">A</text></g>',
+		);
+	});
+
+	it("turns the metal over on the back for the parts seen from behind", () => {
+		const back = scene({ ...color, view: "back" }).style;
+		expect(back).toContain("url(#tx-mater-r)");
+		expect(back).toContain("url(#tx-throne-r)");
+		expect(back).toContain("url(#tx-alidade)");
+		expect(scene(color).style).not.toContain("-r)");
+		const images = Object.fromEntries(
+			MATERIALS.map((m) => [m, `${m}.png`]),
+		) as MaterialImages;
+		expect(materialDefs(images)).toContain(
+			'id="tx-mater-r" patternUnits="userSpaceOnUse"',
+		);
+		expect(materialDefs(images)).toMatch(/tx-mater-r"[^>]*scale\(-1 1\)/);
 	});
 });

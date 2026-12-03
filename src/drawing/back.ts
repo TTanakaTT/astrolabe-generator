@@ -1,4 +1,4 @@
-import { isLeapYear, jdCal, sunLon } from "../astro/astronomy";
+import { isLeapYear, jdCal, sunLon, sunMean } from "../astro/astronomy";
 import {
 	atan2,
 	cos,
@@ -11,9 +11,8 @@ import { chartYear } from "../state/derive";
 import type { AstrolabeState } from "../state/types";
 import { type ArmShape, armPath } from "./arm";
 import { RIM, ROUT, ZODIAC_SYMBOLS } from "./constants";
-import { rimLight, sheen } from "./finish";
 import type { Geometry } from "./geometry";
-import { circ, line, poly, text, textAt, tick } from "./svg";
+import { circ, line, polar, poly, seg, text, textAt, tick } from "./svg";
 
 /** Widths of the rings on the back, from the rim inwards. */
 const ALT_W = 16;
@@ -37,14 +36,33 @@ export interface BackRings {
  * the rings inside it and the quadrants in the middle grow to fill it.
  */
 export function backRings(
-	st: Pick<AstrolabeState, "altScale" | "zodiacRing" | "calendar">,
+	st: Pick<
+		AstrolabeState,
+		"altScale" | "zodiacRing" | "calendar" | "calendarCentre"
+	>,
 ): BackRings {
 	const alt = ROUT - RIM;
 	const zodiac = alt - (st.altScale ? ALT_W : 0);
 	const calendar = zodiac - (st.zodiacRing ? ZODIAC_W : 0);
-	const inner = calendar - (st.calendar ? CALENDAR_W : 0);
+	// An eccentric ring lies wholly within its circle, so it leaves the
+	// middle less room by twice its offset.
+	const shift =
+		st.calendarCentre === "eccentric" ? 2 * calendarOffset(calendar) : 0;
+	const inner = calendar - (st.calendar ? CALENDAR_W + shift : 0);
 	return { alt, zodiac, calendar, inner };
 }
+
+/**
+ * Eccentricity of the Sun's circle in the eccentric model (Hipparchus): its
+ * centre lies this fraction of its radius from the Earth, towards the
+ * apogee. It makes the greatest difference between the Sun's mean and true
+ * longitudes about 1.9°.
+ */
+export const SUN_ECCENTRICITY = 0.0334;
+
+/** How far an eccentric calendar ring within radius `r` is moved off centre. */
+export const calendarOffset = (r: number) =>
+	SUN_ECCENTRICITY * (r - CALENDAR_W / 2);
 
 /** -1 for the left (or upper) side, +1 for the right (or lower). */
 type Side = -1 | 1;
@@ -58,8 +76,8 @@ export interface Quarter {
 /**
  * Where the drawings in the middle go, so that no quarter is left empty
  * while there is something to fill it. The sine quadrant sits upper left and
- * the unequal-hour curves upper right, with the ʿaṣr curves drawn in the
- * same quarter as they are read the same way; when only one of them is shown it is
+ * the unequal-hour curves upper right, with the ʿaṣr lines drawn over the
+ * sine quadrant, whose lines they are read along; when only one of them is shown it is
  * mirrored into the other's place as well. The shadow square fills the lower
  * half; without it the upper half is mirrored down, and when only the shadow
  * square is shown it is turned upside down to fill the upper half too.
@@ -67,10 +85,10 @@ export interface Quarter {
 export function backQuadrants(
 	st: Pick<AstrolabeState, "sineQ" | "hourArcs" | "asr" | "shadow">,
 ): { sine: Quarter[]; arcs: Quarter[]; shadow: Side[] } {
-	const arcs = st.hourArcs || st.asr;
-	const upper = st.sineQ || arcs;
-	const sineX: Side[] = st.sineQ ? (arcs ? [-1] : [-1, 1]) : [];
-	const arcsX: Side[] = arcs ? (st.sineQ ? [1] : [1, -1]) : [];
+	const sine = st.sineQ || st.asr;
+	const upper = sine || st.hourArcs;
+	const sineX: Side[] = sine ? (st.hourArcs ? [-1] : [-1, 1]) : [];
+	const arcsX: Side[] = st.hourArcs ? (sine ? [1] : [1, -1]) : [];
 	const rows: Side[] = st.shadow ? [-1] : [-1, 1];
 	const quarters = (xs: Side[]) =>
 		rows.flatMap((sy) => xs.map((sx): Quarter => ({ sx, sy })));
@@ -124,28 +142,96 @@ export function asrAltitude(noon: number, gnomons: number): number {
 }
 
 /**
- * The ʿaṣr curves in one quarter, read as the unequal-hour curves are: the
- * alidade set at the noon altitude meets the noon (sixth-hour) arc at
- * rIn·sin(noon) from the centre; at that distance along the alidade, the
- * curve shows the altitude of the Sun at the start (1) and end (2) of the
- * prayer.
+ * The ʿaṣr lines in one quarter, read with the sine quadrant's lines: set
+ * the alidade at the Sun's altitude at noon; where it crosses a line, follow
+ * the parallel to the rim, which gives the Sun's altitude at the start (1)
+ * or end (2) of the prayer. Each runs from the end of the horizontal radius,
+ * for a Sun low at noon, to the vertical radius, for a Sun overhead.
  */
-function asrCurves(rIn: number, { sx, sy }: Quarter, name: string): string {
+function asrLines(rIn: number, { sx, sy }: Quarter, name: string): string {
 	let o = "";
 	for (const g of [1, 2]) {
-		const pts: Point[] = [];
-		for (let noon = 1; noon <= 90; noon += 1) {
-			const a = asrAltitude(noon, g);
-			const r = rIn * sin(noon);
-			pts.push([sx * r * cos(a), sy * r * sin(a)]);
+		const at = (noon: number): Point => {
+			const h = rIn * sin(asrAltitude(noon, g));
+			return [(sx * h * cos(noon)) / sin(noon), sy * h];
+		};
+		const pts: Point[] = [[sx * rIn, 0]];
+		for (let noon = 1; noon <= 90; noon += 1) pts.push(at(noon));
+		o += poly(pts, g === 1 ? "n" : "n dash");
+		const q = at(62);
+		o += text(q[0], q[1] - sy * 3.2, `${name} ${g}`, 4.6, { halo: true });
+	}
+	return o;
+}
+
+/** Direction of an ecliptic longitude on the back: the vernal equinox on the left, increasing clockwise. */
+export const thB = (lam: number) => norm360(270 + lam);
+
+/** Lengths of the months of year `y`. */
+const monthLengths = (y: number) => [
+	31,
+	isLeapYear(y) ? 29 : 28,
+	31,
+	30,
+	31,
+	30,
+	31,
+	31,
+	30,
+	31,
+	30,
+	31,
+];
+
+/**
+ * The calendar ring, within radius `r0`, marking each day of the year
+ * against the Sun's longitude on the ring outside it. Concentric, the days
+ * are spaced unevenly, at the Sun's true longitude. Eccentric, as on many
+ * European astrolabes, the days are spaced evenly round a ring whose centre
+ * is moved towards the Sun's apogee: a line from the instrument's centre
+ * through a day then meets the Sun's true longitude.
+ */
+function calendarRing(
+	st: AstrolabeState,
+	r0: number,
+	months: readonly string[],
+): string {
+	const y = chartYear(st);
+	const eccentric = st.calendarCentre === "eccentric";
+	const c = eccentric ? calendarOffset(r0) : 0;
+	const { apogee } = sunMean(jdCal(y, 7, 1));
+	const E = polar(c, thB(apogee));
+	const rOut = r0 - c;
+	const rMid = rOut - 11;
+	const rIn = rOut - CALENDAR_W;
+	// Direction of a day round the ring's own centre.
+	const dir = (jd: number) => thB(eccentric ? sunMean(jd).lon : sunLon(jd));
+	const at = (r: number, th: number): Point => {
+		const p = polar(r, th);
+		return [E[0] + p[0], E[1] + p[1]];
+	};
+	const mark = (r1: number, r2: number, th: number, cls: string) =>
+		seg(at(r1, th), at(r2, th), cls);
+	const label = (r: number, th: number, str: string | number, size: number) => {
+		const p = at(r, th);
+		return text(p[0], p[1], str, size, { rot: th });
+	};
+
+	let o = circ(E[0], E[1], rMid, "t") + circ(E[0], E[1], rIn, "n");
+	if (eccentric) o += circ(E[0], E[1], rOut, "n");
+	const ml = monthLengths(y);
+	for (let m = 1; m <= 12; m++) {
+		for (let dd = 1; dd <= ml[m - 1]; dd++) {
+			const th = dir(jdCal(y, m, dd));
+			if (dd === 1) {
+				o += mark(rIn, rOut, th, "n");
+				continue;
+			}
+			const L = dd % 10 === 0 ? 5.2 : dd % 5 === 0 ? 4 : 2.5;
+			o += mark(rOut - L, rOut, th, dd % 5 === 0 ? "n" : "t");
+			if (dd % 10 === 0 && dd < 30) o += label(rOut - 8.2, th, dd, 4.8);
 		}
-		o += poly([[0, 0], ...pts], g === 1 ? "n" : "n dash");
-		const a = asrAltitude(72, g);
-		const r = rIn * sin(72) - 9;
-		o += text(sx * r * cos(a), sy * r * sin(a), `${name} ${g}`, 4.6, {
-			halo: true,
-			rot: sx * sy * a,
-		});
+		o += label((rMid + rIn) / 2, dir(jdCal(y, m, 16)), months[m - 1], 7.6);
 	}
 	return o;
 }
@@ -192,14 +278,9 @@ export function backSvg(g: Geometry): string {
 	const rB1 = rB0 - 11;
 	const rB2 = rB0 - ZODIAC_W;
 	const rC0 = rings.calendar;
-	const rC1 = rC0 - 11;
-	const rC2 = rC0 - CALENDAR_W;
 	const rIn = rings.inner;
-	// Vernal equinox on the left, increasing clockwise.
-	const thB = (lam: number) => norm360(270 + lam);
 
 	let o = circ(0, 0, ROUT, "k m-mater");
-	if (st.finish === "color") o += sheen(ROUT) + rimLight(ROUT);
 	o += circ(0, 0, rA0, "n");
 
 	if (st.altScale) {
@@ -233,51 +314,16 @@ export function backSvg(g: Geometry): string {
 		}
 	}
 
-	if (st.calendar) {
-		o += circ(0, 0, rC1, "t") + circ(0, 0, rC2, "n");
-		const y = chartYear(st);
-		const ml = [
-			31,
-			isLeapYear(y) ? 29 : 28,
-			31,
-			30,
-			31,
-			30,
-			31,
-			31,
-			30,
-			31,
-			30,
-			31,
-		];
-		for (let m = 1; m <= 12; m++) {
-			for (let dd = 1; dd <= ml[m - 1]; dd++) {
-				const th = thB(sunLon(jdCal(y, m, dd)));
-				if (dd === 1) {
-					o += tick(rC2, rC0, th, "n");
-					continue;
-				}
-				const L = dd % 10 === 0 ? 5.2 : dd % 5 === 0 ? 4 : 2.5;
-				o += tick(rC0 - L, rC0, th, dd % 5 === 0 ? "n" : "t");
-				if (dd % 10 === 0 && dd < 30) o += textAt(rC0 - 8.2, th, dd, 4.8);
-			}
-			o += textAt(
-				(rC1 + rC2) / 2,
-				thB(sunLon(jdCal(y, m, 16))),
-				T.months[m - 1],
-				7.6,
-			);
-		}
-	}
+	if (st.calendar) o += calendarRing(st, rC0, T.months);
 
 	o += line(-rIn, 0, rIn, 0, "n") + line(0, -rIn, 0, rIn, "n");
 
 	const q = backQuadrants(st);
-	for (const at of q.sine) o += sineQuadrant(rIn, at);
-	for (const at of q.arcs) {
-		if (st.hourArcs) o += hourArcs(rIn, at);
-		if (st.asr) o += asrCurves(rIn, at, T.asr);
+	for (const at of q.sine) {
+		if (st.sineQ) o += sineQuadrant(rIn, at);
+		if (st.asr) o += asrLines(rIn, at, T.asr);
 	}
+	for (const at of q.arcs) o += hourArcs(rIn, at);
 	for (const sy of q.shadow) o += shadowSquare(rIn, sy);
 
 	o += circ(0, 0, 2.2, "n");

@@ -5,9 +5,8 @@ import { ROUT } from "./constants";
 import { type Box, frameBox, reteBox } from "./dims";
 import {
 	castShadow,
-	gloss,
+	fixedLight,
 	grooves,
-	groundShadow,
 	litEdge,
 	type MaterialImages,
 	materialDefs,
@@ -20,8 +19,8 @@ import { plateSvg } from "./plate";
 import { reteSvg } from "./rete";
 import { ruleSvg } from "./rule";
 import { svgStyle } from "./style";
-import { circlePath, esc, rotate } from "./svg";
-import { throneOutline, throneSvg } from "./throne";
+import { esc, rotate } from "./svg";
+import { instrumentOutline, throneSvg } from "./throne";
 
 /** The arm turning over the face: the rule on the front, the alidade on the back. */
 export type ArmId = "rule" | "alidade";
@@ -55,11 +54,6 @@ export interface Scene {
 	arm: string | null;
 	/** Outline of the arm, for the shadow it casts (colour only), or null. */
 	armShadow: string | null;
-	/**
-	 * The gloss laid over the assembled instrument, turning parts and all
-	 * (colour only), or null.
-	 */
-	gloss: string | null;
 }
 
 export interface Rotation {
@@ -77,15 +71,12 @@ export function buildScene(st: AstrolabeState, chartText: ChartText): Scene {
 		finish: st.finish,
 		frame: frameBox(st.throne),
 		reteFrame: reteBox(g.dims.reach),
-		base: color ? groundShadow() : "",
+		base: color ? fixedLight(instrumentOutline(st.throne)) : "",
 		rete: null,
 		reteShadow: null,
 		armId: st.view === "back" ? "alidade" : "rule",
 		arm: null,
 		armShadow: null,
-		gloss: color
-			? gloss(circlePath(0, 0, ROUT) + (st.throne ? throneOutline() : ""))
-			: null,
 	};
 	// In colour the deep lines of each fixed part catch the light below them.
 	const addFixed = (art: string) => {
@@ -96,7 +87,7 @@ export function buildScene(st: AstrolabeState, chartText: ChartText): Scene {
 		if (color) scene.armShadow = a.silhouette;
 	};
 
-	if (st.throne) addFixed(throneSvg(color));
+	if (st.throne) addFixed(throneSvg());
 	if (st.view === "back") {
 		addFixed(backSvg(g));
 		setArm(alidadeSvg(st.alidadeShape));
@@ -138,7 +129,6 @@ export function partScene(scene: Scene, part: Part): Scene {
 				reteShadow: null,
 				arm: null,
 				armShadow: null,
-				gloss: null,
 			};
 		case "rete":
 			return {
@@ -147,7 +137,6 @@ export function partScene(scene: Scene, part: Part): Scene {
 				base: "",
 				arm: null,
 				armShadow: null,
-				gloss: null,
 			};
 	}
 }
@@ -192,7 +181,6 @@ export function serializeScene(
 			SHADOW_OFFSET.arm,
 			rot.arm,
 		);
-	if (scene.gloss !== null) body += scene.gloss;
 	const defs =
 		scene.defs +
 		(scene.finish === "color" && opt.materials

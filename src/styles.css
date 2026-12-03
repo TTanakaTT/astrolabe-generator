@@ -681,8 +681,9 @@ input.counter.with-picker {
 	grid-template-columns: 1fr;
 	gap: 7px;
 }
+/* Keys share the row evenly, but a long name widens its key rather than being cut. */
 .chips {
-	grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+	grid-template-columns: repeat(var(--cols, 4), minmax(min-content, 1fr));
 }
 /* Action buttons share a row. */
 .buttons {
@@ -1122,16 +1123,30 @@ input.counter.with-picker {
 	justify-content: center;
 	padding: 14px 72px;
 }
-.canvas svg {
+/* The drawing in layers: the fixed parts, and above them each turning part. */
+.canvas .layers {
+	position: relative;
+	width: 100%;
+	height: 100%;
+}
+.canvas .layer {
+	position: absolute;
+	inset: 0;
 	width: 100%;
 	height: 100%;
 	display: block;
 }
-.canvas.draggable svg {
+/* Turned and moved as a whole by the browser, never redrawn while dragged. */
+.canvas .layer.turning {
+	inset: auto;
+	pointer-events: none;
+	will-change: transform;
+}
+.canvas.draggable .layers {
 	touch-action: none;
 	cursor: grab;
 }
-.canvas.dragging svg {
+.canvas.dragging .layers {
 	cursor: grabbing;
 }
 /*

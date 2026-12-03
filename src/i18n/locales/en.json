@@ -155,10 +155,6 @@
 			"note": "The twelve houses below the horizon",
 			"options": {
 				"none": "None",
-				"regio": "Equator",
-				"campanus": "Prime vertical"
-			},
-			"captions": {
 				"regio": "Regiomontanus",
 				"campanus": "Campanus"
 			}
@@ -254,6 +250,14 @@
 		"calendar": {
 			"label": "Calendar scale"
 		},
+		"calendarCentre": {
+			"label": "Calendar centre",
+			"note": "Eccentric spaces the days evenly",
+			"options": {
+				"concentric": "Concentric",
+				"eccentric": "Eccentric"
+			}
+		},
 		"sineQ": {
 			"label": "Sine quadrant",
 			"note": "trigonometric reckoning"
@@ -263,7 +267,7 @@
 			"note": "finds the hour from the Sun's altitude"
 		},
 		"asr": {
-			"label": "ʿAṣr curves",
+			"label": "ʿAṣr lines",
 			"note": "Start and end of the afternoon prayer"
 		},
 		"shadow": {

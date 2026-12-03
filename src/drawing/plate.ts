@@ -267,6 +267,6 @@ export function plateSvg(g: Geometry): { defs: string; svg: string } {
 			: "";
 	const svg =
 		`<g id="plate">${circ(0, 0, R, "m-plate")}<g clip-path="url(#cpPlate)">${o}${lab}</g>` +
-		`${shade}${circ(0, 0, R, "k")}</g>`;
+		`${shade}${circ(0, 0, R, "k edge")}</g>`;
 	return { defs, svg };
 }

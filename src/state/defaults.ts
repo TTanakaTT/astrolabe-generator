@@ -33,6 +33,7 @@ export const DEFAULT_STATE: AstrolabeState = {
 	altScale: true,
 	zodiacRing: true,
 	calendar: true,
+	calendarCentre: "concentric",
 	sineQ: true,
 	hourArcs: true,
 	asr: false,

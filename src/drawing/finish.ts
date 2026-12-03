@@ -51,15 +51,16 @@ export const SHADOW_OFFSET = {
 } as const satisfies Record<string, readonly [number, number]>;
 
 /**
- * The colours on the metal, as on the panel's plates: no pure black. The
- * engraving is dark brass (the panel's --etched), every edge and shadow a
- * darker brass, and anything struck into the metal has a light edge below it
- * (the panel's --struck).
+ * The colours of the light and shade on the metal. The engraving is black;
+ * the edges of the parts are a darker brass, as is every shadow, and anything
+ * struck into the metal or raised above it has a light edge.
  */
-export const INK = "#3d2a0e";
 const EDGE = "rgba(52,32,6,.62)";
 const DARK = "#2c1a05";
 const STRUCK = "#fff6d6";
+
+/** Where the instrument's shadow falls on the surface it lies on. */
+const GROUND_OFFSET = [3, 5] as const;
 
 /**
  * How far below an engraved line its light edge shows, in drawing units:
@@ -70,87 +71,72 @@ export const GROOVE_OFFSET = [0, 0.5] as const;
 /** How far towards the light a raised part's lit edge shows. */
 export const RIM_OFFSET = [-0.6, -0.8] as const;
 
+/** The parts seen from behind on the back, whose metal is shown turned over. */
+const TURNED: readonly Material[] = ["mater", "throne", "ring"];
+
 /**
  * Patterns that fill each part with its metal, laid in the part's own
- * coordinates so that the metal turns with the part.
+ * coordinates so that the metal turns with the part. The parts seen from
+ * behind on the back also get their metal turned over (`tx-<part>-r`).
  */
 export function materialDefs(images: MaterialImages): string {
 	const h = TILE / 2;
-	return MATERIALS.map(
-		(m) =>
-			`<pattern id="tx-${m}" patternUnits="userSpaceOnUse" x="${-h}" y="${-h}" width="${TILE}" height="${TILE}">` +
-			`<image href="${esc(images[m])}" width="${TILE}" height="${TILE}" preserveAspectRatio="none"/></pattern>`,
-	).join("");
+	const pattern = (m: Material, id: string, turn: string) =>
+		`<pattern id="${id}" patternUnits="userSpaceOnUse" x="${-h}" y="${-h}" width="${TILE}" height="${TILE}"${turn}>` +
+		`<image href="${esc(images[m])}" width="${TILE}" height="${TILE}" preserveAspectRatio="none"/></pattern>`;
+	return (
+		MATERIALS.map((m) => pattern(m, `tx-${m}`, "")).join("") +
+		TURNED.map((m) =>
+			pattern(m, `tx-${m}-r`, ' patternTransform="scale(-1 1)"'),
+		).join("")
+	);
 }
 
-/** Light and shade: the shadows cast, the sheen and the gloss of the metal. */
+/** Light and shade: the shadows cast, and the shade of the sunk plate. */
 export function shadingDefs(): string {
 	return (
 		'<filter id="castShadow" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.5"/></filter>' +
+		'<filter id="groundShadow" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="3"/></filter>' +
 		// The plate lies sunk in the mater: the rim shades its upper left edge.
 		'<radialGradient id="plateShade" cx="0.53" cy="0.535" r="0.52">' +
 		`<stop offset="0.86" stop-color="${DARK}" stop-opacity="0"/>` +
 		`<stop offset="0.965" stop-color="${DARK}" stop-opacity="0.3"/>` +
-		`<stop offset="1" stop-color="${DARK}" stop-opacity="0.55"/></radialGradient>` +
-		// A broad sheen over a face, bright at the upper left.
-		'<radialGradient id="sheen" cx="0.32" cy="0.28" r="0.85">' +
-		`<stop offset="0" stop-color="${STRUCK}" stop-opacity="0.22"/>` +
-		`<stop offset="0.55" stop-color="${STRUCK}" stop-opacity="0"/>` +
-		`<stop offset="1" stop-color="${DARK}" stop-opacity="0.25"/></radialGradient>` +
-		// The gloss over the whole instrument, laid in the drawing's own
-		// coordinates so that it stays with the light as the parts turn: a
-		// bright highlight at the upper left, dying away across the face.
-		`<radialGradient id="gloss" gradientUnits="userSpaceOnUse" cx="${-0.42 * ROUT}" cy="${-0.5 * ROUT}" r="${1.6 * ROUT}">` +
-		'<stop offset="0" stop-color="#fffbe8" stop-opacity="0.75"/>' +
-		'<stop offset="0.16" stop-color="#fff3cc" stop-opacity="0.38"/>' +
-		'<stop offset="0.42" stop-color="#fff3cc" stop-opacity="0"/>' +
-		`<stop offset="0.75" stop-color="${DARK}" stop-opacity="0.18"/>` +
-		`<stop offset="1" stop-color="${DARK}" stop-opacity="0.32"/></radialGradient>` +
-		// The glint of the light on polished metal, at the upper left.
-		`<radialGradient id="glint" gradientUnits="userSpaceOnUse" cx="${-0.45 * ROUT}" cy="${-0.5 * ROUT}" r="${0.75 * ROUT}">` +
-		'<stop offset="0" stop-color="#fffbea" stop-opacity="0.3"/>' +
-		'<stop offset="0.45" stop-color="#fffbea" stop-opacity="0.08"/>' +
-		'<stop offset="1" stop-color="#fffbea" stop-opacity="0"/></radialGradient>' +
-		// The lit upper left edge of the instrument.
-		`<linearGradient id="rimLight" gradientUnits="userSpaceOnUse" x1="${-ROUT}" y1="${-ROUT}" x2="${ROUT}" y2="${ROUT}">` +
-		`<stop offset="0" stop-color="${STRUCK}" stop-opacity="0.9"/>` +
-		`<stop offset="0.45" stop-color="${STRUCK}" stop-opacity="0"/></linearGradient>` +
-		// The whole instrument's shadow on the surface it lies on.
-		'<radialGradient id="groundShade">' +
-		`<stop offset="0.9" stop-color="${DARK}" stop-opacity="0.4"/>` +
-		`<stop offset="1" stop-color="${DARK}" stop-opacity="0"/></radialGradient>`
+		`<stop offset="1" stop-color="${DARK}" stop-opacity="0.55"/></radialGradient>`
 	);
 }
 
-/** The instrument's own shadow on the surface it lies on (colour only). */
-export const groundShadow = () =>
-	`<circle cx="4" cy="6" r="${ROUT + 8}" fill="url(#groundShade)"/>`;
-
-/** The broad sheen over a round face of radius `r` (colour only). */
-export const sheen = (r: number) =>
-	`<circle r="${r}" fill="url(#sheen)" class="shade"/>`;
-
-/** The lit edge round the upper left of a round face of radius `r`. */
-export const rimLight = (r: number) =>
-	`<circle r="${r - 0.7}" fill="none" stroke="url(#rimLight)" stroke-width="1.2" class="shade"/>`;
-
 /**
- * The gloss laid over the assembled instrument, over the outline `outline`
- * (an SVG path) so that the surface it lies on is left alone.
+ * What the light gives the fixed pieces, whose outlines are `outlines` (SVG
+ * paths): their one shadow on the surface they lie on, and their edge
+ * towards the light. Lay it under them.
  */
-export const gloss = (outline: string) =>
-	`<path d="${outline}" fill="url(#gloss)" class="gloss"/><path d="${outline}" fill="url(#glint)" class="shade"/>`;
+export function fixedLight(outlines: readonly string[]): string {
+	const sil = outlines.map((d) => `<path class="sil" d="${d}"/>`).join("");
+	return (
+		`<g opacity="0.4" filter="url(#groundShadow)"><g transform="translate(${GROUND_OFFSET[0]} ${GROUND_OFFSET[1]})">${sil}</g></g>` +
+		litEdge(sil, 0)
+	);
+}
 
 /**
  * The light edges of the deep lines (and the numbers) cut into a piece of
- * artwork: the same artwork again, moved down a little, with everything
- * else in it hidden by the stylesheet. Lay it over the artwork.
+ * artwork: the same lines again, moved down a little. Lay it over the
+ * artwork.
  */
 export const grooves = (art: string, rot = 0) =>
 	`<g class="gl" transform="${lightTransform(GROOVE_OFFSET, rot)}">${grooveArt(art)}</g>`;
 
-/** The artwork that `grooves` draws, before it is moved. */
-export const grooveArt = (art: string) => art.replace(/ id="[^"]*"/g, "");
+/**
+ * The artwork that `grooves` draws, before it is moved: only the deep lines
+ * and the text, which are all that show of it.
+ */
+export function grooveArt(art: string): string {
+	return art
+		.replace(/ id="[^"]*"/g, "")
+		.replace(/<(?:line|circle|path|polyline|rect)\b[^>]*\/>/g, (el) =>
+			/ class="(?:n|k)(?: dash)?"/.test(el) ? el : "",
+		);
+}
 
 /**
  * Transform of something the light gives a turning part (its shadow, its
@@ -205,40 +191,28 @@ export function monoStyle(w: number): string {
 
 /**
  * The stylesheet for the coloured instrument: each part filled with its
- * metal (a flat colour until the image is there), the engraving in dark ink
- * at the default widths, and the cut edges dark.
+ * metal (a flat colour until the image is there), the engraving black at the
+ * default widths, and the edges of the parts a darker brass. On the back,
+ * `back`, the parts seen from behind show their metal turned over.
  */
-export function colorStyle(): string {
-	const fills = MATERIALS.map(
-		(m) => `.m-${m}{fill:url(#tx-${m}) ${MATERIAL_COLORS[m]}}`,
-	).join("");
-	const hidden = [
-		".t",
-		".dot",
-		".sil",
-		".shade",
-		".gloss",
-		".re",
-		".rb",
-		".rf",
-		".hole",
-		'[class*="m-"]',
-	]
-		.map((c) => `.gl ${c}`)
-		.join(",");
+export function colorStyle(back = false): string {
+	const fills = MATERIALS.map((m) => {
+		const id = back && TURNED.includes(m) ? `tx-${m}-r` : `tx-${m}`;
+		return `.m-${m}{fill:url(#${id}) ${MATERIAL_COLORS[m]}}`;
+	}).join("");
 	return (
-		strokes(INK, 1) +
+		strokes("#000", 1) +
 		fills +
 		`.hole{fill:${DARK};fill-opacity:.7}` +
 		// Engraved in the metal: no white ground behind the numbers.
 		".halo{stroke:none}" +
 		`.re{fill:none;stroke:${EDGE};stroke-width:.8;fill-rule:evenodd}` +
-		`.rb{stroke:${EDGE};stroke-width:.6}` +
+		`.rb,.k[class*="m-"],.n[class*="m-"],.edge{stroke:${EDGE}}.rb{stroke-width:.6}` +
 		`.sil{fill:${DARK};stroke:none;fill-rule:evenodd}.lit .sil{fill:${STRUCK}}` +
-		".shade,.gloss,.gl,.lit{pointer-events:none}.gloss{mix-blend-mode:soft-light}" +
-		// The light edges of the grooves: the deep lines and the numbers only.
-		`${hidden}{display:none}` +
-		`.gl .n,.gl .k{stroke:${STRUCK};stroke-opacity:.4}.gl .n{stroke-width:.38}.gl .k{stroke-width:.65}` +
-		`.gl text{fill:${STRUCK};fill-opacity:.25}`
+		".shade,.gl,.lit{pointer-events:none}" +
+		// The light edges of the grooves: the deep lines and the numbers.
+		`.gl .n,.gl .k{stroke:${STRUCK};stroke-opacity:.45}.gl .n{stroke-width:.38}.gl .k{stroke-width:.65}` +
+		".gl .edge{display:none}" +
+		`.gl text{fill:${STRUCK};fill-opacity:.3}`
 	);
 }

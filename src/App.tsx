@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useDeferredValue, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AstrolabeCanvas, type DragTarget } from "./components/AstrolabeCanvas";
 import type { ActionHandlers } from "./components/panel/ActionButtons";
@@ -13,7 +13,11 @@ import { useExpanded } from "./hooks/useExpanded";
 import { usePrintSheet } from "./hooks/usePrintSheet";
 import { useScene } from "./hooks/useScene";
 import { computeSun, effectiveObliquity, reteAngle } from "./state/derive";
-import type { ResolvedChartLang } from "./state/types";
+import type {
+	AstrolabeState,
+	ResolvedChartLang,
+	StateKey,
+} from "./state/types";
 import { useAstrolabeState } from "./state/useAstrolabeState";
 
 export function App() {
@@ -44,7 +48,28 @@ export function App() {
 		else if (state.rule) dragTarget = "arm";
 	}
 
-	const actions: ActionHandlers = {
+	// While the drawing is dragged the panel follows when there is time, so
+	// that turning the rete or the rule is not held up by redrawing it.
+	const [dragging, setDragging] = useState(false);
+	const deferred = useDeferredValue(state);
+	const panelSource = dragging ? deferred : state;
+	const panelState = useMemo(
+		() => ({ ...panelSource, chartLang }),
+		[panelSource, chartLang],
+	);
+	const panelSun = useMemo(
+		() => (panelSource === state ? sun : computeSun(panelSource)),
+		[panelSource, state, sun],
+	);
+
+	const handlers = {
+		onChange: (key: StateKey, value: AstrolabeState[StateKey]) =>
+			key === "chartLang"
+				? pickChartLang(value as ResolvedChartLang)
+				: dispatch({ type: "set", key, value }),
+		actions: {} as ActionHandlers,
+	};
+	handlers.actions = {
 		now: () => {
 			dispatch({ type: "now" });
 		},
@@ -62,6 +87,27 @@ export function App() {
 			dispatch({ type: "reset" });
 		},
 	};
+	// The panel is handed handlers that keep their identity and call the
+	// latest ones, so that it draws again only when its settings change.
+	const latest = useRef(handlers);
+	latest.current = handlers;
+	const stable = useMemo(
+		() => ({
+			onChange: (key: StateKey, value: AstrolabeState[StateKey]) =>
+				latest.current.onChange(key, value),
+			actions: {
+				now: () => latest.current.actions.now(),
+				svg: () => latest.current.actions.svg(),
+				png: () => latest.current.actions.png(),
+				reset: () => latest.current.actions.reset(),
+			} satisfies ActionHandlers,
+		}),
+		[],
+	);
+	const footer = useMemo(
+		() => <p className="colophon">{t("app.colophon")}</p>,
+		[t],
+	);
 
 	return (
 		<div className={expanded ? "app expanded" : "app"}>
@@ -98,6 +144,7 @@ export function App() {
 					ariaLabel={svgLabel}
 					separated={separated}
 					dragTarget={dragTarget}
+					onDragging={setDragging}
 					onRotate={(target, delta) =>
 						dispatch({
 							type:
@@ -119,15 +166,11 @@ export function App() {
 			</section>
 			<aside className="panel">
 				<ControlPanel
-					state={{ ...state, chartLang }}
-					sun={sun}
-					onChange={(key, value) =>
-						key === "chartLang"
-							? pickChartLang(value as ResolvedChartLang)
-							: dispatch({ type: "set", key, value })
-					}
-					actions={actions}
-					footer={<p className="colophon">{t("app.colophon")}</p>}
+					state={panelState}
+					sun={panelSun}
+					onChange={stable.onChange}
+					actions={stable.actions}
+					footer={footer}
 				/>
 			</aside>
 		</div>

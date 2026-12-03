@@ -294,7 +294,6 @@ export const PANEL: readonly PanelTab[] = [
 						type: "choice",
 						key: "houses",
 						options: ["none", "regio", "campanus"],
-						captions: true,
 						note: true,
 					},
 					{ type: "check", key: "tropics", note: true },
@@ -353,6 +352,12 @@ export const PANEL: readonly PanelTab[] = [
 				items: [
 					{ type: "check", key: "altScale" },
 					{ type: "check", key: "calendar" },
+					{
+						type: "choice",
+						key: "calendarCentre",
+						options: ["concentric", "eccentric"],
+						note: true,
+					},
 					{ type: "check", key: "zodiacRing" },
 					{ type: "check", key: "hourArcs", note: true },
 					{ type: "check", key: "asr", note: true },
