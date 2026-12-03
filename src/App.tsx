@@ -197,13 +197,7 @@ export function App() {
 			 * always there, so that it fades in only when the wait is long
 			 * enough to notice and a short one shows nothing.
 			 */}
-			<div
-				className={loading ? "veil shown" : "veil"}
-				role="status"
-				aria-live="polite"
-			>
-				{loading && <span className="sr-only">{t("app.loading")}</span>}
-			</div>
+			<div className={loading ? "veil shown" : "veil"} aria-hidden="true" />
 		</div>
 	);
 }

@@ -36,7 +36,6 @@ export const DEFAULT_STATE: AstrolabeState = {
 	calendarCentre: "concentric",
 	sineQ: true,
 	hourArcs: true,
-	asr: false,
 	shadow: true,
 	alidadeAngle: 30,
 	alidadeShape: "straight",

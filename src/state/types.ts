@@ -57,8 +57,6 @@ export interface AstrolabeState {
 	calendarCentre: "concentric" | "eccentric";
 	sineQ: boolean;
 	hourArcs: boolean;
-	/** Curves for the beginning and end of the afternoon prayer (ʿaṣr). */
-	asr: boolean;
 	shadow: boolean;
 	alidadeAngle: number;
 	alidadeShape: "straight" | "crank";

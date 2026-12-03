@@ -3,7 +3,6 @@
 	"west": "WEST",
 	"latNorth": "LATITUDE {value} N",
 	"latSouth": "LATITUDE {value} S",
-	"asr": "ASR",
 	"months": [
 		"JAN",
 		"FEB",

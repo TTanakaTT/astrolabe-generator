@@ -360,7 +360,6 @@ export const PANEL: readonly PanelTab[] = [
 					},
 					{ type: "check", key: "zodiacRing" },
 					{ type: "check", key: "hourArcs", note: true },
-					{ type: "check", key: "asr", note: true },
 					{ type: "check", key: "shadow", note: true },
 					{ type: "check", key: "sineQ", note: true },
 				],

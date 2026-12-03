@@ -5,8 +5,7 @@
 		"colophon": "Star positions are J2000.0 values with precession applied; proper motion is not included. The Sun's position and sidereal time use simplified formulas accurate to about one minute.",
 		"svgLabel": "Astrolabe",
 		"drawing": "Drawing",
-		"language": "Interface text",
-		"loading": "Loading…"
+		"language": "Interface text"
 	},
 	"languages": {
 		"en": "English",
@@ -266,10 +265,6 @@
 		"hourArcs": {
 			"label": "Unequal hour curves",
 			"note": "finds the hour from the Sun's altitude"
-		},
-		"asr": {
-			"label": "ʿAṣr lines",
-			"note": "Start and end of the afternoon prayer"
 		},
 		"shadow": {
 			"label": "Shadow square",

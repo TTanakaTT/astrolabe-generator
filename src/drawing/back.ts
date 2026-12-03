@@ -1,18 +1,11 @@
 import { isLeapYear, jdCal, sunLon, sunMean } from "../astro/astronomy";
-import {
-	atan2,
-	cos,
-	round2 as n,
-	norm360,
-	type Point,
-	sin,
-} from "../astro/math";
+import { cos, round2 as n, norm360, type Point, sin } from "../astro/math";
 import { chartYear } from "../state/derive";
 import type { AstrolabeState } from "../state/types";
 import { type ArmShape, armPath } from "./arm";
 import { RIM, ROUT, ZODIAC_SYMBOLS } from "./constants";
 import type { Geometry } from "./geometry";
-import { circ, line, polar, poly, seg, text, textAt, tick } from "./svg";
+import { circ, line, polar, seg, text, textAt, tick } from "./svg";
 
 /** Widths of the rings on the back, from the rim inwards. */
 const ALT_W = 16;
@@ -76,16 +69,15 @@ export interface Quarter {
 /**
  * Where the drawings in the middle go, so that no quarter is left empty
  * while there is something to fill it. The sine quadrant sits upper left and
- * the unequal-hour curves upper right, with the ʿaṣr lines drawn over the
- * sine quadrant, whose lines they are read along; when only one of them is shown it is
+ * the unequal-hour curves upper right; when only one of them is shown it is
  * mirrored into the other's place as well. The shadow square fills the lower
  * half; without it the upper half is mirrored down, and when only the shadow
  * square is shown it is turned upside down to fill the upper half too.
  */
 export function backQuadrants(
-	st: Pick<AstrolabeState, "sineQ" | "hourArcs" | "asr" | "shadow">,
+	st: Pick<AstrolabeState, "sineQ" | "hourArcs" | "shadow">,
 ): { sine: Quarter[]; arcs: Quarter[]; shadow: Side[] } {
-	const sine = st.sineQ || st.asr;
+	const sine = st.sineQ;
 	const upper = sine || st.hourArcs;
 	const sineX: Side[] = sine ? (st.hourArcs ? [-1] : [-1, 1]) : [];
 	const arcsX: Side[] = st.hourArcs ? (sine ? [1] : [1, -1]) : [];
@@ -127,39 +119,6 @@ function hourArcs(rIn: number, { sx, sy }: Quarter): string {
 		o += text(sx * (rIn - 7) * cos(la), sy * (rIn - 7) * sin(la), h, 5.6, {
 			halo: true,
 		});
-	}
-	return o;
-}
-
-/**
- * The altitude of the Sun when the afternoon prayer (ʿaṣr) begins or ends,
- * for its altitude at noon `noon`: when a gnomon's shadow has grown by
- * `gnomons` times the gnomon's length beyond its length at noon. The prayer
- * begins at one length and, in the Ḥanafī reckoning, at two.
- */
-export function asrAltitude(noon: number, gnomons: number): number {
-	return atan2(1, gnomons + cos(noon) / sin(noon));
-}
-
-/**
- * The ʿaṣr lines in one quarter, read with the sine quadrant's lines: set
- * the alidade at the Sun's altitude at noon; where it crosses a line, follow
- * the parallel to the rim, which gives the Sun's altitude at the start (1)
- * or end (2) of the prayer. Each runs from the end of the horizontal radius,
- * for a Sun low at noon, to the vertical radius, for a Sun overhead.
- */
-function asrLines(rIn: number, { sx, sy }: Quarter, name: string): string {
-	let o = "";
-	for (const g of [1, 2]) {
-		const at = (noon: number): Point => {
-			const h = rIn * sin(asrAltitude(noon, g));
-			return [(sx * h * cos(noon)) / sin(noon), sy * h];
-		};
-		const pts: Point[] = [[sx * rIn, 0]];
-		for (let noon = 1; noon <= 90; noon += 1) pts.push(at(noon));
-		o += poly(pts, g === 1 ? "n" : "n dash");
-		const q = at(62);
-		o += text(q[0], q[1] - sy * 3.2, `${name} ${g}`, 4.6, { halo: true });
 	}
 	return o;
 }
@@ -323,10 +282,7 @@ export function backSvg(g: Geometry): string {
 	o += line(-rIn, 0, rIn, 0, "n") + line(0, -rIn, 0, rIn, "n");
 
 	const q = backQuadrants(st);
-	for (const at of q.sine) {
-		if (st.sineQ) o += sineQuadrant(rIn, at);
-		if (st.asr) o += asrLines(rIn, at, T.asr);
-	}
+	for (const at of q.sine) o += sineQuadrant(rIn, at);
 	for (const at of q.arcs) o += hourArcs(rIn, at);
 	for (const sy of q.shadow) o += shadowSquare(rIn, sy);
 
