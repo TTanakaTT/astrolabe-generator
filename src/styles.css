@@ -1155,21 +1155,40 @@ input.counter.with-picker {
 	cursor: grabbing;
 }
 /*
- * While the drawing is got ready it is covered in grey. The cover fades in
- * only after a moment, so that a short wait shows nothing, and goes at once.
+ * While the metals load the whole page is covered in a light grey that
+ * slowly breathes, so that it reads as a wait. The cover fades in only after
+ * a moment, so that a short wait shows nothing, and goes at once.
  */
-.canvas .veil {
-	position: absolute;
+.veil {
+	position: fixed;
 	inset: 0;
-	background: rgba(128, 128, 128, 0.55);
-	opacity: 0;
+	z-index: 10;
 	pointer-events: none;
+	opacity: 0;
 	transition: opacity 0.12s;
 }
-.canvas.loading .veil {
+.veil.shown {
 	opacity: 1;
-	cursor: progress;
-	transition: opacity 0.3s 0.2s;
+	transition: opacity 0.35s 0.2s;
+}
+.veil::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: rgba(40, 40, 40, 0.2);
+}
+.veil.shown::before {
+	animation: veil-breathe 1.4s ease-in-out infinite alternate;
+}
+@keyframes veil-breathe {
+	to {
+		opacity: 0.45;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.veil.shown::before {
+		animation: none;
+	}
 }
 /*
  * The foot of the drawing: the readout in the middle, and on a computer the

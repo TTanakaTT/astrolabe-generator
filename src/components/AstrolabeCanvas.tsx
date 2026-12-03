@@ -7,7 +7,6 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { useTranslation } from "react-i18next";
 import { atan2, norm180 } from "../astro/math";
 import type { Box } from "../drawing/dims";
 import {
@@ -48,8 +47,6 @@ interface Props {
 	ariaLabel: string;
 	/** Images of the metals for a coloured scene, or null. */
 	images: MaterialImages | null;
-	/** Something is being got ready: the drawing is covered in grey. */
-	loading: boolean;
 	/** Rete taken off the plate and shown beside it. */
 	separated: boolean;
 	/** What a drag turns, or null when dragging is disabled. */
@@ -88,13 +85,11 @@ export function AstrolabeCanvas({
 	rotation,
 	ariaLabel,
 	images,
-	loading,
 	separated,
 	dragTarget,
 	onRotate,
 	onDragging,
 }: Props) {
-	const { t: tr } = useTranslation();
 	const layersRef = useRef<HTMLDivElement>(null);
 	const lastAngle = useRef<number | null>(null);
 	const [dragging, setDragging] = useState(false);
@@ -180,7 +175,6 @@ export function AstrolabeCanvas({
 		"canvas",
 		dragTarget ? "draggable" : "",
 		dragging ? "dragging" : "",
-		loading ? "loading" : "",
 	]
 		.filter(Boolean)
 		.join(" ");
@@ -238,13 +232,6 @@ export function AstrolabeCanvas({
 						/>
 					)}
 				</div>
-			</div>
-			{/*
-			 * Always there, so that it fades in only when the wait is long
-			 * enough to notice and a short one shows nothing.
-			 */}
-			<div className="veil" role="status" aria-live="polite">
-				{loading && <span className="sr-only">{tr("app.loading")}</span>}
 			</div>
 		</div>
 	);

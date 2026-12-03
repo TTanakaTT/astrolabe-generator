@@ -150,7 +150,6 @@ export function App() {
 					key={state.view}
 					scene={scene}
 					images={images}
-					loading={loading}
 					rotation={rotation}
 					ariaLabel={svgLabel}
 					separated={separated}
@@ -184,6 +183,18 @@ export function App() {
 					footer={footer}
 				/>
 			</aside>
+			{/*
+			 * While the metals load the page is covered in grey. The cover is
+			 * always there, so that it fades in only when the wait is long
+			 * enough to notice and a short one shows nothing.
+			 */}
+			<div
+				className={loading ? "veil shown" : "veil"}
+				role="status"
+				aria-live="polite"
+			>
+				{loading && <span className="sr-only">{t("app.loading")}</span>}
+			</div>
 		</div>
 	);
 }

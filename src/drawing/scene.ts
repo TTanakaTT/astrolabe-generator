@@ -102,7 +102,7 @@ export function buildScene(st: AstrolabeState, chartText: ChartText): Scene {
 				color
 					? {
 							bevel: (sil, id) => bevel(sil, id),
-							ringShadow: (sil) => castShadow(sil, SHADOW_OFFSET.ring, 0),
+							shackleShadow: (sil) => castShadow(sil, SHADOW_OFFSET.ring, 0),
 						}
 					: undefined,
 			),

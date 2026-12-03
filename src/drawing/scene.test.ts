@@ -264,14 +264,14 @@ describe("colour lighting", () => {
 		expect(y1).toBeCloseTo(-y0);
 	});
 
-	it("casts one soft shadow for the mater, the throne and the ring", () => {
+	it("casts one soft shadow for the mater, the throne, the shackle and the ring", () => {
 		const sc = scene(color);
 		expect(sc.base.match(/filter="url\(#groundShadow\)"/g)).toHaveLength(1);
 		const ground =
 			/<g opacity="0.4" filter="url\(#groundShadow\)">(.*?)<\/g><\/g>/.exec(
 				sc.base,
 			)?.[1];
-		expect(ground?.match(/class="sil"/g)).toHaveLength(3);
+		expect(ground?.match(/class="sil"/g)).toHaveLength(4);
 		const noThrone = scene({ ...color, throne: false }).base;
 		expect(noThrone).not.toContain("m-throne");
 	});

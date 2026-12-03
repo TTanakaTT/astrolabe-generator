@@ -2,53 +2,57 @@ import { describe, expect, it } from "vitest";
 import {
 	instrumentOutline,
 	ringOutline,
+	SHACKLE,
+	shackleOutline,
 	THRONE_HOLE,
 	throneSvg,
 	throneWithHole,
 } from "./throne";
 
-const circles = (d: string) =>
-	[...d.matchAll(/M(-?[\d.]+),(-?[\d.]+)A([\d.]+),/g)].map((m) => ({
-		x: Number(m[1]) - Number(m[3]),
-		y: Number(m[2]),
-		r: Number(m[3]),
-	}));
+const numbers = (d: string) => (d.match(/-?[\d.]+/g) ?? []).map(Number);
 
 describe("throne", () => {
 	it("cuts the hole through the throne", () => {
 		expect(throneWithHole()).toContain(`A${THRONE_HOLE.r},${THRONE_HOLE.r}`);
-		expect(throneSvg()).toMatch(/class="k m-throne" d="[^"]*A3\.6,3\.6/);
+		expect(throneSvg()).toContain(`class="k m-throne" d="${throneWithHole()}"`);
 		expect(instrumentOutline(true)).toContain(throneWithHole());
 	});
 
-	it("threads the ring through the hole", () => {
-		const [outer, inner] = circles(ringOutline());
-		// The wire, between the two circles, passes within the hole.
-		expect(outer.y + outer.r - THRONE_HOLE.y).toBeLessThan(THRONE_HOLE.r);
-		expect(THRONE_HOLE.y - (inner.y + inner.r)).toBeLessThan(THRONE_HOLE.r);
-		expect(outer.y + outer.r).toBeGreaterThan(THRONE_HOLE.y);
-		expect(inner.y + inner.r).toBeLessThan(THRONE_HOLE.y);
+	it("passes the shackle, seen edge on, through the hole", () => {
+		const d = shackleOutline();
+		// A bar of wire, narrower than the hole, reaching down into it.
+		const halfWidth = Math.abs(Number(/^M(-?[\d.]+),/.exec(d)?.[1]));
+		expect(halfWidth).toBeLessThan(THRONE_HOLE.r);
+		const bottom = Number(/V(-?[\d.]+)/.exec(d)?.[1]);
+		expect(Math.abs(bottom - THRONE_HOLE.y)).toBeLessThan(THRONE_HOLE.r);
 	});
 
-	it("draws the ring under the throne and its left side again over it", () => {
+	it("hangs the ring, face on, from the top of the shackle", () => {
+		// The ring's outer circle starts at its right: (r, centre).
+		const [right, centre] = numbers(ringOutline());
+		const lowest = centre + right;
+		// The ring's lowest wire rests inside the shackle's top bend.
+		expect(lowest).toBeGreaterThan(SHACKLE.top + SHACKLE.wire);
+		expect(lowest - SHACKLE.wire).toBeCloseTo(SHACKLE.top + SHACKLE.wire);
+	});
+
+	it("draws the ring, then the throne, then the shackle over both", () => {
 		const svg = throneSvg();
-		const rings = [...svg.matchAll(/class="n m-ring"/g)].map((m) => m.index);
+		const ring = svg.indexOf(ringOutline());
 		const throne = svg.indexOf("m-throne");
-		expect(rings).toHaveLength(2);
-		expect(rings[0]).toBeLessThan(throne);
-		expect(rings[1]).toBeGreaterThan(throne);
-		expect(svg).toContain('<g clip-path="url(#throne-face)">');
-		expect(svg).toContain('<g clip-path="url(#throne-left)">');
+		const shackle = svg.indexOf(shackleOutline());
+		expect(ring).toBeLessThan(throne);
+		expect(throne).toBeLessThan(shackle);
 	});
 
-	it("bevels both pieces, with one set of masks for the ring", () => {
+	it("bevels every piece and shades the throne under the shackle", () => {
 		const svg = throneSvg({
-			bevel: (_, id) => `<g><defs><mask id="${id}"/></defs>[${id}]</g>`,
-			ringShadow: () => "[shadow]",
+			bevel: (_, id) => `[${id}]`,
+			shackleShadow: () => "[shadow]",
 		});
-		expect(svg.match(/<mask id="bv-ring"/g)).toHaveLength(1);
-		expect(svg.match(/\[bv-ring\]/g)).toHaveLength(2);
-		expect(svg).toContain("[bv-throne]");
-		expect(svg.indexOf("[shadow]")).toBeGreaterThan(svg.indexOf("[bv-throne]"));
+		for (const id of ["bv-ring", "bv-throne", "bv-shackle"])
+			expect(svg).toContain(`[${id}]`);
+		expect(svg).toContain('<g clip-path="url(#throne-face)">[shadow]</g>');
+		expect(svg.indexOf("[shadow]")).toBeLessThan(svg.indexOf("[bv-shackle]"));
 	});
 });

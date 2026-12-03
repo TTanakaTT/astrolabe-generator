@@ -43,7 +43,7 @@ const TILE = 2 * ROUT + 300;
 /**
  * Where the shadows of the turning parts fall, in drawing units, with the
  * light from the upper left. The rule stands higher than the rete, so its
- * shadow falls further; the ring lies on the throne.
+ * shadow falls further; the shackle lies on the throne.
  */
 export const SHADOW_OFFSET = {
 	rete: [1.8, 2.4],
