@@ -1,5 +1,6 @@
 import { DEFAULT_STATE, freshState } from "./defaults";
 import { siderealTime, turnBetween, turnRete, withDerived } from "./derive";
+import { nearestDiameter } from "./sizes";
 import type { AstrolabeState, StateKey } from "./types";
 
 /**
@@ -60,6 +61,8 @@ export function stateFromHash(hash: string): AstrolabeState {
 		} else out[k] = v;
 	}
 	upgradeView(out);
+	// Any size could be typed in before; it is now one of a few.
+	out.diameter = nearestDiameter(out.diameter as number);
 	// Older links always carried the date and had no notion of following the
 	// present moment; they open at the date they were made for.
 	if (/(^|&)dt=/.test(h) && !/(^|&)followNow=/.test(h)) out.followNow = false;

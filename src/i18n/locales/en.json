@@ -73,8 +73,7 @@
 	"units": {
 		"deg": "°",
 		"hours": "h",
-		"mag": "mag",
-		"mm": "mm"
+		"mag": "mag"
 	},
 	"presets": {
 		"hawaii": "Hawaii",
@@ -330,8 +329,17 @@
 			}
 		},
 		"diameter": {
-			"label": "Outer diameter",
-			"hint": "Diameter of the outer circle"
+			"label": "Size",
+			"options": {
+				"120": "A5",
+				"180": "A4",
+				"260": "A3"
+			},
+			"captions": {
+				"120": "Ø120 mm",
+				"180": "Ø180 mm",
+				"260": "Ø260 mm"
+			}
 		}
 	},
 	"actions": {

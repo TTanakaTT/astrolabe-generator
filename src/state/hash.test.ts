@@ -13,7 +13,8 @@ const sample: AstrolabeState = {
 	lon: 151.21,
 	preset: "parkes",
 	twilight: "all",
-	finish: "color",
+	finish: "mono",
+	diameter: 260,
 };
 
 describe("URL hash", () => {
@@ -46,6 +47,11 @@ describe("URL hash", () => {
 		const st = stateFromHash("#dt=2026-03-20T12%3A00&epoch=1900");
 		expect(st.dt).toBe("2026-03-20T12:00");
 		expect(st.followNow).toBe(false);
+	});
+
+	it("opens older links at the nearest of the sizes", () => {
+		expect(stateFromHash("#diameter=160").diameter).toBe(180);
+		expect(stateFromHash("#diameter=1000").diameter).toBe(260);
 	});
 
 	it("leaves out values that follow from other settings", () => {

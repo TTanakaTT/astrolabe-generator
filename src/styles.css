@@ -1140,6 +1140,7 @@ input.counter.with-picker {
 	width: 100%;
 	height: 100%;
 	overflow: hidden;
+	transition: opacity 0.5s ease-out;
 }
 .canvas .world {
 	position: absolute;
@@ -1160,6 +1161,18 @@ input.counter.with-picker {
 }
 .canvas.dragging .layers {
 	cursor: grabbing;
+}
+/* While the frame glides to its new place the drawing is not cut off. */
+.canvas.gliding .layers {
+	overflow: visible;
+}
+/*
+ * When the page opens the drawing waits for the metals out of sight, and
+ * fades in once they are in.
+ */
+.stage.opening .canvas .layers {
+	opacity: 0;
+	transition: none;
 }
 /*
  * While the metals load the whole page is covered in a light grey that

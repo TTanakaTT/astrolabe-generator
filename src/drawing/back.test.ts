@@ -10,6 +10,7 @@ const st: AstrolabeState = {
 	...DEFAULT_STATE,
 	view: "back",
 	dt: "2026-06-21T12:00",
+	finish: "mono",
 };
 const back = (s: AstrolabeState) => buildScene(s, getChartText("en")).base;
 

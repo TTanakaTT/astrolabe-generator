@@ -19,7 +19,12 @@ import {
 } from "./scene";
 
 const VIEWS: View[] = ["front", "back"];
-const st: AstrolabeState = { ...DEFAULT_STATE, dt: "2026-06-21T12:00" };
+// Black and white unless a test says otherwise.
+const st: AstrolabeState = {
+	...DEFAULT_STATE,
+	dt: "2026-06-21T12:00",
+	finish: "mono",
+};
 const scene = (s: AstrolabeState) => buildScene(s, getChartText("en"));
 
 describe("buildScene", () => {

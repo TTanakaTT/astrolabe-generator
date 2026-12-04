@@ -1,5 +1,6 @@
 import { effectiveObliquity } from "../../state/derive";
 import { PRESETS } from "../../state/presets";
+import { DIAMETERS } from "../../state/sizes";
 import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
 
 /**
@@ -20,7 +21,7 @@ import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
  * two tabs reads the same on both.
  */
 
-export type UnitKey = "deg" | "hours" | "mag" | "mm";
+export type UnitKey = "deg" | "hours" | "mag";
 
 /**
  * A switch that holds a value at one worked out for it (the rule pointed at
@@ -432,13 +433,10 @@ export const PANEL: readonly PanelTab[] = [
 				id: "export",
 				items: [
 					{
-						type: "number",
+						type: "choice",
 						key: "diameter",
-						min: 20,
-						max: 2000,
-						step: 1,
-						unit: "mm",
-						hint: true,
+						options: DIAMETERS,
+						captions: true,
 					},
 					{
 						type: "actions",
