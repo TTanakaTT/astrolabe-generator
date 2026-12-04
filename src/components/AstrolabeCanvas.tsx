@@ -2,6 +2,7 @@ import {
 	type CSSProperties,
 	type PointerEvent,
 	type Ref,
+	useCallback,
 	useLayoutEffect,
 	useMemo,
 	useRef,
@@ -28,11 +29,15 @@ import {
 	viewBoxString,
 } from "../drawing/layout";
 import type { Rotation, Scene } from "../drawing/scene";
+import { type Frame, sameFrame, useGlide } from "../hooks/useGlide";
 import { useTween } from "../hooks/useTween";
 import { SvgMarkup } from "./SvgMarkup";
 
 /** Time for the rete to come fully off the plate, in milliseconds. */
 const SEPARATE_MS = 1100;
+
+/** Time for the drawing to glide to a new size or place, in milliseconds. */
+const GLIDE_MS = 420;
 
 /** Room for the head of the pin about the centre, in drawing units. */
 const PIN_BOX: Box = { x: -8, y: -8, w: 16, h: 16 };
@@ -44,6 +49,8 @@ interface Props {
 	scene: Scene;
 	rotation: Rotation;
 	ariaLabel: string;
+	/** The drawing fills the whole screen. */
+	expanded: boolean;
 	/** Images of the metals for a coloured scene, or null. */
 	images: MaterialImages | null;
 	/** Rete taken off the plate and shown beside it. */
@@ -83,6 +90,7 @@ export function AstrolabeCanvas({
 	scene,
 	rotation,
 	ariaLabel,
+	expanded,
 	images,
 	separated,
 	dragTarget,
@@ -93,16 +101,49 @@ export function AstrolabeCanvas({
 	const lastAngle = useRef<number | null>(null);
 	const [dragging, setDragging] = useState(false);
 	const [size, setSize] = useState({ w: 1, h: 1 });
+	// The frame the drawing is fitted into glides to each new size of the
+	// frame, and from where it stood when the frame moves on the page, so
+	// that the drawing does not jump when it fills the screen or comes back.
+	const [frame, glide] = useGlide(GLIDE_MS);
+	const aim = useRef<Frame | null>(null);
+	const resize = useCallback(
+		(box: HTMLElement, shift?: { x: number; y: number }) => {
+			const to = { w: box.clientWidth, h: box.clientHeight, dx: 0, dy: 0 };
+			if (!shift && aim.current && sameFrame(aim.current, to)) return;
+			aim.current = to;
+			setSize({ w: to.w, h: to.h });
+			glide(to, shift);
+		},
+		[glide],
+	);
 
 	useLayoutEffect(() => {
 		const box = layersRef.current;
 		if (!box) return;
-		const measure = () => setSize({ w: box.clientWidth, h: box.clientHeight });
+		const measure = () => resize(box);
 		measure();
 		const observer = new ResizeObserver(measure);
 		observer.observe(box);
 		return () => observer.disconnect();
-	}, []);
+	}, [resize]);
+
+	// Where the frame lay on the screen before the page was laid out for the
+	// whole screen or back, read while the page still shows the old layout.
+	const lastExpanded = useRef(expanded);
+	const before = useRef<DOMRect | null>(null);
+	if (lastExpanded.current !== expanded) {
+		lastExpanded.current = expanded;
+		before.current = layersRef.current?.getBoundingClientRect() ?? null;
+	}
+	useLayoutEffect(() => {
+		const box = layersRef.current;
+		const was = before.current;
+		before.current = null;
+		if (!box || !was || lastExpanded.current !== expanded) return;
+		const now = box.getBoundingClientRect();
+		resize(box, { x: was.left - now.left, y: was.top - now.top });
+	}, [expanded, resize]);
+	const gliding = !sameFrame(frame, { ...size, dx: 0, dy: 0 });
 
 	// Lay the separated parts out along the longer side of the frame.
 	const frames: PartFrames = { plate: scene.frame, rete: scene.reteFrame };
@@ -110,11 +151,13 @@ export function AstrolabeCanvas({
 	const target = separated ? 1 : 0;
 	const t = useTween(target, SEPARATE_MS);
 	const layout = separationLayout(t, orientation, frames);
-	const fit = fitBox(layout.viewBox, size.w, size.h);
+	const fit = fitBox(layout.viewBox, frame.w, frame.h);
+	fit.x += frame.dx;
+	fit.y += frame.dy;
 	// The layers are drawn at the scale of the parts at rest, and scaled as a
-	// whole while they move apart or together.
+	// whole while they move apart or together, or glide to a new frame.
 	const restScale = useRef(fit.scale);
-	if (t === target) restScale.current = fit.scale;
+	if (t === target && !gliding) restScale.current = fit.scale;
 	const s = restScale.current;
 	const k = fit.scale / s;
 
@@ -175,6 +218,7 @@ export function AstrolabeCanvas({
 		"canvas",
 		dragTarget ? "draggable" : "",
 		dragging ? "dragging" : "",
+		gliding ? "gliding" : "",
 	]
 		.filter(Boolean)
 		.join(" ");

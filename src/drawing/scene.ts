@@ -1,4 +1,5 @@
 import type { ChartText } from "../i18n/chart";
+import { SCREENS } from "../state/sizes";
 import type { AstrolabeState } from "../state/types";
 import { type ArmArt, alidadeSvg, backSvg } from "./back";
 import { ROUT } from "./constants";
@@ -260,13 +261,23 @@ function turningPart(
 }
 
 /**
- * Physical export size in millimetres of a drawing in the frame `f` for the
- * configured outer diameter.
+ * Size in pixels of the saved image of a drawing in the frame `f`: as large
+ * as fits on the screen its resolution is named after.
  */
-export function exportSizeMm(
-	st: AstrolabeState,
-	f: Box = frameBox(st.throne),
+export function exportSizePx(
+	st: Pick<AstrolabeState, "resolution">,
+	f: Box,
 ): { w: number; h: number } {
-	const k = st.diameter / (2 * ROUT); // millimetres per SVG unit
+	const screen = SCREENS[st.resolution];
+	const k = Math.min(screen.w / f.w, screen.h / f.h);
+	return { w: Math.round(f.w * k), h: Math.round(f.h * k) };
+}
+
+/** Outer diameter of the drawing on paper, in millimetres; fits A4 and Letter. */
+export const PRINT_DIAMETER_MM = 180;
+
+/** Size in millimetres of a drawing in the frame `f` on paper. */
+export function printSizeMm(f: Box): { w: number; h: number } {
+	const k = PRINT_DIAMETER_MM / (2 * ROUT); // millimetres per SVG unit
 	return { w: f.w * k, h: f.h * k };
 }

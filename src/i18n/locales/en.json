@@ -73,8 +73,7 @@
 	"units": {
 		"deg": "°",
 		"hours": "h",
-		"mag": "mag",
-		"mm": "mm"
+		"mag": "mag"
 	},
 	"presets": {
 		"hawaii": "Hawaii",
@@ -313,8 +312,8 @@
 		"finish": {
 			"label": "Finish",
 			"options": {
-				"mono": "Black & white",
-				"color": "Coloured"
+				"color": "Coloured",
+				"mono": "Black & white"
 			}
 		},
 		"lw": {
@@ -329,9 +328,13 @@
 				"none": "Nothing"
 			}
 		},
-		"diameter": {
-			"label": "Outer diameter",
-			"hint": "Diameter of the outer circle"
+		"resolution": {
+			"label": "Image size",
+			"options": {
+				"hd": "HD",
+				"fhd": "Full HD",
+				"4k": "4K"
+			}
 		}
 	},
 	"actions": {

@@ -46,10 +46,10 @@ export const DEFAULT_STATE: AstrolabeState = {
 	limitDec: -30,
 	chartLang: "la",
 	font: "serif",
-	finish: "mono",
+	finish: "color",
 	lw: 1,
 	drag: "rete",
-	diameter: 180,
+	resolution: "fhd",
 };
 
 /** A moment in local time, to the minute, formatted for a datetime-local input. */

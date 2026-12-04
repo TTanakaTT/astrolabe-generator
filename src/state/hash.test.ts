@@ -13,7 +13,8 @@ const sample: AstrolabeState = {
 	lon: 151.21,
 	preset: "parkes",
 	twilight: "all",
-	finish: "color",
+	finish: "mono",
+	resolution: "4k",
 };
 
 describe("URL hash", () => {
@@ -46,6 +47,10 @@ describe("URL hash", () => {
 		const st = stateFromHash("#dt=2026-03-20T12%3A00&epoch=1900");
 		expect(st.dt).toBe("2026-03-20T12:00");
 		expect(st.followNow).toBe(false);
+	});
+
+	it("opens a link with an unknown image size at the default size", () => {
+		expect(stateFromHash("#resolution=8k").resolution).toBe("fhd");
 	});
 
 	it("leaves out values that follow from other settings", () => {

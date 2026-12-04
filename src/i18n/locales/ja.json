@@ -73,8 +73,7 @@
 	"units": {
 		"deg": "°",
 		"hours": "時",
-		"mag": "等",
-		"mm": "mm"
+		"mag": "等"
 	},
 	"presets": {
 		"hawaii": "ハワイ",
@@ -313,8 +312,8 @@
 		"finish": {
 			"label": "仕上げ",
 			"options": {
-				"mono": "白黒",
-				"color": "色付き"
+				"color": "色付き",
+				"mono": "白黒"
 			}
 		},
 		"lw": {
@@ -329,9 +328,13 @@
 				"none": "なし"
 			}
 		},
-		"diameter": {
-			"label": "外径",
-			"hint": "外側の円の直径"
+		"resolution": {
+			"label": "画像の大きさ",
+			"options": {
+				"hd": "HD",
+				"fhd": "フルHD",
+				"4k": "4K"
+			}
 		}
 	},
 	"actions": {

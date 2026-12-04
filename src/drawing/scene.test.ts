@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { getChartText } from "../i18n/chart";
 import { DEFAULT_STATE } from "../state/defaults";
+import { RESOLUTIONS, SCREENS } from "../state/sizes";
 import type { AstrolabeState, View } from "../state/types";
+import { frameBox } from "./dims";
 import {
 	bevel,
 	bevelShift,
@@ -12,14 +14,20 @@ import {
 } from "./finish";
 import {
 	buildScene,
-	exportSizeMm,
+	exportSizePx,
 	partScene,
+	printSizeMm,
 	serializeScene,
 	viewParts,
 } from "./scene";
 
 const VIEWS: View[] = ["front", "back"];
-const st: AstrolabeState = { ...DEFAULT_STATE, dt: "2026-06-21T12:00" };
+// Black and white unless a test says otherwise.
+const st: AstrolabeState = {
+	...DEFAULT_STATE,
+	dt: "2026-06-21T12:00",
+	finish: "mono",
+};
 const scene = (s: AstrolabeState) => buildScene(s, getChartText("en"));
 
 describe("buildScene", () => {
@@ -210,8 +218,8 @@ describe("star pointers", () => {
 
 describe("frame", () => {
 	it("leaves out the room for the throne when it is not shown", () => {
-		const withThrone = exportSizeMm(st);
-		const without = exportSizeMm({ ...st, throne: false });
+		const withThrone = scene(st).frame;
+		const without = scene({ ...st, throne: false }).frame;
 		expect(without.w).toBe(withThrone.w);
 		expect(without.h).toBeLessThan(withThrone.h);
 		expect(without.h).toBeCloseTo(without.w);
@@ -222,8 +230,26 @@ describe("frame", () => {
 		const small = buildScene(st, getChartText("en"), { ring: 0.8 });
 		// 0.2 of the ring's diameter (76) less.
 		expect(full.frame.h - small.frame.h).toBeCloseTo(15.2);
-		expect(exportSizeMm(st, small.frame).h).toBeLessThan(exportSizeMm(st).h);
+		expect(printSizeMm(small.frame).h).toBeLessThan(printSizeMm(full.frame).h);
 		expect(small.base).not.toBe(full.base);
+	});
+
+	it("saves an image that fits the screen its size is named after", () => {
+		// With or without the throne, and with the ring drawn smaller.
+		const frames = [frameBox(true), frameBox(true, 0.8), frameBox(false)];
+		for (const resolution of RESOLUTIONS)
+			for (const f of frames) {
+				const size = exportSizePx({ resolution }, f);
+				expect(size.w).toBeLessThanOrEqual(SCREENS[resolution].w);
+				expect(size.h).toBe(SCREENS[resolution].h);
+				expect(size.w / size.h).toBeCloseTo(f.w / f.h, 2);
+			}
+	});
+
+	it("prints on A4 and Letter inside margins of 10 mm", () => {
+		const size = printSizeMm(scene(st).frame);
+		expect(size.w).toBeLessThanOrEqual(210 - 20);
+		expect(size.h).toBeLessThanOrEqual(279 - 20);
 	});
 });
 

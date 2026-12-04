@@ -4,8 +4,7 @@ A web app that draws an astrolabe (plate, rete, rule and back) as SVG from your 
 scale settings, as black-and-white line art or in coloured metal.
 
 - Interface in English and Japanese
-- Export as SVG (true size in mm) or PNG (300 dpi)
-- Settings are stored in the URL, so a link reproduces the same drawing
+- Export as SVG or PNG, sized to fit an HD, Full HD or 4K screen
 
 ## Development
 

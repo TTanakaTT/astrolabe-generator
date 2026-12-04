@@ -35,13 +35,19 @@ export function App() {
 	const [chartLang, pickChartLang] = useChartLang(state.chartLang, (value) =>
 		dispatch({ type: "set", key: "chartLang", value }),
 	);
-	// The coloured drawing waits for the metals' images: until they are in,
-	// the drawing stays as it was, and the page is covered in grey.
+	// The coloured drawing waits for the metals' images. When the page opens
+	// the coloured drawing is built at once but kept out of sight until they
+	// are in, and then fades in. Later, while the drawing turns to colour, it
+	// stays as it was and the page is covered in grey.
 	const images = useMaterialImages(state.finish === "color");
 	const loading = state.finish === "color" && images === null;
+	const drawnOnce = useRef(false);
+	const opening = loading && !drawnOnce.current;
+	if (!loading) drawnOnce.current = true;
+	const keepAsWas = loading && !opening;
 	const sceneState = useMemo(
-		() => (loading ? { ...state, finish: "mono" as const } : state),
-		[loading, state],
+		() => (keepAsWas ? { ...state, finish: "mono" as const } : state),
+		[keepAsWas, state],
 	);
 	// The ring on the throne is drawn smaller on a large screen, where it
 	// would look too big; the width is where the layout changes for phones.
@@ -132,7 +138,10 @@ export function App() {
 			<header className="topbar">
 				<h1>{t("app.title")}</h1>
 			</header>
-			<section className="stage" aria-label={t("app.drawing")}>
+			<section
+				className={opening ? "stage opening" : "stage"}
+				aria-label={t("app.drawing")}
+			>
 				<StageControls
 					view={state.view}
 					separated={state.separated}
@@ -157,6 +166,7 @@ export function App() {
 					// Turning the instrument over starts afresh rather than
 					// animating the other face's layout.
 					key={state.view}
+					expanded={expanded}
 					scene={scene}
 					images={images}
 					rotation={rotation}
@@ -193,11 +203,12 @@ export function App() {
 				/>
 			</aside>
 			{/*
-			 * While the metals load the page is covered in grey. The cover is
-			 * always there, so that it fades in only when the wait is long
-			 * enough to notice and a short one shows nothing.
+			 * While the metals load for a drawing already shown, the page is
+			 * covered in grey. The cover is always there, so that it fades in
+			 * only when the wait is long enough to notice and a short one
+			 * shows nothing.
 			 */}
-			<div className={loading ? "veil shown" : "veil"} aria-hidden="true" />
+			<div className={keepAsWas ? "veil shown" : "veil"} aria-hidden="true" />
 		</div>
 	);
 }
