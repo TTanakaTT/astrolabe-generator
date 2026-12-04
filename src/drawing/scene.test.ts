@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { getChartText } from "../i18n/chart";
 import { DEFAULT_STATE } from "../state/defaults";
+import { RESOLUTIONS, SCREENS } from "../state/sizes";
 import type { AstrolabeState, View } from "../state/types";
+import { frameBox } from "./dims";
 import {
 	bevel,
 	bevelShift,
@@ -12,6 +14,7 @@ import {
 } from "./finish";
 import {
 	buildScene,
+	exportSizePx,
 	partScene,
 	printSizeMm,
 	serializeScene,
@@ -229,6 +232,18 @@ describe("frame", () => {
 		expect(full.frame.h - small.frame.h).toBeCloseTo(15.2);
 		expect(printSizeMm(small.frame).h).toBeLessThan(printSizeMm(full.frame).h);
 		expect(small.base).not.toBe(full.base);
+	});
+
+	it("saves an image that fits the screen its size is named after", () => {
+		// With or without the throne, and with the ring drawn smaller.
+		const frames = [frameBox(true), frameBox(true, 0.8), frameBox(false)];
+		for (const resolution of RESOLUTIONS)
+			for (const f of frames) {
+				const size = exportSizePx({ resolution }, f);
+				expect(size.w).toBeLessThanOrEqual(SCREENS[resolution].w);
+				expect(size.h).toBe(SCREENS[resolution].h);
+				expect(size.w / size.h).toBeCloseTo(f.w / f.h, 2);
+			}
 	});
 
 	it("prints on A4 and Letter inside margins of 10 mm", () => {

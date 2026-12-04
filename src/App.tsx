@@ -36,17 +36,18 @@ export function App() {
 		dispatch({ type: "set", key: "chartLang", value }),
 	);
 	// The coloured drawing waits for the metals' images. When the page opens
-	// the drawing is left out until they are in, and then fades in; later,
-	// while the drawing turns to colour, it stays as it was and the page is
-	// covered in grey.
+	// the coloured drawing is built at once but kept out of sight until they
+	// are in, and then fades in. Later, while the drawing turns to colour, it
+	// stays as it was and the page is covered in grey.
 	const images = useMaterialImages(state.finish === "color");
 	const loading = state.finish === "color" && images === null;
 	const drawnOnce = useRef(false);
 	const opening = loading && !drawnOnce.current;
 	if (!loading) drawnOnce.current = true;
+	const keepAsWas = loading && !opening;
 	const sceneState = useMemo(
-		() => (loading ? { ...state, finish: "mono" as const } : state),
-		[loading, state],
+		() => (keepAsWas ? { ...state, finish: "mono" as const } : state),
+		[keepAsWas, state],
 	);
 	// The ring on the throne is drawn smaller on a large screen, where it
 	// would look too big; the width is where the layout changes for phones.
@@ -207,10 +208,7 @@ export function App() {
 			 * only when the wait is long enough to notice and a short one
 			 * shows nothing.
 			 */}
-			<div
-				className={loading && !opening ? "veil shown" : "veil"}
-				aria-hidden="true"
-			/>
+			<div className={keepAsWas ? "veil shown" : "veil"} aria-hidden="true" />
 		</div>
 	);
 }

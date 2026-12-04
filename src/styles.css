@@ -1142,6 +1142,11 @@ input.counter.with-picker {
 	overflow: hidden;
 	transition: opacity 0.5s ease-out;
 }
+@media (prefers-reduced-motion: reduce) {
+	.canvas .layers {
+		transition: none;
+	}
+}
 .canvas .world {
 	position: absolute;
 	left: 0;

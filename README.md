@@ -5,7 +5,6 @@ scale settings, as black-and-white line art or in coloured metal.
 
 - Interface in English and Japanese
 - Export as SVG or PNG, sized to fit an HD, Full HD or 4K screen
-- Settings are stored in the URL, so a link reproduces the same drawing
 
 ## Development
 
