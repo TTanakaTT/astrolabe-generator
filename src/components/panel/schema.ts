@@ -414,7 +414,7 @@ export const PANEL: readonly PanelTab[] = [
 					},
 					{ type: "choice", key: "zodiacStyle", options: ["name", "symbol"] },
 					{ type: "choice", key: "font", options: ["serif", "sans"] },
-					{ type: "choice", key: "finish", options: ["mono", "color"] },
+					{ type: "choice", key: "finish", options: ["color", "mono"] },
 					{
 						type: "slider",
 						key: "lw",
@@ -436,7 +436,6 @@ export const PANEL: readonly PanelTab[] = [
 						type: "choice",
 						key: "resolution",
 						options: RESOLUTIONS,
-						captions: true,
 					},
 					{
 						type: "actions",

@@ -312,8 +312,8 @@
 		"finish": {
 			"label": "Finish",
 			"options": {
-				"mono": "Black & white",
-				"color": "Coloured"
+				"color": "Coloured",
+				"mono": "Black & white"
 			}
 		},
 		"lw": {
@@ -334,11 +334,6 @@
 				"hd": "HD",
 				"fhd": "Full HD",
 				"4k": "4K"
-			},
-			"captions": {
-				"hd": "720 px tall",
-				"fhd": "1080 px tall",
-				"4k": "2160 px tall"
 			}
 		}
 	},
