@@ -328,17 +328,17 @@
 				"none": "Nothing"
 			}
 		},
-		"diameter": {
-			"label": "Size",
+		"resolution": {
+			"label": "Image size",
 			"options": {
-				"120": "A5",
-				"180": "A4",
-				"260": "A3"
+				"hd": "HD",
+				"fhd": "Full HD",
+				"4k": "4K"
 			},
 			"captions": {
-				"120": "Ø120 mm",
-				"180": "Ø180 mm",
-				"260": "Ø260 mm"
+				"hd": "720 px tall",
+				"fhd": "1080 px tall",
+				"4k": "2160 px tall"
 			}
 		}
 	},

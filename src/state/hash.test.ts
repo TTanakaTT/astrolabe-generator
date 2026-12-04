@@ -14,7 +14,7 @@ const sample: AstrolabeState = {
 	preset: "parkes",
 	twilight: "all",
 	finish: "mono",
-	diameter: 260,
+	resolution: "4k",
 };
 
 describe("URL hash", () => {
@@ -49,9 +49,8 @@ describe("URL hash", () => {
 		expect(st.followNow).toBe(false);
 	});
 
-	it("opens older links at the nearest of the sizes", () => {
-		expect(stateFromHash("#diameter=160").diameter).toBe(180);
-		expect(stateFromHash("#diameter=1000").diameter).toBe(260);
+	it("opens a link with an unknown image size at the default size", () => {
+		expect(stateFromHash("#resolution=8k").resolution).toBe("fhd");
 	});
 
 	it("leaves out values that follow from other settings", () => {

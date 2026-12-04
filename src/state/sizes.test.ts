@@ -1,32 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { exportSizeMm } from "../drawing/scene";
-import { DEFAULT_STATE } from "./defaults";
-import { DIAMETERS, nearestDiameter } from "./sizes";
+import { frameBox } from "../drawing/dims";
+import { exportSizePx } from "../drawing/scene";
+import { RESOLUTIONS, SCREENS } from "./sizes";
 
-/** A5, A4 and A3 less margins of 10 mm, in millimetres. */
-const SHEETS = [
-	{ w: 148 - 20, h: 210 - 20 },
-	{ w: 210 - 20, h: 297 - 20 },
-	{ w: 297 - 20, h: 420 - 20 },
-];
+// Every frame the drawing is saved in: with or without the throne, and with
+// the ring drawn smaller on a large screen.
+const FRAMES = [frameBox(true), frameBox(true, 0.8), frameBox(false)];
 
-describe("sizes", () => {
-	it("fit each on its sheet of paper, throne included", () => {
-		DIAMETERS.forEach((diameter, i) => {
-			const size = exportSizeMm({ ...DEFAULT_STATE, diameter, throne: true });
-			expect(size.w).toBeLessThanOrEqual(SHEETS[i].w);
-			expect(size.h).toBeLessThanOrEqual(SHEETS[i].h);
-		});
+describe("image sizes", () => {
+	it("fit the screen each is named after, filling its height", () => {
+		for (const resolution of RESOLUTIONS)
+			for (const f of FRAMES) {
+				const size = exportSizePx({ resolution }, f);
+				expect(size.w).toBeLessThanOrEqual(SCREENS[resolution].w);
+				expect(size.h).toBe(SCREENS[resolution].h);
+			}
 	});
 
-	it("start at the size for A4", () => {
-		expect(DEFAULT_STATE.diameter).toBe(DIAMETERS[1]);
-	});
-
-	it("take the nearest size for any other diameter", () => {
-		expect(nearestDiameter(20)).toBe(120);
-		expect(nearestDiameter(200)).toBe(180);
-		expect(nearestDiameter(240)).toBe(260);
-		expect(nearestDiameter(2000)).toBe(260);
+	it("keep the drawing's proportions", () => {
+		const f = frameBox(true);
+		const size = exportSizePx({ resolution: "4k" }, f);
+		expect(size.w / size.h).toBeCloseTo(f.w / f.h, 2);
 	});
 });

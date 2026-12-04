@@ -1,3 +1,5 @@
+import type { Resolution } from "./sizes";
+
 export type View = "front" | "back";
 export type ChartLang = "auto" | "en" | "ja" | "la";
 export type ResolvedChartLang = Exclude<ChartLang, "auto">;
@@ -74,7 +76,8 @@ export interface AstrolabeState {
 	/** Line width, for black and white. */
 	lw: number;
 	drag: "rete" | "rule" | "none";
-	diameter: number;
+	/** Size of the saved image: it fits on a screen of this resolution. */
+	resolution: Resolution;
 }
 
 export type StateKey = keyof AstrolabeState;

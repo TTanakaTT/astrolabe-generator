@@ -1,8 +1,9 @@
 import { round2 as n } from "../astro/math";
 import {
-	exportSizeMm,
+	exportSizePx,
 	type Part,
 	partScene,
+	printSizeMm,
 	type Rotation,
 	type Scene,
 	serializeScene,
@@ -11,9 +12,6 @@ import {
 import { scopeIds } from "../drawing/svg";
 import { materialImages } from "../materials/parts";
 import type { AstrolabeState } from "../state/types";
-
-const PNG_DPI = 300;
-const PNG_MAX_PX = 7000;
 
 /** The metals a saved drawing carries within itself, when it is coloured. */
 const materialsFor = (scene: Scene) =>
@@ -33,25 +31,25 @@ function fileBase(st: AstrolabeState, part: Part): string {
 	return `astrolabe_${part}_${st.lat >= 0 ? "N" : "S"}${Math.abs(st.lat).toFixed(2)}`;
 }
 
-/** SVG of one part at its physical size. */
+/** SVG of one part, `size` wide and high (with units for paper). */
 function partSvg(
-	st: AstrolabeState,
 	scene: Scene,
 	part: Part,
 	rot: Rotation,
+	size: [string, string],
 	ariaLabel?: string,
 ): string {
-	const size = exportSizeMm(st, scene.frame);
 	return serializeScene(partScene(scene, part), rot, {
-		size: [`${n(size.w)}mm`, `${n(size.h)}mm`],
+		size,
 		ariaLabel,
 		materials: materialsFor(scene),
 	});
 }
 
 /**
- * Save the current view as SVG sized in millimetres. With the rete taken off
- * the plate, the plate and the rete are saved as two files.
+ * Save the current view as SVG, sized in pixels at the chosen size of image.
+ * With the rete taken off the plate, the plate and the rete are saved as two
+ * files.
  */
 export function saveSvg(
 	st: AstrolabeState,
@@ -59,8 +57,10 @@ export function saveSvg(
 	rot: Rotation,
 	ariaLabel: string,
 ): void {
+	const { w, h } = exportSizePx(st, scene.frame);
 	for (const part of viewParts(st)) {
-		const doc = `<?xml version="1.0" encoding="UTF-8"?>\n${partSvg(st, scene, part, rot, ariaLabel)}`;
+		const svg = partSvg(scene, part, rot, [String(w), String(h)], ariaLabel);
+		const doc = `<?xml version="1.0" encoding="UTF-8"?>\n${svg}`;
 		download(
 			new Blob([doc], { type: "image/svg+xml" }),
 			`${fileBase(st, part)}.svg`,
@@ -68,7 +68,7 @@ export function saveSvg(
 	}
 }
 
-/** Save the current view as 300 dpi PNG, one file per part. */
+/** Save the current view as PNG at the chosen size of image, one file per part. */
 export async function savePng(
 	st: AstrolabeState,
 	scene: Scene,
@@ -77,19 +77,14 @@ export async function savePng(
 	for (const part of viewParts(st)) await savePartPng(st, scene, part, rot);
 }
 
-/** Save one part as a 300 dpi PNG (capped at 7000 px on the long side). */
+/** Save one part as PNG at the chosen size of image. */
 function savePartPng(
 	st: AstrolabeState,
 	scene: Scene,
 	part: Part,
 	rot: Rotation,
 ): Promise<void> {
-	const size = exportSizeMm(st, scene.frame);
-	let w = Math.round((size.w / 25.4) * PNG_DPI);
-	let h = Math.round((size.h / 25.4) * PNG_DPI);
-	const k = Math.min(1, PNG_MAX_PX / Math.max(w, h));
-	w = Math.round(w * k);
-	h = Math.round(h * k);
+	const { w, h } = exportSizePx(st, scene.frame);
 
 	const svg = serializeScene(partScene(scene, part), rot, {
 		size: [String(w), String(h)],
@@ -133,9 +128,9 @@ function savePartPng(
 const PRINT_SHEET_ID = "print-sheet";
 
 /**
- * Lay out the drawing for printing at its physical size, one part per page.
- * The pages are built from the same SVG as the saved files; the screen layout
- * is hidden while printing.
+ * Lay out the drawing for printing at a size that fits A4 or Letter, one
+ * part per page. The pages are built from the same SVG as the saved files;
+ * the screen layout is hidden while printing.
  */
 export function buildPrintSheet(
 	st: AstrolabeState,
@@ -149,7 +144,11 @@ export function buildPrintSheet(
 		const page = document.createElement("div");
 		page.className = "print-page";
 		// The drawing on screen stays in the document, so the ids are made unique.
-		const svg = scopeIds(partSvg(st, scene, part, rot), `print-${part}-`);
+		const size = printSizeMm(scene.frame);
+		const svg = scopeIds(
+			partSvg(scene, part, rot, [`${n(size.w)}mm`, `${n(size.h)}mm`]),
+			`print-${part}-`,
+		);
 		const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
 		page.append(document.importNode(doc.documentElement, true));
 		sheet.append(page);

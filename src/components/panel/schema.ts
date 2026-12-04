@@ -1,6 +1,6 @@
 import { effectiveObliquity } from "../../state/derive";
 import { PRESETS } from "../../state/presets";
-import { DIAMETERS } from "../../state/sizes";
+import { RESOLUTIONS } from "../../state/sizes";
 import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
 
 /**
@@ -434,8 +434,8 @@ export const PANEL: readonly PanelTab[] = [
 				items: [
 					{
 						type: "choice",
-						key: "diameter",
-						options: DIAMETERS,
+						key: "resolution",
+						options: RESOLUTIONS,
 						captions: true,
 					},
 					{

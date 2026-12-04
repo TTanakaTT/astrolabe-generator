@@ -12,8 +12,8 @@ import {
 } from "./finish";
 import {
 	buildScene,
-	exportSizeMm,
 	partScene,
+	printSizeMm,
 	serializeScene,
 	viewParts,
 } from "./scene";
@@ -215,8 +215,8 @@ describe("star pointers", () => {
 
 describe("frame", () => {
 	it("leaves out the room for the throne when it is not shown", () => {
-		const withThrone = exportSizeMm(st);
-		const without = exportSizeMm({ ...st, throne: false });
+		const withThrone = scene(st).frame;
+		const without = scene({ ...st, throne: false }).frame;
 		expect(without.w).toBe(withThrone.w);
 		expect(without.h).toBeLessThan(withThrone.h);
 		expect(without.h).toBeCloseTo(without.w);
@@ -227,8 +227,14 @@ describe("frame", () => {
 		const small = buildScene(st, getChartText("en"), { ring: 0.8 });
 		// 0.2 of the ring's diameter (76) less.
 		expect(full.frame.h - small.frame.h).toBeCloseTo(15.2);
-		expect(exportSizeMm(st, small.frame).h).toBeLessThan(exportSizeMm(st).h);
+		expect(printSizeMm(small.frame).h).toBeLessThan(printSizeMm(full.frame).h);
 		expect(small.base).not.toBe(full.base);
+	});
+
+	it("prints on A4 and Letter inside margins of 10 mm", () => {
+		const size = printSizeMm(scene(st).frame);
+		expect(size.w).toBeLessThanOrEqual(210 - 20);
+		expect(size.h).toBeLessThanOrEqual(279 - 20);
 	});
 });
 

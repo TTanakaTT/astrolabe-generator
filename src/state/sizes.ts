@@ -1,14 +1,13 @@
-/**
- * The sizes the instrument is drawn at, as outer diameters in millimetres.
- * Each is named after the sheet of paper it is made for: the largest round
- * size whose drawing, throne included, prints on that sheet inside margins
- * of 10 mm.
- */
-export const DIAMETERS = [120, 180, 260] as const;
+/** The sizes of image the drawing is saved at, named after screens. */
+export const RESOLUTIONS = ["hd", "fhd", "4k"] as const;
+export type Resolution = (typeof RESOLUTIONS)[number];
 
-/** The size nearest to `mm`, for links made when any size could be typed in. */
-export function nearestDiameter(mm: number): number {
-	return DIAMETERS.reduce((best, d) =>
-		Math.abs(d - mm) < Math.abs(best - mm) ? d : best,
-	);
-}
+/** The screen each size is named after, in pixels; the image fits on it. */
+export const SCREENS: Record<Resolution, { w: number; h: number }> = {
+	hd: { w: 1280, h: 720 },
+	fhd: { w: 1920, h: 1080 },
+	"4k": { w: 3840, h: 2160 },
+};
+
+export const isResolution = (v: unknown): v is Resolution =>
+	RESOLUTIONS.includes(v as Resolution);
