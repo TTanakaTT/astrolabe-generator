@@ -31,10 +31,13 @@
 	"tabs": {
 		"label": "設定の種類",
 		"observe": "観測",
-		"scales": "目盛と線",
+		"design": "意匠",
 		"output": "出力"
 	},
 	"sections": {
+		"whole": {
+			"title": "全体"
+		},
 		"materFront": {
 			"title": "マーテル（表）",
 			"sub": "ティンパンとリートを収める本体。外周に時刻と角度を測る目盛を刻む。"
@@ -62,6 +65,9 @@
 		"constants": {
 			"title": "天文定数",
 			"sub": "観測日時の年を元期として計算する。"
+		},
+		"handling": {
+			"title": "操作"
 		},
 		"display": {
 			"title": "表示"
@@ -163,18 +169,31 @@
 			"note": "夏至・冬至・春分・秋分の太陽"
 		},
 		"plateLabels": {
-			"label": "文字"
+			"label": "文字",
+			"options": {
+				"none": "なし",
+				"la": "ラテン語",
+				"en": "英語",
+				"ja": "日本語"
+			}
 		},
 		"magLimit": {
 			"label": "限界等級"
 		},
 		"starNames": {
-			"label": "恒星名"
-		},
-		"zodiacStyle": {
-			"label": "黄道十二宮の表記",
+			"label": "恒星名",
 			"options": {
-				"name": "文字",
+				"none": "なし",
+				"en": "英語",
+				"ja": "日本語"
+			}
+		},
+		"zodiac": {
+			"label": "黄道十二宮",
+			"options": {
+				"la": "ラテン語",
+				"en": "英語",
+				"ja": "日本語",
 				"symbol": "記号"
 			}
 		},
@@ -244,10 +263,23 @@
 			"label": "高度目盛"
 		},
 		"zodiacRing": {
-			"label": "黄経目盛"
+			"label": "黄経目盛",
+			"options": {
+				"none": "なし",
+				"la": "ラテン語",
+				"en": "英語",
+				"ja": "日本語",
+				"symbol": "記号"
+			}
 		},
 		"calendar": {
-			"label": "暦目盛"
+			"label": "暦目盛",
+			"options": {
+				"none": "なし",
+				"la": "ラテン語",
+				"en": "英語",
+				"ja": "日本語"
+			}
 		},
 		"calendarCentre": {
 			"label": "暦目盛の中心",
@@ -294,14 +326,6 @@
 		"limitDec": {
 			"label": "外周の赤緯"
 		},
-		"chartLang": {
-			"label": "アストロラーベの文字",
-			"options": {
-				"en": "英語",
-				"ja": "日本語",
-				"la": "ラテン語"
-			}
-		},
 		"font": {
 			"label": "書体",
 			"options": {
@@ -341,11 +365,13 @@
 		"now": "現在日時",
 		"svg": "SVG保存",
 		"png": "PNG保存",
-		"reset": "初期化"
+		"reset": "初期化",
+		"retry": "再読み込み"
 	},
 	"messages": {
 		"saveNote": "リートを外した状態では、ティンパンとリートを別々のファイルに保存します。",
 		"pngWorking": "作成中…",
-		"pngFailed": "PNGを作れませんでした。"
+		"pngFailed": "PNGを作れませんでした。",
+		"metalsFailed": "読み込みに失敗しました。"
 	}
 }

@@ -1216,6 +1216,48 @@ input.counter.with-picker {
 	}
 }
 /*
+ * When the metals cannot be loaded, a slip over the top of the drawing says
+ * why it is in black and white, with a button to try again.
+ */
+.stage-notice {
+	position: absolute;
+	top: 14px;
+	left: 50%;
+	z-index: 2;
+	transform: translateX(-50%);
+	width: max-content;
+	max-width: calc(100% - 160px);
+	margin: 0;
+	padding: 8px 10px 8px 14px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 6px 12px;
+	border: 1px solid rgba(0, 0, 0, 0.14);
+	border-radius: 8px;
+	background: rgba(255, 255, 255, 0.92);
+	font-size: 12.5px;
+	line-height: 1.4;
+	color: var(--graphite);
+}
+.stage-notice button {
+	padding: 4px 10px;
+	border: 1px solid rgba(0, 0, 0, 0.24);
+	border-radius: 6px;
+	background: var(--paper);
+	font: inherit;
+	color: var(--ink);
+	cursor: pointer;
+	transition: background 0.15s;
+}
+.stage-notice button:hover {
+	background: var(--wash);
+}
+.stage-notice button:active {
+	background: #e6e6e6;
+}
+/*
  * The foot of the drawing: the readout in the middle, and on a computer the
  * app's name at the right.
  */

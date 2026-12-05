@@ -70,7 +70,7 @@ describe("reducer", () => {
 		expect(st.dt).toBe(base.dt);
 		expect(hoursApart(st.lst, base.lst) * 15).toBeCloseTo(0.08, 9);
 		// Other changes leave the turn alone...
-		st = reducer(st, { type: "set", key: "starNames", value: false });
+		st = reducer(st, { type: "set", key: "starNames", value: "none" });
 		expect(hoursApart(st.lst, base.lst) * 15).toBeCloseTo(0.08, 9);
 		// ...but setting the date turns the rete to match it.
 		st = reducer(st, { type: "set", key: "dt", value: "2026-03-20T12:01" });

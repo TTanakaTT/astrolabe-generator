@@ -31,10 +31,13 @@
 	"tabs": {
 		"label": "Settings",
 		"observe": "Observe",
-		"scales": "Scales",
+		"design": "Design",
 		"output": "Output"
 	},
 	"sections": {
+		"whole": {
+			"title": "Whole instrument"
+		},
 		"materFront": {
 			"title": "Mater (front)",
 			"sub": "The body that holds the plate and rete. Its rim carries scales for measuring time and angle."
@@ -62,6 +65,9 @@
 		"constants": {
 			"title": "Astronomical constants",
 			"sub": "Uses the year of the observation date as the epoch."
+		},
+		"handling": {
+			"title": "Handling"
 		},
 		"display": {
 			"title": "Display"
@@ -163,18 +169,31 @@
 			"note": "the Sun at solstices and equinoxes"
 		},
 		"plateLabels": {
-			"label": "Labels"
+			"label": "Labels",
+			"options": {
+				"none": "Off",
+				"la": "Latin",
+				"en": "English",
+				"ja": "Japanese"
+			}
 		},
 		"magLimit": {
 			"label": "Limiting magnitude"
 		},
 		"starNames": {
-			"label": "Star names"
-		},
-		"zodiacStyle": {
-			"label": "Zodiac sign style",
+			"label": "Star names",
 			"options": {
-				"name": "Text",
+				"none": "Off",
+				"en": "English",
+				"ja": "Japanese"
+			}
+		},
+		"zodiac": {
+			"label": "Zodiac signs",
+			"options": {
+				"la": "Latin",
+				"en": "English",
+				"ja": "Japanese",
 				"symbol": "Symbols"
 			}
 		},
@@ -244,10 +263,23 @@
 			"label": "Altitude scale"
 		},
 		"zodiacRing": {
-			"label": "Ecliptic longitude scale"
+			"label": "Ecliptic longitude scale",
+			"options": {
+				"none": "Off",
+				"la": "Latin",
+				"en": "English",
+				"ja": "Japanese",
+				"symbol": "Symbols"
+			}
 		},
 		"calendar": {
-			"label": "Calendar scale"
+			"label": "Calendar scale",
+			"options": {
+				"none": "Off",
+				"la": "Latin",
+				"en": "English",
+				"ja": "Japanese"
+			}
 		},
 		"calendarCentre": {
 			"label": "Calendar centre",
@@ -294,14 +326,6 @@
 		"limitDec": {
 			"label": "Edge declination"
 		},
-		"chartLang": {
-			"label": "Astrolabe text",
-			"options": {
-				"en": "English",
-				"ja": "Japanese",
-				"la": "Latin"
-			}
-		},
 		"font": {
 			"label": "Typeface",
 			"options": {
@@ -341,11 +365,13 @@
 		"now": "Now",
 		"svg": "Save SVG",
 		"png": "Save PNG",
-		"reset": "Reset"
+		"reset": "Reset",
+		"retry": "Retry"
 	},
 	"messages": {
 		"saveNote": "With the rete taken off, the plate and the rete are saved as separate files.",
 		"pngWorking": "Working…",
-		"pngFailed": "Could not create the PNG."
+		"pngFailed": "Could not create the PNG.",
+		"metalsFailed": "Failed to load."
 	}
 }

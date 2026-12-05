@@ -85,10 +85,75 @@ describe("URL hash", () => {
 		expect(hash).toContain("lst=5");
 	});
 
-	it("accepts renamed keys from older links and ignores unknown ones", () => {
-		const st = stateFromHash("#lang=la&unknown=1&lat=abc");
-		expect(st.chartLang).toBe("la");
+	it("ignores unknown keys and values it cannot read", () => {
+		const st = stateFromHash("#unknown=1&lat=abc&starNames=klingon");
 		expect(st.lat).toBe(DEFAULT_STATE.lat);
+		expect(st.starNames).toBe(DEFAULT_STATE.starNames);
+		expect("unknown" in st).toBe(false);
+	});
+
+	it("round-trips the language of each part's words", () => {
+		const st = {
+			...DEFAULT_STATE,
+			plateLabels: "en",
+			starNames: "ja",
+			zodiac: "symbol",
+			zodiacRing: "ja",
+			calendar: "none",
+		} as const;
+		const back = stateFromHash(stateToHash(st));
+		expect(back.plateLabels).toBe("en");
+		expect(back.starNames).toBe("ja");
+		expect(back.zodiac).toBe("symbol");
+		expect(back.zodiacRing).toBe("ja");
+		expect(back.calendar).toBe("none");
+	});
+
+	describe("older links with one language for every word", () => {
+		const text = (st: AstrolabeState) => [
+			st.plateLabels,
+			st.starNames,
+			st.zodiac,
+			st.zodiacRing,
+			st.calendar,
+		];
+
+		it("puts each part's words in that language", () => {
+			expect(text(stateFromHash("#chartLang=ja"))).toEqual([
+				"ja",
+				"ja",
+				"ja",
+				"ja",
+				"ja",
+			]);
+			expect(text(stateFromHash("#lang=en"))).toEqual([
+				"en",
+				"en",
+				"en",
+				"en",
+				"en",
+			]);
+		});
+
+		it("reads following the interface as the interface's language", () => {
+			expect(stateFromHash("#chartLang=auto", "ja").calendar).toBe("ja");
+			expect(stateFromHash("#chartLang=auto", "en").calendar).toBe("en");
+		});
+
+		it("keeps what was switched off, and the signs' symbols on both faces", () => {
+			const st = stateFromHash(
+				"#chartLang=en&starNames=0&calendar=0&plateLabels=1&zodiacStyle=symbol",
+			);
+			expect(text(st)).toEqual(["en", "none", "symbol", "symbol", "none"]);
+			expect(stateFromHash("#zodiacRing=0").zodiacRing).toBe("none");
+		});
+
+		it("names the signs and the stars as before when no language was given", () => {
+			expect(stateFromHash("#zodiacStyle=name").zodiac).toBe("la");
+			expect(stateFromHash("#zodiacStyle=name").zodiacRing).toBe("la");
+			expect(stateFromHash("#starNames=1").starNames).toBe("en");
+			expect(stateFromHash("#starNames=roman").starNames).toBe("en");
+		});
 	});
 
 	it("opens the old plate and rete views as the front with the rete taken off", () => {

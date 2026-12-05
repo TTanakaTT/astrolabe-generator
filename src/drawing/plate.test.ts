@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { getChartText } from "../i18n/chart";
 import { DEFAULT_STATE } from "../state/defaults";
 import type { AstrolabeState } from "../state/types";
 import { createGeometry } from "./geometry";
 import { houseTrack, plateSvg, trackThrough } from "./plate";
 
 const st: AstrolabeState = { ...DEFAULT_STATE, dt: "2026-06-21T12:00" };
-const geometry = (s: AstrolabeState) => createGeometry(s, getChartText("en"));
+const geometry = (s: AstrolabeState) => createGeometry(s);
 
 describe("trackThrough", () => {
 	it("finds the circle through three points", () => {

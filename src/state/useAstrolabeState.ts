@@ -1,4 +1,5 @@
 import { useEffect, useReducer } from "react";
+import i18n, { currentLanguage } from "../i18n";
 import { withDerived } from "./derive";
 import { stateFromHash, writeHash } from "./hash";
 import { reducer } from "./reducer";
@@ -13,7 +14,9 @@ const TICK_MS = 1000;
  */
 export function useAstrolabeState() {
 	const [state, dispatch] = useReducer(reducer, undefined, () =>
-		withDerived(stateFromHash(location.hash)),
+		withDerived(
+			stateFromHash(location.hash, currentLanguage(i18n.resolvedLanguage)),
+		),
 	);
 
 	useEffect(() => {

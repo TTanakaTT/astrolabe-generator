@@ -175,7 +175,7 @@ export function plateSvg(g: Geometry): { defs: string; svg: string } {
 			}
 			o += poly(cur);
 		}
-		if (st.plateLabels) {
+		if (st.plateLabels !== "none") {
 			const de = -eps * 0.86;
 			const x = -tp * tan(de);
 			if (Math.abs(x) <= 1) {
@@ -207,7 +207,7 @@ export function plateSvg(g: Geometry): { defs: string; svg: string } {
 				: circ(t.c[0], t.c[1], t.r, "n");
 		}
 		o += `<g clip-path="url(#cpBelow)">${h}</g>`;
-		if (st.plateLabels) {
+		if (st.plateLabels !== "none") {
 			// Each number on the middle of its house, as near the rim as it fits.
 			for (let i = 1; i <= 6; i++) {
 				const t = track(i + 0.5);
@@ -233,7 +233,7 @@ export function plateSvg(g: Geometry): { defs: string; svg: string } {
 	}
 
 	// Labels.
-	if (st.plateLabels) {
+	if (st.plateLabels !== "none") {
 		for (let h = major; h < 90 - 1e-6; h += major) {
 			const a = alm(h);
 			if (Math.abs(a.yN) < R - 6)

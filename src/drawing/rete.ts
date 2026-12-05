@@ -129,7 +129,7 @@ export function reteSvg(g: Geometry): Rete {
 			),
 		);
 	}
-	const symbol = st.zodiacStyle === "symbol";
+	const symbol = st.zodiac === "symbol";
 	for (let k = 0; k < 12; k++) {
 		const p = RP(...eclToEq(15 + 30 * k, eps));
 		const u = inward(p);
@@ -169,7 +169,7 @@ export function reteSvg(g: Geometry): Rete {
 		const r = Math.hypot(p[0], p[1]);
 		if (r > R - ringW - 1.5 || r < 9) continue;
 		const u: Point = r > 30 ? [-p[0] / r, -p[1] / r] : [p[0] / r, p[1] / r];
-		if (st.starNames) {
+		if (st.starNames !== "none") {
 			const name = starName(T, S.name);
 			const L = clamp(12 - 1.6 * S.mag, 7.5, 13);
 			const w = clamp(4.8 - 0.25 * S.mag, 4.2, 5);

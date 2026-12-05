@@ -6,8 +6,8 @@ import { ControlPanel } from "./components/panel/ControlPanel";
 import { Readout } from "./components/Readout";
 import { StageControls } from "./components/StageControls";
 import { alidadeRotation } from "./drawing/back";
+import { buildScene } from "./drawing/scene";
 import { savePng, saveSvg } from "./export/exporters";
-import { useChartLang } from "./hooks/useChartLang";
 import { useDocumentMeta } from "./hooks/useDocumentMeta";
 import { useExpanded } from "./hooks/useExpanded";
 import { useMaterialImages } from "./hooks/useMaterialImages";
@@ -15,11 +15,7 @@ import { useMediaQuery } from "./hooks/useMediaQuery";
 import { usePrintSheet } from "./hooks/usePrintSheet";
 import { useScene } from "./hooks/useScene";
 import { computeSun, effectiveObliquity, reteAngle } from "./state/derive";
-import type {
-	AstrolabeState,
-	ResolvedChartLang,
-	StateKey,
-} from "./state/types";
+import type { AstrolabeState, StateKey } from "./state/types";
 import { useAstrolabeState } from "./state/useAstrolabeState";
 
 /** Size of the throne's ring on a large screen, as a fraction of its full size. */
@@ -32,36 +28,38 @@ export function App() {
 	const [state, dispatch] = useAstrolabeState();
 	const [expanded, toggleExpanded] = useExpanded();
 	const sun = useMemo(() => computeSun(state), [state]);
-	const [chartLang, pickChartLang] = useChartLang(state.chartLang, (value) =>
-		dispatch({ type: "set", key: "chartLang", value }),
-	);
 	// The coloured drawing waits for the metals' images. When the page opens
 	// the coloured drawing is built at once but kept out of sight until they
 	// are in, and then fades in. Later, while the drawing turns to colour, it
-	// stays as it was and the page is covered in grey.
-	const images = useMaterialImages(state.finish === "color");
-	const loading = state.finish === "color" && images === null;
+	// stays as it was and the page is covered in grey. If they cannot be
+	// loaded the drawing is shown in black and white, not with bare metal.
+	const metals = useMaterialImages(state.finish === "color");
+	const images = metals.images;
+	const loading = state.finish === "color" && images === null && !metals.failed;
 	const drawnOnce = useRef(false);
 	const opening = loading && !drawnOnce.current;
 	if (!loading) drawnOnce.current = true;
 	const keepAsWas = loading && !opening;
+	const asMono = keepAsWas || metals.failed;
 	const sceneState = useMemo(
-		() => (keepAsWas ? { ...state, finish: "mono" as const } : state),
-		[keepAsWas, state],
+		() => (asMono ? { ...state, finish: "mono" as const } : state),
+		[asMono, state],
 	);
 	// The ring on the throne is drawn smaller on a large screen, where it
 	// would look too big; the width is where the layout changes for phones.
 	const compact = useMediaQuery("(max-width: 820px)");
-	const scene = useScene(sceneState, chartLang, {
-		ring: compact ? 1 : RING_ON_LARGE_SCREEN,
-	});
+	const sceneOptions = { ring: compact ? 1 : RING_ON_LARGE_SCREEN };
+	const scene = useScene(sceneState, sceneOptions);
+	// A saved or printed drawing carries its metals within itself, so it keeps
+	// the chosen finish while the screen shows black and white.
+	const outputScene = () => (asMono ? buildScene(state, sceneOptions) : scene);
 	const back = state.view === "back";
 	const rotation = {
 		rete: reteAngle(state),
 		arm: back ? alidadeRotation(state.alidadeAngle) : state.ruleAngle,
 	};
 	const svgLabel = t("app.svgLabel");
-	usePrintSheet(state, scene, rotation);
+	usePrintSheet(state, outputScene, rotation);
 
 	const separated = !back && state.separated;
 	// On the back there is only the alidade to turn.
@@ -76,21 +74,15 @@ export function App() {
 	// that turning the rete or the rule is not held up by redrawing it.
 	const [dragging, setDragging] = useState(false);
 	const deferred = useDeferredValue(state);
-	const panelSource = dragging ? deferred : state;
-	const panelState = useMemo(
-		() => ({ ...panelSource, chartLang }),
-		[panelSource, chartLang],
-	);
+	const panelState = dragging ? deferred : state;
 	const panelSun = useMemo(
-		() => (panelSource === state ? sun : computeSun(panelSource)),
-		[panelSource, state, sun],
+		() => (panelState === state ? sun : computeSun(panelState)),
+		[panelState, state, sun],
 	);
 
 	const handlers = {
 		onChange: (key: StateKey, value: AstrolabeState[StateKey]) =>
-			key === "chartLang"
-				? pickChartLang(value as ResolvedChartLang)
-				: dispatch({ type: "set", key, value }),
+			dispatch({ type: "set", key, value }),
 		actions: {} as ActionHandlers,
 	};
 	handlers.actions = {
@@ -98,11 +90,11 @@ export function App() {
 			dispatch({ type: "now" });
 		},
 		svg: () => {
-			saveSvg(state, scene, rotation, svgLabel);
+			saveSvg(state, outputScene(), rotation, svgLabel);
 		},
 		png: async () => {
 			try {
-				await savePng(state, scene, rotation);
+				await savePng(state, outputScene(), rotation);
 			} catch {
 				alert(t("messages.pngFailed"));
 			}
@@ -186,6 +178,14 @@ export function App() {
 						})
 					}
 				/>
+				{metals.failed && (
+					<p className="stage-notice" role="status">
+						<span>{t("messages.metalsFailed")}</span>
+						<button type="button" onClick={metals.retry}>
+							{t("actions.retry")}
+						</button>
+					</p>
+				)}
 				{/* On a computer the app's name sits at the foot, right of the readout. */}
 				<div className="stage-foot">
 					<Readout lst={state.lst} eps={effectiveObliquity(state)} sun={sun} />
