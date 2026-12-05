@@ -36,8 +36,7 @@
 	},
 	"sections": {
 		"whole": {
-			"title": "Whole instrument",
-			"sub": "The typeface used for every word engraved on the instrument."
+			"title": "Whole instrument"
 		},
 		"materFront": {
 			"title": "Mater (front)",

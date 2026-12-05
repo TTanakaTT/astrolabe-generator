@@ -254,7 +254,6 @@ export const PANEL: readonly PanelTab[] = [
 		sections: [
 			{
 				id: "whole",
-				sub: true,
 				items: [{ type: "choice", key: "font", options: ["serif", "sans"] }],
 			},
 			{

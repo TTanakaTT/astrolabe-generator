@@ -36,8 +36,7 @@
 	},
 	"sections": {
 		"whole": {
-			"title": "全体",
-			"sub": "すべての部品に刻む文字の書体。"
+			"title": "全体"
 		},
 		"materFront": {
 			"title": "マーテル（表）",
