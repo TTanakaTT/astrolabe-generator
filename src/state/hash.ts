@@ -1,7 +1,7 @@
 import { DEFAULT_STATE, freshState } from "./defaults";
 import { siderealTime, turnBetween, turnRete, withDerived } from "./derive";
 import { isResolution } from "./sizes";
-import type { AstrolabeState, StateKey } from "./types";
+import type { AstrolabeState, ChartLang, StateKey } from "./types";
 
 /**
  * The state is stored in the URL fragment as `key=value` pairs, keeping only
@@ -30,8 +30,54 @@ export function stateToHash(st: AstrolabeState): string {
 	return `#${parts.join("&")}`;
 }
 
-/** Keys renamed since earlier versions, so that old links keep working. */
-const LEGACY_KEYS: Record<string, StateKey> = { lang: "chartLang" };
+/** The values each setting of the words on the instrument may take. */
+const TEXT_CHOICES = {
+	plateLabels: ["none", "la", "en", "ja"],
+	starNames: ["none", "roman", "ja"],
+	zodiacStyle: ["la", "en", "ja", "symbol"],
+	calendar: ["none", "la", "en", "ja"],
+} as const satisfies Partial<Record<StateKey, readonly string[]>>;
+
+const isChartLang = (v: unknown): v is ChartLang =>
+	v === "en" || v === "ja" || v === "la";
+
+/**
+ * Older versions engraved every word in one language (`chartLang`, earlier
+ * `lang`, "auto" following the interface), and only switched the plate's
+ * labels, the star names and the calendar on or off, and the zodiac between
+ * names and symbols. Such links open with each of them in that language.
+ * Anything else not understood falls back to the default.
+ */
+function upgradeText(
+	out: Record<string, unknown>,
+	given: ReadonlySet<string>,
+	ui: ChartLang,
+): void {
+	const old = given.has("chartLang") ? out.chartLang : out.lang;
+	const lang: ChartLang = old === "auto" ? ui : isChartLang(old) ? old : "la";
+	const legacy = given.has("chartLang") || given.has("lang");
+	delete out.chartLang;
+	delete out.lang;
+	const named = {
+		plateLabels: lang,
+		starNames: lang === "ja" ? "ja" : "roman",
+		zodiacStyle: lang,
+		calendar: lang,
+	};
+	for (const k of Object.keys(TEXT_CHOICES) as (keyof typeof TEXT_CHOICES)[]) {
+		const v = out[k];
+		if (v === "0" || v === "false") out[k] = "none";
+		else if (
+			v === "1" ||
+			v === "true" ||
+			v === "name" ||
+			(legacy && !given.has(k))
+		)
+			out[k] = named[k];
+		else if (!(TEXT_CHOICES[k] as readonly unknown[]).includes(v))
+			out[k] = DEFAULT_STATE[k];
+	}
+}
 
 /**
  * Older versions had separate "plate" and "rete" views; both now open the
@@ -44,15 +90,29 @@ function upgradeView(out: Record<string, unknown>): void {
 	} else if (out.view !== "back") out.view = "front";
 }
 
-export function stateFromHash(hash: string): AstrolabeState {
+/**
+ * The settings in a link. `ui`, the interface's language, is the language
+ * of the words in an older link that had them follow the interface.
+ */
+export function stateFromHash(
+	hash: string,
+	ui: ChartLang = "en",
+): AstrolabeState {
 	const out: Record<string, unknown> = { ...freshState() };
 	const h = hash.replace(/^#/, "");
 	if (!h) return out as unknown as AstrolabeState;
+	const given = new Set<string>();
 	for (const part of h.split("&")) {
-		const [key, raw] = part.split("=");
-		const k = LEGACY_KEYS[key] ?? key;
-		if (!(k in DEFAULT_STATE) || raw === undefined) continue;
+		const [k, raw] = part.split("=");
+		if (raw === undefined) continue;
 		const v = decodeURIComponent(raw);
+		if (k === "chartLang" || k === "lang") {
+			out[k] = v;
+			given.add(k);
+			continue;
+		}
+		if (!(k in DEFAULT_STATE)) continue;
+		given.add(k);
 		const type = typeof DEFAULT_STATE[k as StateKey];
 		if (type === "boolean") out[k] = v === "1" || v === "true";
 		else if (type === "number") {
@@ -61,6 +121,7 @@ export function stateFromHash(hash: string): AstrolabeState {
 		} else out[k] = v;
 	}
 	upgradeView(out);
+	upgradeText(out, given, ui);
 	if (!isResolution(out.resolution)) out.resolution = DEFAULT_STATE.resolution;
 	// Older links always carried the date and had no notion of following the
 	// present moment; they open at the date they were made for.

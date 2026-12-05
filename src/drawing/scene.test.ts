@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { getChartText } from "../i18n/chart";
 import { DEFAULT_STATE } from "../state/defaults";
 import { RESOLUTIONS, SCREENS } from "../state/sizes";
 import type { AstrolabeState, View } from "../state/types";
@@ -28,7 +27,7 @@ const st: AstrolabeState = {
 	dt: "2026-06-21T12:00",
 	finish: "mono",
 };
-const scene = (s: AstrolabeState) => buildScene(s, getChartText("en"));
+const scene = (s: AstrolabeState) => buildScene(s);
 
 describe("buildScene", () => {
 	// Northern, southern, equatorial and near-polar plates.
@@ -133,12 +132,21 @@ describe("rete", () => {
 	it("engraves the star names on the rete, turning with it", () => {
 		const sc = scene(st);
 		expect(names(sc)).toContain("Sirius");
-		expect(names(scene({ ...st, starNames: false }))).not.toContain("Sirius");
+		expect(names(scene({ ...st, starNames: "none" }))).not.toContain("Sirius");
+	});
+
+	it("names the stars and the signs each in the language chosen for them", () => {
+		const sc = scene({ ...st, starNames: "ja", zodiacStyle: "en" });
+		expect(names(sc)).toContain("シリウス");
+		expect(names(sc)).toContain("ARIES");
+		expect(names(sc)).not.toContain("白羊宮");
 	});
 
 	it("gives a named star a longer pointer to carry its name", () => {
 		const pointers = (s: AstrolabeState) => (scene(s).rete ?? "").length;
-		expect(pointers(st)).toBeGreaterThan(pointers({ ...st, starNames: false }));
+		expect(pointers(st)).toBeGreaterThan(
+			pointers({ ...st, starNames: "none" }),
+		);
 	});
 
 	it("is always cut out, with its cross bars", () => {
@@ -226,8 +234,8 @@ describe("frame", () => {
 	});
 
 	it("makes room for the ring at the size asked for", () => {
-		const full = buildScene(st, getChartText("en"));
-		const small = buildScene(st, getChartText("en"), { ring: 0.8 });
+		const full = buildScene(st);
+		const small = buildScene(st, { ring: 0.8 });
 		// 0.2 of the ring's diameter (76) less.
 		expect(full.frame.h - small.frame.h).toBeCloseTo(15.2);
 		expect(printSizeMm(small.frame).h).toBeLessThan(printSizeMm(full.frame).h);
@@ -379,5 +387,26 @@ describe("colour lighting", () => {
 			'id="tx-mater-r" patternUnits="userSpaceOnUse"',
 		);
 		expect(materialDefs(images)).toMatch(/tx-mater-r"[^>]*scale\(-1 1\)/);
+	});
+});
+
+describe("words on the front and the back", () => {
+	const words = (s: AstrolabeState) => scene(s).base;
+
+	it("puts the plate's words in the plate's language", () => {
+		expect(words({ ...st, plateLabels: "en" })).toContain(">EAST<");
+		expect(words({ ...st, plateLabels: "la" })).toContain(">ORIENS<");
+		expect(words({ ...st, plateLabels: "none" })).not.toContain(">ORIENS<");
+	});
+
+	it("puts the months and the back's signs each in their own language", () => {
+		const back = words({
+			...st,
+			view: "back",
+			calendar: "ja",
+			zodiacStyle: "la",
+		});
+		expect(back).toContain(">1月<");
+		expect(back).toContain(">TAVRVS<");
 	});
 });

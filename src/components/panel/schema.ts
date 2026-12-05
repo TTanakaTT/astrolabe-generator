@@ -310,7 +310,11 @@ export const PANEL: readonly PanelTab[] = [
 						note: true,
 					},
 					{ type: "check", key: "tropics", note: true },
-					{ type: "check", key: "plateLabels" },
+					{
+						type: "choice",
+						key: "plateLabels",
+						options: ["none", "la", "en", "ja"],
+					},
 					{
 						type: "slider",
 						key: "limitDec",
@@ -342,19 +346,20 @@ export const PANEL: readonly PanelTab[] = [
 						major: 1,
 						minor: 0.5,
 					},
-					{ type: "check", key: "starNames" },
+					{
+						type: "choice",
+						key: "starNames",
+						options: ["none", "roman", "ja"],
+					},
 					{
 						type: "choice",
 						key: "eclTick",
 						options: [1, 2, 5],
 					},
-					{ type: "choice", key: "zodiacStyle", options: ["name", "symbol"] },
 					{
 						type: "choice",
-						key: "chartLang",
-						// "Follow the interface" is stored as "auto" when the chosen
-						// language matches the interface (see chartLangChoice).
-						options: ["en", "ja", "la"],
+						key: "zodiacStyle",
+						options: ["la", "en", "ja", "symbol"],
 					},
 				],
 			},
@@ -372,7 +377,11 @@ export const PANEL: readonly PanelTab[] = [
 				sub: true,
 				items: [
 					{ type: "check", key: "altScale" },
-					{ type: "check", key: "calendar" },
+					{
+						type: "choice",
+						key: "calendar",
+						options: ["none", "la", "en", "ja"],
+					},
 					{
 						type: "choice",
 						key: "calendarCentre",

@@ -41,7 +41,7 @@ export function backRings(
 	// middle less room by twice its offset.
 	const shift =
 		st.calendarCentre === "eccentric" ? 2 * calendarOffset(calendar) : 0;
-	const inner = calendar - (st.calendar ? CALENDAR_W + shift : 0);
+	const inner = calendar - (st.calendar !== "none" ? CALENDAR_W + shift : 0);
 	return { alt, zodiac, calendar, inner };
 }
 
@@ -272,10 +272,10 @@ export function backSvg(g: Geometry): string {
 		}
 	}
 
-	if (st.calendar) o += calendarRing(st, rC0, T.months);
+	if (st.calendar !== "none") o += calendarRing(st, rC0, T.months);
 	// An eccentric ring leaves a crescent inside it: the middle is bounded by
 	// its own circle.
-	if (st.calendar && st.calendarCentre === "eccentric")
+	if (st.calendar !== "none" && st.calendarCentre === "eccentric")
 		o += circ(0, 0, rIn, "n");
 
 	o += line(-rIn, 0, rIn, 0, "n") + line(0, -rIn, 0, rIn, "n");

@@ -170,18 +170,31 @@
 			"note": "the Sun at solstices and equinoxes"
 		},
 		"plateLabels": {
-			"label": "Labels"
+			"label": "Labels",
+			"options": {
+				"none": "Off",
+				"la": "Latin",
+				"en": "English",
+				"ja": "Japanese"
+			}
 		},
 		"magLimit": {
 			"label": "Limiting magnitude"
 		},
 		"starNames": {
-			"label": "Star names"
+			"label": "Star names",
+			"options": {
+				"none": "Off",
+				"roman": "Roman",
+				"ja": "Japanese"
+			}
 		},
 		"zodiacStyle": {
-			"label": "Zodiac sign style",
+			"label": "Zodiac signs",
 			"options": {
-				"name": "Text",
+				"la": "Latin",
+				"en": "English",
+				"ja": "Japanese",
 				"symbol": "Symbols"
 			}
 		},
@@ -254,7 +267,13 @@
 			"label": "Ecliptic longitude scale"
 		},
 		"calendar": {
-			"label": "Calendar scale"
+			"label": "Calendar scale",
+			"options": {
+				"none": "Off",
+				"la": "Latin",
+				"en": "English",
+				"ja": "Japanese"
+			}
 		},
 		"calendarCentre": {
 			"label": "Calendar centre",
@@ -300,14 +319,6 @@
 		},
 		"limitDec": {
 			"label": "Edge declination"
-		},
-		"chartLang": {
-			"label": "Astrolabe text",
-			"options": {
-				"en": "English",
-				"ja": "Japanese",
-				"la": "Latin"
-			}
 		},
 		"font": {
 			"label": "Typeface",
@@ -355,6 +366,6 @@
 		"saveNote": "With the rete taken off, the plate and the rete are saved as separate files.",
 		"pngWorking": "Working…",
 		"pngFailed": "Could not create the PNG.",
-		"metalsFailed": "The metal textures could not be loaded, so the drawing is shown in black and white."
+		"metalsFailed": "Failed to load."
 	}
 }

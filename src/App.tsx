@@ -7,7 +7,6 @@ import { Readout } from "./components/Readout";
 import { StageControls } from "./components/StageControls";
 import { alidadeRotation } from "./drawing/back";
 import { savePng, saveSvg } from "./export/exporters";
-import { useChartLang } from "./hooks/useChartLang";
 import { useDocumentMeta } from "./hooks/useDocumentMeta";
 import { useExpanded } from "./hooks/useExpanded";
 import { useMaterialImages } from "./hooks/useMaterialImages";
@@ -15,11 +14,7 @@ import { useMediaQuery } from "./hooks/useMediaQuery";
 import { usePrintSheet } from "./hooks/usePrintSheet";
 import { useScene } from "./hooks/useScene";
 import { computeSun, effectiveObliquity, reteAngle } from "./state/derive";
-import type {
-	AstrolabeState,
-	ResolvedChartLang,
-	StateKey,
-} from "./state/types";
+import type { AstrolabeState, StateKey } from "./state/types";
 import { useAstrolabeState } from "./state/useAstrolabeState";
 
 /** Size of the throne's ring on a large screen, as a fraction of its full size. */
@@ -32,9 +27,6 @@ export function App() {
 	const [state, dispatch] = useAstrolabeState();
 	const [expanded, toggleExpanded] = useExpanded();
 	const sun = useMemo(() => computeSun(state), [state]);
-	const [chartLang, pickChartLang] = useChartLang(state.chartLang, (value) =>
-		dispatch({ type: "set", key: "chartLang", value }),
-	);
 	// The coloured drawing waits for the metals' images. When the page opens
 	// the coloured drawing is built at once but kept out of sight until they
 	// are in, and then fades in. Later, while the drawing turns to colour, it
@@ -55,7 +47,7 @@ export function App() {
 	// The ring on the throne is drawn smaller on a large screen, where it
 	// would look too big; the width is where the layout changes for phones.
 	const compact = useMediaQuery("(max-width: 820px)");
-	const scene = useScene(sceneState, chartLang, {
+	const scene = useScene(sceneState, {
 		ring: compact ? 1 : RING_ON_LARGE_SCREEN,
 	});
 	const back = state.view === "back";
@@ -79,21 +71,15 @@ export function App() {
 	// that turning the rete or the rule is not held up by redrawing it.
 	const [dragging, setDragging] = useState(false);
 	const deferred = useDeferredValue(state);
-	const panelSource = dragging ? deferred : state;
-	const panelState = useMemo(
-		() => ({ ...panelSource, chartLang }),
-		[panelSource, chartLang],
-	);
+	const panelState = dragging ? deferred : state;
 	const panelSun = useMemo(
-		() => (panelSource === state ? sun : computeSun(panelSource)),
-		[panelSource, state, sun],
+		() => (panelState === state ? sun : computeSun(panelState)),
+		[panelState, state, sun],
 	);
 
 	const handlers = {
 		onChange: (key: StateKey, value: AstrolabeState[StateKey]) =>
-			key === "chartLang"
-				? pickChartLang(value as ResolvedChartLang)
-				: dispatch({ type: "set", key, value }),
+			dispatch({ type: "set", key, value }),
 		actions: {} as ActionHandlers,
 	};
 	handlers.actions = {

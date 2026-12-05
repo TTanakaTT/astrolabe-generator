@@ -1,4 +1,3 @@
-import type { ChartText } from "../i18n/chart";
 import { SCREENS } from "../state/sizes";
 import type { AstrolabeState } from "../state/types";
 import { type ArmArt, alidadeSvg, backSvg } from "./back";
@@ -76,10 +75,9 @@ export interface SceneOptions {
 
 export function buildScene(
 	st: AstrolabeState,
-	chartText: ChartText,
 	{ ring = 1 }: SceneOptions = {},
 ): Scene {
-	const g = createGeometry(st, chartText);
+	const g = createGeometry(st);
 	const color = st.finish === "color";
 	const scene: Scene = {
 		style: svgStyle(st),

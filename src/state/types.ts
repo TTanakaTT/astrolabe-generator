@@ -1,8 +1,8 @@
 import type { Resolution } from "./sizes";
 
 export type View = "front" | "back";
-export type ChartLang = "auto" | "en" | "ja" | "la";
-export type ResolvedChartLang = Exclude<ChartLang, "auto">;
+/** A language the words engraved on the instrument can be in. */
+export type ChartLang = "en" | "ja" | "la";
 
 export interface AstrolabeState {
 	view: View;
@@ -27,12 +27,17 @@ export interface AstrolabeState {
 	/** Lines of the twelve astrological houses below the horizon, and how they are divided. */
 	houses: "none" | "regio" | "campanus";
 	tropics: boolean;
-	plateLabels: boolean;
+	/** Numbers and words on the plate, and the language of the words; or none. */
+	plateLabels: "none" | ChartLang;
 	// Rete
 	magLimit: number;
-	/** Names engraved along the star pointers, turning with the rete. */
-	starNames: boolean;
-	zodiacStyle: "name" | "symbol";
+	/**
+	 * Names engraved along the star pointers, turning with the rete: their
+	 * names in Roman letters, in Japanese, or none.
+	 */
+	starNames: "none" | "roman" | "ja";
+	/** The signs of the zodiac, on the rete and the back: named, or as symbols. */
+	zodiacStyle: ChartLang | "symbol";
 	eclTick: number;
 	// Rule
 	rule: boolean;
@@ -50,7 +55,8 @@ export interface AstrolabeState {
 	// Back
 	altScale: boolean;
 	zodiacRing: boolean;
-	calendar: boolean;
+	/** The calendar ring, and the language of its months; or none. */
+	calendar: "none" | ChartLang;
 	/**
 	 * Where the calendar ring is centred: on the instrument, with the days
 	 * spaced unevenly, or moved towards the Sun's apogee, with the days
@@ -69,7 +75,6 @@ export interface AstrolabeState {
 	limitAuto: boolean;
 	limitDec: number;
 	// Text and output
-	chartLang: ChartLang;
 	font: "serif" | "sans";
 	/** Black and white line art, or the instrument in coloured metal. */
 	finish: "mono" | "color";

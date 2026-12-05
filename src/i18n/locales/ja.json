@@ -170,18 +170,31 @@
 			"note": "夏至・冬至・春分・秋分の太陽"
 		},
 		"plateLabels": {
-			"label": "文字"
+			"label": "文字",
+			"options": {
+				"none": "なし",
+				"la": "ラテン語",
+				"en": "英語",
+				"ja": "日本語"
+			}
 		},
 		"magLimit": {
 			"label": "限界等級"
 		},
 		"starNames": {
-			"label": "恒星名"
+			"label": "恒星名",
+			"options": {
+				"none": "なし",
+				"roman": "欧文",
+				"ja": "日本語"
+			}
 		},
 		"zodiacStyle": {
-			"label": "黄道十二宮の表記",
+			"label": "黄道十二宮",
 			"options": {
-				"name": "文字",
+				"la": "ラテン語",
+				"en": "英語",
+				"ja": "日本語",
 				"symbol": "記号"
 			}
 		},
@@ -254,7 +267,13 @@
 			"label": "黄経目盛"
 		},
 		"calendar": {
-			"label": "暦目盛"
+			"label": "暦目盛",
+			"options": {
+				"none": "なし",
+				"la": "ラテン語",
+				"en": "英語",
+				"ja": "日本語"
+			}
 		},
 		"calendarCentre": {
 			"label": "暦目盛の中心",
@@ -300,14 +319,6 @@
 		},
 		"limitDec": {
 			"label": "外周の赤緯"
-		},
-		"chartLang": {
-			"label": "アストロラーベの文字",
-			"options": {
-				"en": "英語",
-				"ja": "日本語",
-				"la": "ラテン語"
-			}
 		},
 		"font": {
 			"label": "書体",
@@ -355,6 +366,6 @@
 		"saveNote": "リートを外した状態では、ティンパンとリートを別々のファイルに保存します。",
 		"pngWorking": "作成中…",
 		"pngFailed": "PNGを作れませんでした。",
-		"metalsFailed": "金属の質感を読み込めなかったため、白黒で表示しています。"
+		"metalsFailed": "読み込みに失敗しました"
 	}
 }

@@ -85,10 +85,67 @@ describe("URL hash", () => {
 		expect(hash).toContain("lst=5");
 	});
 
-	it("accepts renamed keys from older links and ignores unknown ones", () => {
-		const st = stateFromHash("#lang=la&unknown=1&lat=abc");
-		expect(st.chartLang).toBe("la");
+	it("ignores unknown keys and values it cannot read", () => {
+		const st = stateFromHash("#unknown=1&lat=abc&starNames=klingon");
 		expect(st.lat).toBe(DEFAULT_STATE.lat);
+		expect(st.starNames).toBe(DEFAULT_STATE.starNames);
+		expect("unknown" in st).toBe(false);
+	});
+
+	it("round-trips the language of each part's words", () => {
+		const st = {
+			...DEFAULT_STATE,
+			plateLabels: "en",
+			starNames: "ja",
+			zodiacStyle: "symbol",
+			calendar: "none",
+		} as const;
+		const back = stateFromHash(stateToHash(st));
+		expect(back.plateLabels).toBe("en");
+		expect(back.starNames).toBe("ja");
+		expect(back.zodiacStyle).toBe("symbol");
+		expect(back.calendar).toBe("none");
+	});
+
+	describe("older links with one language for every word", () => {
+		const text = (st: AstrolabeState) => [
+			st.plateLabels,
+			st.starNames,
+			st.zodiacStyle,
+			st.calendar,
+		];
+
+		it("puts each part's words in that language", () => {
+			expect(text(stateFromHash("#chartLang=ja"))).toEqual([
+				"ja",
+				"ja",
+				"ja",
+				"ja",
+			]);
+			expect(text(stateFromHash("#lang=en"))).toEqual([
+				"en",
+				"roman",
+				"en",
+				"en",
+			]);
+		});
+
+		it("reads following the interface as the interface's language", () => {
+			expect(stateFromHash("#chartLang=auto", "ja").calendar).toBe("ja");
+			expect(stateFromHash("#chartLang=auto", "en").calendar).toBe("en");
+		});
+
+		it("keeps what was switched off, and the zodiac's symbols", () => {
+			const st = stateFromHash(
+				"#chartLang=en&starNames=0&calendar=0&plateLabels=1&zodiacStyle=symbol",
+			);
+			expect(text(st)).toEqual(["en", "none", "symbol", "none"]);
+		});
+
+		it("names the zodiac in Latin when no language was given", () => {
+			expect(stateFromHash("#zodiacStyle=name").zodiacStyle).toBe("la");
+			expect(stateFromHash("#starNames=1").starNames).toBe("roman");
+		});
 	});
 
 	it("opens the old plate and rete views as the front with the rete taken off", () => {

@@ -1,8 +1,7 @@
 import { useMemo } from "react";
 import { buildScene, type Scene, type SceneOptions } from "../drawing/scene";
-import { getChartText } from "../i18n/chart";
 import { chartYear } from "../state/derive";
-import type { AstrolabeState, ResolvedChartLang } from "../state/types";
+import type { AstrolabeState } from "../state/types";
 
 /**
  * Build the scene for the current settings. Sidereal time and the angles of
@@ -12,11 +11,7 @@ import type { AstrolabeState, ResolvedChartLang } from "../state/types";
  * drawing (star positions, obliquity, calendar), so turning the rete, which
  * moves the clock, does not rebuild it either.
  */
-export function useScene(
-	state: AstrolabeState,
-	chartLang: ResolvedChartLang,
-	options: SceneOptions,
-): Scene {
+export function useScene(state: AstrolabeState, options: SceneOptions): Scene {
 	const { ring } = options;
 	const key = JSON.stringify({
 		...state,
@@ -27,8 +22,5 @@ export function useScene(
 		dt: `${chartYear(state)}-07-01T12:00`,
 		followNow: false,
 	} satisfies AstrolabeState);
-	return useMemo(
-		() => buildScene(JSON.parse(key), getChartText(chartLang), { ring }),
-		[key, chartLang, ring],
-	);
+	return useMemo(() => buildScene(JSON.parse(key), { ring }), [key, ring]);
 }

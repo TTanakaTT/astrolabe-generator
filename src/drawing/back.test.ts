@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { getChartText } from "../i18n/chart";
 import { DEFAULT_STATE } from "../state/defaults";
 import type { AstrolabeState } from "../state/types";
 import { backQuadrants, backRings, turnAlidade } from "./back";
@@ -12,7 +11,7 @@ const st: AstrolabeState = {
 	dt: "2026-06-21T12:00",
 	finish: "mono",
 };
-const back = (s: AstrolabeState) => buildScene(s, getChartText("en")).base;
+const back = (s: AstrolabeState) => buildScene(s).base;
 
 describe("rings on the back", () => {
 	it("lets the middle grow into the room of the rings left off", () => {
@@ -20,7 +19,7 @@ describe("rings on the back", () => {
 		const none = backRings({
 			altScale: false,
 			zodiacRing: false,
-			calendar: false,
+			calendar: "none",
 			calendarCentre: "concentric",
 		});
 		expect(none.inner).toBe(ROUT - RIM);
@@ -115,8 +114,8 @@ describe("calendar ring", () => {
 
 	it("leaves the middle less room when eccentric", () => {
 		expect(backRings(ecc).inner).toBeLessThan(backRings(st).inner);
-		expect(backRings({ ...ecc, calendar: false }).inner).toBe(
-			backRings({ ...st, calendar: false }).inner,
+		expect(backRings({ ...ecc, calendar: "none" }).inner).toBe(
+			backRings({ ...st, calendar: "none" }).inner,
 		);
 	});
 
