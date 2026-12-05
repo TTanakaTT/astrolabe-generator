@@ -372,6 +372,6 @@
 		"saveNote": "リートを外した状態では、ティンパンとリートを別々のファイルに保存します。",
 		"pngWorking": "作成中…",
 		"pngFailed": "PNGを作れませんでした。",
-		"metalsFailed": "読み込みに失敗しました"
+		"metalsFailed": "読み込みに失敗しました。"
 	}
 }
