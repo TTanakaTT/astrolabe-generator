@@ -1,20 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { MATERIALS, type MaterialImages } from "../drawing/finish";
+import type { MaterialImages } from "../drawing/finish";
 import { PART_BITMAPS } from "../materials/parts";
-import { retry, retryUrl } from "./retry";
+import { metalLoader } from "./metalLoader";
 
-/** Waits before each new try at a metal's image, in milliseconds. */
-const RETRY_DELAYS = [600, 2000, 5000] as const;
-
-/**
- * The metals' images once they are in, kept so that the browser keeps them
- * ready to paint rather than dropping them and painting the parts without.
- */
-const held: HTMLImageElement[] = [];
-
-/** Loads the image at `src`; rejects if it cannot be fetched or shown. */
+/** Loads the image at `src`, decoded if it can be; rejects if it cannot be fetched or shown. */
 function loadImage(src: string): Promise<HTMLImageElement> {
-	return new Promise((resolve, reject) => {
+	return new Promise<HTMLImageElement>((resolve, reject) => {
 		const img = new Image();
 		img.onload = () =>
 			img.naturalWidth > 0
@@ -22,40 +13,22 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 				: reject(new Error(`Empty image: ${src}`));
 		img.onerror = () => reject(new Error(`Cannot load image: ${src}`));
 		img.src = src;
+	}).then(async (img) => {
+		// It has loaded, so it can be shown even if it cannot be decoded ahead.
+		await img.decode().catch(() => {});
+		return img;
 	});
 }
-
-/** One metal's image, tried again a few times; gives the address it came from. */
-async function loadMetal(src: string): Promise<string> {
-	let url = src;
-	const img = await retry((n) => {
-		url = retryUrl(src, n);
-		return loadImage(url);
-	}, RETRY_DELAYS);
-	// It has loaded, so it can be shown even if it cannot be decoded ahead.
-	await img.decode().catch(() => {});
-	held.push(img);
-	return url;
-}
-
-let screenImages: Promise<MaterialImages> | null = null;
 
 /**
  * The bitmaps of the metals, fetched and decoded once. The browser decodes
- * them away from the page, so nothing waits on them but the drawing. Rejects
- * if any of them cannot be loaded, and is tried afresh when next asked.
+ * them away from the page, so nothing waits on them but the drawing. Each is
+ * tried a few times before the loading fails.
  */
-function loadScreenImages(): Promise<MaterialImages> {
-	if (screenImages) return screenImages;
-	const loading = Promise.all(
-		MATERIALS.map(async (m) => [m, await loadMetal(PART_BITMAPS[m])] as const),
-	).then((entries) => Object.fromEntries(entries) as MaterialImages);
-	screenImages = loading;
-	loading.catch(() => {
-		if (screenImages === loading) screenImages = null;
-	});
-	return loading;
-}
+const screenImages = metalLoader(PART_BITMAPS, {
+	load: loadImage,
+	delays: [600, 2000, 5000],
+});
 
 export interface MetalImages {
 	/** The images, or null while they load, when they failed or when not wanted. */
@@ -81,7 +54,7 @@ export function useMaterialImages(wanted: boolean): MetalImages {
 	useEffect(() => {
 		if (!wanted || images || failed) return;
 		let live = true;
-		loadScreenImages().then(
+		screenImages.load().then(
 			(i) => {
 				if (live) setImages(i);
 			},

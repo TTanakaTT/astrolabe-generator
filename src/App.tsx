@@ -6,6 +6,7 @@ import { ControlPanel } from "./components/panel/ControlPanel";
 import { Readout } from "./components/Readout";
 import { StageControls } from "./components/StageControls";
 import { alidadeRotation } from "./drawing/back";
+import { buildScene } from "./drawing/scene";
 import { savePng, saveSvg } from "./export/exporters";
 import { useDocumentMeta } from "./hooks/useDocumentMeta";
 import { useExpanded } from "./hooks/useExpanded";
@@ -47,16 +48,18 @@ export function App() {
 	// The ring on the throne is drawn smaller on a large screen, where it
 	// would look too big; the width is where the layout changes for phones.
 	const compact = useMediaQuery("(max-width: 820px)");
-	const scene = useScene(sceneState, {
-		ring: compact ? 1 : RING_ON_LARGE_SCREEN,
-	});
+	const sceneOptions = { ring: compact ? 1 : RING_ON_LARGE_SCREEN };
+	const scene = useScene(sceneState, sceneOptions);
+	// A saved or printed drawing carries its metals within itself, so it keeps
+	// the chosen finish while the screen shows black and white.
+	const outputScene = () => (asMono ? buildScene(state, sceneOptions) : scene);
 	const back = state.view === "back";
 	const rotation = {
 		rete: reteAngle(state),
 		arm: back ? alidadeRotation(state.alidadeAngle) : state.ruleAngle,
 	};
 	const svgLabel = t("app.svgLabel");
-	usePrintSheet(state, scene, rotation);
+	usePrintSheet(state, outputScene, rotation);
 
 	const separated = !back && state.separated;
 	// On the back there is only the alidade to turn.
@@ -87,11 +90,11 @@ export function App() {
 			dispatch({ type: "now" });
 		},
 		svg: () => {
-			saveSvg(state, scene, rotation, svgLabel);
+			saveSvg(state, outputScene(), rotation, svgLabel);
 		},
 		png: async () => {
 			try {
-				await savePng(state, scene, rotation);
+				await savePng(state, outputScene(), rotation);
 			} catch {
 				alert(t("messages.pngFailed"));
 			}

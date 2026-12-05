@@ -22,9 +22,6 @@ export interface ChartText {
 
 const CHART_TEXT: Record<ChartLang, ChartText> = { en, ja, la };
 
-export const getChartText = (lang: ChartLang): ChartText =>
-	CHART_TEXT[lang] ?? CHART_TEXT.la;
-
 /** The text of a language, or Latin when the setting names none. */
 const textOf = (v: string): ChartText =>
 	CHART_TEXT[v as ChartLang] ?? CHART_TEXT.la;
