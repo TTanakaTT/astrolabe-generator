@@ -18,7 +18,7 @@ describe("rings on the back", () => {
 		const all = backRings(st);
 		const none = backRings({
 			altScale: false,
-			zodiacRing: false,
+			zodiacRing: "none",
 			calendar: "none",
 			calendarCentre: "concentric",
 		});
@@ -120,7 +120,7 @@ describe("calendar ring", () => {
 	});
 
 	it("is centred off the instrument towards the Sun's apogee", () => {
-		const svg = back({ ...ecc, altScale: false, zodiacRing: false });
+		const svg = back({ ...ecc, altScale: false, zodiacRing: "none" });
 		const c = /<circle class="t" cx="(-?[\d.]+)" cy="(-?[\d.]+)"/.exec(svg);
 		const x = Number(c?.[1]);
 		const y = Number(c?.[2]);

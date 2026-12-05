@@ -185,11 +185,11 @@
 			"label": "恒星名",
 			"options": {
 				"none": "なし",
-				"roman": "欧文",
+				"en": "英語",
 				"ja": "日本語"
 			}
 		},
-		"zodiacStyle": {
+		"zodiac": {
 			"label": "黄道十二宮",
 			"options": {
 				"la": "ラテン語",
@@ -264,7 +264,14 @@
 			"label": "高度目盛"
 		},
 		"zodiacRing": {
-			"label": "黄経目盛"
+			"label": "黄経目盛",
+			"options": {
+				"none": "なし",
+				"la": "ラテン語",
+				"en": "英語",
+				"ja": "日本語",
+				"symbol": "記号"
+			}
 		},
 		"calendar": {
 			"label": "暦目盛",

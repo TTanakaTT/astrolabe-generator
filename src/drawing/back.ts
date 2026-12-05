@@ -36,7 +36,7 @@ export function backRings(
 ): BackRings {
 	const alt = ROUT - RIM;
 	const zodiac = alt - (st.altScale ? ALT_W : 0);
-	const calendar = zodiac - (st.zodiacRing ? ZODIAC_W : 0);
+	const calendar = zodiac - (st.zodiacRing !== "none" ? ZODIAC_W : 0);
 	// An eccentric ring lies wholly within its circle, so it leaves the
 	// middle less room by twice its offset.
 	const shift =
@@ -250,7 +250,7 @@ export function backSvg(g: Geometry): string {
 		}
 	}
 
-	if (st.zodiacRing) {
+	if (st.zodiacRing !== "none") {
 		o += circ(0, 0, rB1, "t") + circ(0, 0, rB2, "n");
 		for (let lam = 0; lam < 360; lam++) {
 			const th = thB(lam);
@@ -261,12 +261,12 @@ export function backSvg(g: Geometry): string {
 			const L = lam % 10 === 0 ? 8 : lam % 5 === 0 ? 5.5 : 3;
 			o += tick(rB0 - L, rB0, th, lam % 5 === 0 ? "n" : "t");
 		}
-		const symbol = st.zodiacStyle === "symbol";
+		const symbol = st.zodiacRing === "symbol";
 		for (let k = 0; k < 12; k++) {
 			o += textAt(
 				(rB1 + rB2) / 2,
 				thB(15 + 30 * k),
-				symbol ? ZODIAC_SYMBOLS[k] : T.zodiac[k],
+				symbol ? ZODIAC_SYMBOLS[k] : T.ringZodiac[k],
 				symbol ? 10 : 7.6,
 			);
 		}

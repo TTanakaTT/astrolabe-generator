@@ -97,13 +97,15 @@ describe("URL hash", () => {
 			...DEFAULT_STATE,
 			plateLabels: "en",
 			starNames: "ja",
-			zodiacStyle: "symbol",
+			zodiac: "symbol",
+			zodiacRing: "ja",
 			calendar: "none",
 		} as const;
 		const back = stateFromHash(stateToHash(st));
 		expect(back.plateLabels).toBe("en");
 		expect(back.starNames).toBe("ja");
-		expect(back.zodiacStyle).toBe("symbol");
+		expect(back.zodiac).toBe("symbol");
+		expect(back.zodiacRing).toBe("ja");
 		expect(back.calendar).toBe("none");
 	});
 
@@ -111,7 +113,8 @@ describe("URL hash", () => {
 		const text = (st: AstrolabeState) => [
 			st.plateLabels,
 			st.starNames,
-			st.zodiacStyle,
+			st.zodiac,
+			st.zodiacRing,
 			st.calendar,
 		];
 
@@ -121,10 +124,12 @@ describe("URL hash", () => {
 				"ja",
 				"ja",
 				"ja",
+				"ja",
 			]);
 			expect(text(stateFromHash("#lang=en"))).toEqual([
 				"en",
-				"roman",
+				"en",
+				"en",
 				"en",
 				"en",
 			]);
@@ -135,16 +140,19 @@ describe("URL hash", () => {
 			expect(stateFromHash("#chartLang=auto", "en").calendar).toBe("en");
 		});
 
-		it("keeps what was switched off, and the zodiac's symbols", () => {
+		it("keeps what was switched off, and the signs' symbols on both faces", () => {
 			const st = stateFromHash(
 				"#chartLang=en&starNames=0&calendar=0&plateLabels=1&zodiacStyle=symbol",
 			);
-			expect(text(st)).toEqual(["en", "none", "symbol", "none"]);
+			expect(text(st)).toEqual(["en", "none", "symbol", "symbol", "none"]);
+			expect(stateFromHash("#zodiacRing=0").zodiacRing).toBe("none");
 		});
 
-		it("names the zodiac in Latin when no language was given", () => {
-			expect(stateFromHash("#zodiacStyle=name").zodiacStyle).toBe("la");
-			expect(stateFromHash("#starNames=1").starNames).toBe("roman");
+		it("names the signs and the stars as before when no language was given", () => {
+			expect(stateFromHash("#zodiacStyle=name").zodiac).toBe("la");
+			expect(stateFromHash("#zodiacStyle=name").zodiacRing).toBe("la");
+			expect(stateFromHash("#starNames=1").starNames).toBe("en");
+			expect(stateFromHash("#starNames=roman").starNames).toBe("en");
 		});
 	});
 

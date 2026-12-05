@@ -32,12 +32,12 @@ export interface AstrolabeState {
 	// Rete
 	magLimit: number;
 	/**
-	 * Names engraved along the star pointers, turning with the rete: their
-	 * names in Roman letters, in Japanese, or none.
+	 * Names engraved along the star pointers, turning with the rete, in
+	 * English (the catalogue's names) or Japanese; or none.
 	 */
-	starNames: "none" | "roman" | "ja";
-	/** The signs of the zodiac, on the rete and the back: named, or as symbols. */
-	zodiacStyle: ChartLang | "symbol";
+	starNames: "none" | "en" | "ja";
+	/** The signs of the zodiac on the rete's ecliptic: named, or as symbols. */
+	zodiac: ChartLang | "symbol";
 	eclTick: number;
 	// Rule
 	rule: boolean;
@@ -54,7 +54,11 @@ export interface AstrolabeState {
 	throne: boolean;
 	// Back
 	altScale: boolean;
-	zodiacRing: boolean;
+	/**
+	 * The ring of ecliptic longitude on the back, with its signs named or as
+	 * symbols; or none.
+	 */
+	zodiacRing: "none" | ChartLang | "symbol";
 	/** The calendar ring, and the language of its months; or none. */
 	calendar: "none" | ChartLang;
 	/**

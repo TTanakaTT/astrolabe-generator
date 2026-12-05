@@ -14,6 +14,7 @@ export interface ChartText {
 	latSouth: string;
 	/** Names of the months, on the calendar ring on the back. */
 	months: string[];
+	/** Names of the signs of the zodiac. */
 	zodiac: string[];
 	/** Localized star names keyed by catalog name; missing entries fall back to the catalog name. */
 	stars: Record<string, string>;
@@ -29,18 +30,26 @@ const textOf = (v: string): ChartText =>
 	CHART_TEXT[v as ChartLang] ?? CHART_TEXT.la;
 
 /**
+ * The words on the instrument: `zodiac` holds the signs on the rete, and
+ * `ringZodiac` those on the ring on the back.
+ */
+export interface ChartWords extends ChartText {
+	ringZodiac: string[];
+}
+
+/**
  * The words on the instrument, each in the language chosen where it is
- * engraved: the plate's words with its labels, the signs of the zodiac (on
- * the rete and the back) with their style, the months with the calendar
- * ring, and the stars with their names. Stars named in Roman letters keep
- * the catalogue's names.
+ * engraved: the plate's words with its labels, the signs on the rete and on
+ * the back's ring each with their own setting, the months with the calendar
+ * ring, and the stars with their names. Stars named in English keep the
+ * catalogue's names.
  */
 export function chartTextFor(
 	st: Pick<
 		AstrolabeState,
-		"plateLabels" | "zodiacStyle" | "calendar" | "starNames"
+		"plateLabels" | "zodiac" | "zodiacRing" | "calendar" | "starNames"
 	>,
-): ChartText {
+): ChartWords {
 	const plate = textOf(st.plateLabels);
 	return {
 		east: plate.east,
@@ -48,7 +57,8 @@ export function chartTextFor(
 		latNorth: plate.latNorth,
 		latSouth: plate.latSouth,
 		months: textOf(st.calendar).months,
-		zodiac: textOf(st.zodiacStyle).zodiac,
+		zodiac: textOf(st.zodiac).zodiac,
+		ringZodiac: textOf(st.zodiacRing).zodiac,
 		stars: st.starNames === "ja" ? CHART_TEXT.ja.stars : {},
 	};
 }

@@ -136,7 +136,7 @@ describe("rete", () => {
 	});
 
 	it("names the stars and the signs each in the language chosen for them", () => {
-		const sc = scene({ ...st, starNames: "ja", zodiacStyle: "en" });
+		const sc = scene({ ...st, starNames: "ja", zodiac: "en" });
 		expect(names(sc)).toContain("シリウス");
 		expect(names(sc)).toContain("ARIES");
 		expect(names(sc)).not.toContain("白羊宮");
@@ -404,9 +404,14 @@ describe("words on the front and the back", () => {
 			...st,
 			view: "back",
 			calendar: "ja",
-			zodiacStyle: "la",
+			zodiacRing: "la",
+			// The rete's signs are set apart from the back's.
+			zodiac: "symbol",
 		});
 		expect(back).toContain(">1月<");
 		expect(back).toContain(">TAVRVS<");
+		expect(words({ ...st, view: "back", zodiacRing: "symbol" })).not.toContain(
+			">TAVRVS<",
+		);
 	});
 });

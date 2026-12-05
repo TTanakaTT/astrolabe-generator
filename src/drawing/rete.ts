@@ -129,7 +129,7 @@ export function reteSvg(g: Geometry): Rete {
 			),
 		);
 	}
-	const symbol = st.zodiacStyle === "symbol";
+	const symbol = st.zodiac === "symbol";
 	for (let k = 0; k < 12; k++) {
 		const p = RP(...eclToEq(15 + 30 * k, eps));
 		const u = inward(p);

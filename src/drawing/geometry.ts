@@ -1,5 +1,5 @@
 import { clamp, cos, type Point, sin, tan } from "../astro/math";
-import { type ChartText, chartTextFor } from "../i18n/chart";
+import { type ChartWords, chartTextFor } from "../i18n/chart";
 import { effectiveObliquity } from "../state/derive";
 import type { AstrolabeState } from "../state/types";
 import { type FrontDims, frontDims } from "./dims";
@@ -33,7 +33,7 @@ export interface Geometry {
 	P: (H: number, de: number) => Point;
 	/** Right ascension and declination to rete coordinates (at sidereal time 0). */
 	RP: (ra: number, dec: number) => Point;
-	text: ChartText;
+	text: ChartWords;
 }
 
 export function createGeometry(st: AstrolabeState): Geometry {

@@ -185,11 +185,11 @@
 			"label": "Star names",
 			"options": {
 				"none": "Off",
-				"roman": "Roman",
+				"en": "English",
 				"ja": "Japanese"
 			}
 		},
-		"zodiacStyle": {
+		"zodiac": {
 			"label": "Zodiac signs",
 			"options": {
 				"la": "Latin",
@@ -264,7 +264,14 @@
 			"label": "Altitude scale"
 		},
 		"zodiacRing": {
-			"label": "Ecliptic longitude scale"
+			"label": "Ecliptic longitude scale",
+			"options": {
+				"none": "Off",
+				"la": "Latin",
+				"en": "English",
+				"ja": "Japanese",
+				"symbol": "Symbols"
+			}
 		},
 		"calendar": {
 			"label": "Calendar scale",

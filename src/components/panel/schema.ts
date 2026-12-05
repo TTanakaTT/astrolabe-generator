@@ -349,7 +349,7 @@ export const PANEL: readonly PanelTab[] = [
 					{
 						type: "choice",
 						key: "starNames",
-						options: ["none", "roman", "ja"],
+						options: ["none", "en", "ja"],
 					},
 					{
 						type: "choice",
@@ -358,7 +358,7 @@ export const PANEL: readonly PanelTab[] = [
 					},
 					{
 						type: "choice",
-						key: "zodiacStyle",
+						key: "zodiac",
 						options: ["la", "en", "ja", "symbol"],
 					},
 				],
@@ -388,7 +388,11 @@ export const PANEL: readonly PanelTab[] = [
 						options: ["concentric", "eccentric"],
 						note: true,
 					},
-					{ type: "check", key: "zodiacRing" },
+					{
+						type: "choice",
+						key: "zodiacRing",
+						options: ["none", "la", "en", "ja", "symbol"],
+					},
 					{ type: "check", key: "hourArcs", note: true },
 					{ type: "check", key: "shadow", note: true },
 					{ type: "check", key: "sineQ", note: true },

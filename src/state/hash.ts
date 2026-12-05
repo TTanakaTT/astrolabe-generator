@@ -33,48 +33,57 @@ export function stateToHash(st: AstrolabeState): string {
 /** The values each setting of the words on the instrument may take. */
 const TEXT_CHOICES = {
 	plateLabels: ["none", "la", "en", "ja"],
-	starNames: ["none", "roman", "ja"],
-	zodiacStyle: ["la", "en", "ja", "symbol"],
+	starNames: ["none", "en", "ja"],
+	zodiac: ["la", "en", "ja", "symbol"],
+	zodiacRing: ["none", "la", "en", "ja", "symbol"],
 	calendar: ["none", "la", "en", "ja"],
 } as const satisfies Partial<Record<StateKey, readonly string[]>>;
+type TextKey = keyof typeof TEXT_CHOICES;
+
+/** Keys of older links that no setting has now; read only to upgrade them. */
+const OLD_KEYS = ["chartLang", "lang", "zodiacStyle"];
 
 const isChartLang = (v: unknown): v is ChartLang =>
 	v === "en" || v === "ja" || v === "la";
 
 /**
  * Older versions engraved every word in one language (`chartLang`, earlier
- * `lang`, "auto" following the interface), and only switched the plate's
- * labels, the star names and the calendar on or off, and the zodiac between
- * names and symbols. Such links open with each of them in that language.
- * Anything else not understood falls back to the default.
+ * `lang`, "auto" following the interface), switched the plate's labels, the
+ * star names, the ring of the zodiac and the calendar only on or off, and
+ * drew the signs on the rete and the back alike, named or as symbols
+ * (`zodiacStyle`). Such links open with each part's words in that language
+ * and the signs as they were, keeping what they had switched off. Values not
+ * understood fall back to the defaults.
  */
 function upgradeText(
 	out: Record<string, unknown>,
+	old: Readonly<Record<string, string>>,
 	given: ReadonlySet<string>,
 	ui: ChartLang,
 ): void {
-	const old = given.has("chartLang") ? out.chartLang : out.lang;
-	const lang: ChartLang = old === "auto" ? ui : isChartLang(old) ? old : "la";
-	const legacy = given.has("chartLang") || given.has("lang");
-	delete out.chartLang;
-	delete out.lang;
-	const named = {
+	const legacy = OLD_KEYS.some((k) => k in old);
+	const said = old.chartLang ?? old.lang;
+	const lang: ChartLang =
+		said === "auto" ? ui : isChartLang(said) ? said : "la";
+	const style = old.zodiacStyle;
+	const signs =
+		style === "symbol" ? "symbol" : isChartLang(style) ? style : lang;
+	const as: Record<TextKey, string> = {
 		plateLabels: lang,
-		starNames: lang === "ja" ? "ja" : "roman",
-		zodiacStyle: lang,
+		starNames: lang === "ja" ? "ja" : "en",
+		zodiac: signs,
+		zodiacRing: signs,
 		calendar: lang,
 	};
-	for (const k of Object.keys(TEXT_CHOICES) as (keyof typeof TEXT_CHOICES)[]) {
+	for (const k of Object.keys(TEXT_CHOICES) as TextKey[]) {
+		const choices: readonly string[] = TEXT_CHOICES[k];
 		const v = out[k];
-		if (v === "0" || v === "false") out[k] = "none";
-		else if (
-			v === "1" ||
-			v === "true" ||
-			v === "name" ||
-			(legacy && !given.has(k))
-		)
-			out[k] = named[k];
-		else if (!(TEXT_CHOICES[k] as readonly unknown[]).includes(v))
+		if ((v === "0" || v === "false") && choices.includes("none"))
+			out[k] = "none";
+		else if (v === "1" || v === "true" || (legacy && !given.has(k)))
+			out[k] = as[k];
+		else if (k === "starNames" && v === "roman") out[k] = "en";
+		else if (typeof v !== "string" || !choices.includes(v))
 			out[k] = DEFAULT_STATE[k];
 	}
 }
@@ -102,15 +111,12 @@ export function stateFromHash(
 	const h = hash.replace(/^#/, "");
 	if (!h) return out as unknown as AstrolabeState;
 	const given = new Set<string>();
+	const old: Record<string, string> = {};
 	for (const part of h.split("&")) {
 		const [k, raw] = part.split("=");
 		if (raw === undefined) continue;
 		const v = decodeURIComponent(raw);
-		if (k === "chartLang" || k === "lang") {
-			out[k] = v;
-			given.add(k);
-			continue;
-		}
+		if (OLD_KEYS.includes(k)) old[k] = v;
 		if (!(k in DEFAULT_STATE)) continue;
 		given.add(k);
 		const type = typeof DEFAULT_STATE[k as StateKey];
@@ -121,7 +127,7 @@ export function stateFromHash(
 		} else out[k] = v;
 	}
 	upgradeView(out);
-	upgradeText(out, given, ui);
+	upgradeText(out, old, given, ui);
 	if (!isResolution(out.resolution)) out.resolution = DEFAULT_STATE.resolution;
 	// Older links always carried the date and had no notion of following the
 	// present moment; they open at the date they were made for.
