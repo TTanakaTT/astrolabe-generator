@@ -38,16 +38,19 @@ export function App() {
 	// The coloured drawing waits for the metals' images. When the page opens
 	// the coloured drawing is built at once but kept out of sight until they
 	// are in, and then fades in. Later, while the drawing turns to colour, it
-	// stays as it was and the page is covered in grey.
-	const images = useMaterialImages(state.finish === "color");
-	const loading = state.finish === "color" && images === null;
+	// stays as it was and the page is covered in grey. If they cannot be
+	// loaded the drawing is shown in black and white, not with bare metal.
+	const metals = useMaterialImages(state.finish === "color");
+	const images = metals.images;
+	const loading = state.finish === "color" && images === null && !metals.failed;
 	const drawnOnce = useRef(false);
 	const opening = loading && !drawnOnce.current;
 	if (!loading) drawnOnce.current = true;
 	const keepAsWas = loading && !opening;
+	const asMono = keepAsWas || metals.failed;
 	const sceneState = useMemo(
-		() => (keepAsWas ? { ...state, finish: "mono" as const } : state),
-		[keepAsWas, state],
+		() => (asMono ? { ...state, finish: "mono" as const } : state),
+		[asMono, state],
 	);
 	// The ring on the throne is drawn smaller on a large screen, where it
 	// would look too big; the width is where the layout changes for phones.
@@ -186,6 +189,14 @@ export function App() {
 						})
 					}
 				/>
+				{metals.failed && (
+					<p className="stage-notice" role="status">
+						<span>{t("messages.metalsFailed")}</span>
+						<button type="button" onClick={metals.retry}>
+							{t("actions.retry")}
+						</button>
+					</p>
+				)}
 				{/* On a computer the app's name sits at the foot, right of the readout. */}
 				<div className="stage-foot">
 					<Readout lst={state.lst} eps={effectiveObliquity(state)} sun={sun} />

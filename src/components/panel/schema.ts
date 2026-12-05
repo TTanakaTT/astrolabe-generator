@@ -7,11 +7,12 @@ import type { AstrolabeState, StateKey, SunPosition } from "../../state/types";
  * Declarative description of the control panel.
  *
  * The panel has three tabs. "Observe" holds what you turn and set on the
- * instrument, and "Scales" the lines and scales drawn on it; both are divided
- * by part, the front in the order the parts are stacked (mater, plate, rete,
- * rule), then the back (mater, alidade). The astronomical constants come last
- * on "Scales".
- * "Output" covers how the drawing is shown and saving it.
+ * instrument, and "Design" how it is made: the lines, scales and words
+ * engraved on it and the shapes of its parts. Both are divided by part, the
+ * front in the order the parts are stacked (mater, plate, rete, rule), then
+ * the back (mater, alidade). "Design" opens with what the whole instrument
+ * shares (the typeface) and ends with the astronomical constants.
+ * "Output" covers how the screen and the drawing are shown, and saving it.
  *
  * Labels come from the locale files: `controls.<key>.label`,
  * `controls.<key>.hint`, `controls.<key>.note`, `controls.<key>.signs`,
@@ -140,7 +141,7 @@ export interface PanelSection {
 	items: readonly PanelItem[];
 }
 
-export type TabId = "observe" | "scales" | "output";
+export type TabId = "observe" | "design" | "output";
 
 export interface PanelTab {
 	id: TabId;
@@ -239,12 +240,23 @@ export const PANEL: readonly PanelTab[] = [
 					},
 				],
 			},
+			{
+				id: "handling",
+				items: [
+					{ type: "choice", key: "drag", options: ["rete", "rule", "none"] },
+				],
+			},
 		],
 	},
 	{
-		id: "scales",
+		id: "design",
 		compact: true,
 		sections: [
+			{
+				id: "whole",
+				sub: true,
+				items: [{ type: "choice", key: "font", options: ["serif", "sans"] }],
+			},
 			{
 				id: "materFront",
 				sub: true,
@@ -336,6 +348,14 @@ export const PANEL: readonly PanelTab[] = [
 						key: "eclTick",
 						options: [1, 2, 5],
 					},
+					{ type: "choice", key: "zodiacStyle", options: ["name", "symbol"] },
+					{
+						type: "choice",
+						key: "chartLang",
+						// "Follow the interface" is stored as "auto" when the chosen
+						// language matches the interface (see chartLangChoice).
+						options: ["en", "ja", "la"],
+					},
 				],
 			},
 			{
@@ -405,15 +425,6 @@ export const PANEL: readonly PanelTab[] = [
 				id: "display",
 				items: [
 					{ type: "uiLang" },
-					{
-						type: "choice",
-						key: "chartLang",
-						// "Follow the interface" is stored as "auto" when the chosen
-						// language matches the interface (see chartLangChoice).
-						options: ["en", "ja", "la"],
-					},
-					{ type: "choice", key: "zodiacStyle", options: ["name", "symbol"] },
-					{ type: "choice", key: "font", options: ["serif", "sans"] },
 					{ type: "choice", key: "finish", options: ["color", "mono"] },
 					{
 						type: "slider",
@@ -426,7 +437,6 @@ export const PANEL: readonly PanelTab[] = [
 						// The coloured metal is engraved at fixed widths.
 						note: true,
 					},
-					{ type: "choice", key: "drag", options: ["rete", "rule", "none"] },
 				],
 			},
 			{

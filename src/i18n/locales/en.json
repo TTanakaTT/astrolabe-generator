@@ -31,10 +31,14 @@
 	"tabs": {
 		"label": "Settings",
 		"observe": "Observe",
-		"scales": "Scales",
+		"design": "Design",
 		"output": "Output"
 	},
 	"sections": {
+		"whole": {
+			"title": "Whole instrument",
+			"sub": "The typeface used for every word engraved on the instrument."
+		},
 		"materFront": {
 			"title": "Mater (front)",
 			"sub": "The body that holds the plate and rete. Its rim carries scales for measuring time and angle."
@@ -62,6 +66,9 @@
 		"constants": {
 			"title": "Astronomical constants",
 			"sub": "Uses the year of the observation date as the epoch."
+		},
+		"handling": {
+			"title": "Handling"
 		},
 		"display": {
 			"title": "Display"
@@ -341,11 +348,13 @@
 		"now": "Now",
 		"svg": "Save SVG",
 		"png": "Save PNG",
-		"reset": "Reset"
+		"reset": "Reset",
+		"retry": "Retry"
 	},
 	"messages": {
 		"saveNote": "With the rete taken off, the plate and the rete are saved as separate files.",
 		"pngWorking": "Working…",
-		"pngFailed": "Could not create the PNG."
+		"pngFailed": "Could not create the PNG.",
+		"metalsFailed": "The metal textures could not be loaded, so the drawing is shown in black and white."
 	}
 }

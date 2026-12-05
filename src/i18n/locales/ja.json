@@ -31,10 +31,14 @@
 	"tabs": {
 		"label": "設定の種類",
 		"observe": "観測",
-		"scales": "目盛と線",
+		"design": "意匠",
 		"output": "出力"
 	},
 	"sections": {
+		"whole": {
+			"title": "全体",
+			"sub": "すべての部品に刻む文字の書体。"
+		},
 		"materFront": {
 			"title": "マーテル（表）",
 			"sub": "ティンパンとリートを収める本体。外周に時刻と角度を測る目盛を刻む。"
@@ -62,6 +66,9 @@
 		"constants": {
 			"title": "天文定数",
 			"sub": "観測日時の年を元期として計算する。"
+		},
+		"handling": {
+			"title": "操作"
 		},
 		"display": {
 			"title": "表示"
@@ -341,11 +348,13 @@
 		"now": "現在日時",
 		"svg": "SVG保存",
 		"png": "PNG保存",
-		"reset": "初期化"
+		"reset": "初期化",
+		"retry": "再読み込み"
 	},
 	"messages": {
 		"saveNote": "リートを外した状態では、ティンパンとリートを別々のファイルに保存します。",
 		"pngWorking": "作成中…",
-		"pngFailed": "PNGを作れませんでした。"
+		"pngFailed": "PNGを作れませんでした。",
+		"metalsFailed": "金属の質感を読み込めなかったため、白黒で表示しています。"
 	}
 }
